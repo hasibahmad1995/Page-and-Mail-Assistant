@@ -1,0 +1,43 @@
+# Changelog
+
+What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
+
+## 29 Oct 2026
+
+- Answer or email: the AI now decides, in any wording or language. The write_email tool is tried first; models without tool support get a `<write_email/>` marker instead, found out automatically per model.
+- Undo for a draft replaced from the chat, with a note under the draft.
+- Discard button for an email the AI wrote in the chat by mistake.
+- Page text is kept in full (up to 1,000,000 characters). New Max page size setting; each request sends only what fits the model's context window, and the AI is told when part was left out.
+- Instruction files as a third file type; up to 5 files; files can be named in the chat.
+- Prompt-injection rules: each source has its own label; pages, CVs and letters are data, not instructions.
+- Renamed to Page and Mail Assistant.
+- Added `docs/workflow.html` (how it works) and `docs/project-log.html` (build history).
+
+## 28 Oct 2026
+
+- The "too long" error now suggests Forget or Clear memory (Clear chat frees no memory).
+- Help section "Choosing a model".
+
+## 27 Oct 2026
+
+- Humanize with fact check and Undo; version 2 keeps a change only if it is checked to be better.
+- Machine-phrase warning under the draft (English and German).
+- Files in Saved info: PDF (Mozilla pdf.js), Word .docx, text.
+- Old-letter warning when a draft names something found only in an earlier cover letter.
+- Forget and Forget above.
+- Ollama's real context window is read automatically.
+- Help page and full-panel views for Settings, Saved info and Help.
+
+## 26 Oct 2026
+
+- Disguised address decoder; recipient check; To left empty with one-click address buttons when unsure.
+- Questions are answered in the chat; email requests go to the draft box; Move to draft box for emails written in the chat.
+- Context window setting and memory bar; Clear chat and Clear memory.
+- Saved info, kept until deleted.
+- Purpose-aware email rules.
+- Plain-language error messages.
+- Chat-style redesign with formatted answers, light and dark mode.
+
+## 25 Oct 2026
+
+- First working version: side panel reads the current page, chats about it, and drafts emails with any OpenAI-compatible AI service.
