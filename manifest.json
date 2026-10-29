@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Job Mail Assistant",
+  "name": "Page and Mail Assistant",
   "version": "1.0.0",
-  "description": "Reads the job post in the current tab, chats about it, and drafts an application email.",
+  "description": "Reads the page in the current tab, answers questions about it, and drafts emails such as job and PhD applications.",
   "permissions": ["sidePanel", "scripting", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Job Mail Assistant" },
+  "action": { "default_title": "Page and Mail Assistant" },
   "side_panel": { "default_path": "sidepanel.html" }
 }
