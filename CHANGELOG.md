@@ -4,6 +4,9 @@ What was added or changed, by date. The full story with tests and numbers is in 
 
 ## 29 Oct 2026
 
+- Tests added to the repository (`tests/`): unit checks that run on the current code (65 of 66 pass; one needs phi3 loaded in Ollama), the answer-or-email and file/injection tests with their results, and earlier test scripts as history.
+- README: system diagram, answer-or-email diagram, and a table of test results.
+- Project log and workflow guide: who designed what, corrected after checking the full chat.
 - Answer or email: the AI now decides, in any wording or language. The write_email tool is tried first; models without tool support get a `<write_email/>` marker instead, found out automatically per model.
 - Undo for a draft replaced from the chat, with a note under the draft.
 - Discard button for an email the AI wrote in the chat by mistake.

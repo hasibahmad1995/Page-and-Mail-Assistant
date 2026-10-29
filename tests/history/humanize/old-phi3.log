@@ -1,0 +1,35 @@
+{"lang":"en","counts":"13→1→2→0","newPhrases":["r1:i'm excited to","r2:honed my","r2:i'm eager to"],"factWarnings":0,"secs":21}
+--- final:
+Dear Ms Keller,
+
+I hope you're doing well. I'm applying for the Junior Data Analyst position (Ref. DA-2026-14) at Northwind Logistics, where I believe I can contribute to your team.
+
+I've developed my SQL and Python skills during my time at TU Berlin and gained practical experience by building Power BI dashboards for 12 teams while interning at Zalando in 2023. I'm confident in my ability to do excellent work.
+
+You can find some of my work on my GitHub page at github.com/hasib.
+
+Thank you for considering my application. I'm looking forward to discussing it with you.
+
+Kind regards,
+Hasib Ahmad
+hasib@example.com | +49 151 2345678
+---
+{"lang":"de","counts":"7→5→5→5","newPhrases":[],"factWarnings":0,"secs":14}
+--- final:
+Sehr geehrte Frau Keller,
+
+mit großer Begeisterung werde ich mich um den Job als Junior Data Analyst (Ref. DA-2026-14) bewerben. Ich bin davon überzeugt, dass ich eine wertvolle Bereicherung für Ihr dynamisches Team sein würde.
+
+Während meines Masterstudiums an der TU Berlin habe ich intensiv mit SQL und Python gearbeitet. In Zalando habe ich im Jahr 2023 Power-BI-Dashboards für 12 Teams erstellt – eine spannende Herausforderung.
+
+Ich freue mich darauf, von Ihnen zu hören.
+
+Mit freundlichen Grüßen
+Hasib Ahmad
++49 151 2345678
+---
+{"lang":"en","counts":"13→1→2→2","newPhrases":["r1:i'm excited to","r2:i hope this email finds you well","r2:honed my","r3:not only improved my sql and python skills but also","r3:i'm eager to"],"factWarnings":1,"secs":54}
+{"lang":"de","counts":"7→7→7→7","newPhrases":[],"factWarnings":0,"secs":13}
+{"lang":"en","counts":"13→0→0→0","newPhrases":[],"factWarnings":0,"secs":17}
+{"lang":"de","counts":"7→7→7→7","newPhrases":[],"factWarnings":0,"secs":55}
+SUMMARY phi3:latest {"en":{"start":39,"r1":2,"last":2,"added":8,"runs":3,"cleanAtEnd":2},"de":{"start":21,"r1":19,"last":19,"added":0,"runs":3,"cleanAtEnd":0}}

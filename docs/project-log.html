@@ -50,7 +50,7 @@ Started: 25 October 2026 · Last updated: 29 October 2026 · Owner: Hasib Ahmad<
 <tr><td>Memory tools</td><td>Memory bar, Clear chat, Clear memory, Forget, Forget above, Max page size.</td></tr>
 </table>
 <p><b>Built with:</b> plain JavaScript, HTML and CSS (Manifest V3 extension), Mozilla pdf.js for PDF files, a hand-written reader for Word files. <b>Tested with:</b> two local models in Ollama on a laptop with an RTX 5060 (8 GB graphics memory) and 23.7 GB RAM: <code>qwen3:8b</code> (8 billion parameters) and <code>phi3</code> (3.8 billion, the weakest).</p>
-<p><b>How it was built:</b> Hasib decided what to build and made the design calls; the coding assistant (Claude Code) researched options, wrote the code and ran the tests. Almost every feature was tested against the real local models, with numbers, before it was kept.</p>
+<p><b>How it was built:</b> Hasib designed the product and directed the build: the features and their behaviour, the UI decisions, the context and memory model (what takes space in the window, a page budget that follows the model's window and can be raised by the user, Clear chat vs Clear memory, Forget as question-and-answer pairs, the chunk-and-merge design for long pages, fixed parts first for caching), the "no word lists" rule, and the test strategy (what to test, with the weakest model, with statistics, in "every possible and dumber way"). The coding assistant (Claude Code) researched options, designed most internal mechanisms (the source labels against injection, the recipient check and decoder, the Humanize steps, the page-size formula), wrote the code and ran the tests. Hasib chose between the options and reviewed the results. Almost every feature was tested against the real local models, with numbers, before it was kept.</p>
 
 <h2>2. Day 1 – Getting it to run at all (25–26 Oct)</h2>
 <h3>Goal</h3>
@@ -115,6 +115,7 @@ Started: 25 October 2026 · Last updated: 29 October 2026 · Owner: Hasib Ahmad<
 <h3>Git and the "no Claude" rule</h3>
 <p>The project was committed and pushed to a private GitHub repository. Hasib then asked to <b>delete the repository, remove Claude as a contributor, and commit again</b>. The repo was recreated with one commit (<code>4ef3973</code>) authored only by Hasib Ahmad. This became a permanent rule: no AI co-author lines in commits.</p>
 <p><b>29 Oct:</b> all work since then was committed (authored only by Hasib Ahmad), the private repository was renamed to <code>Page-and-Mail-Assistant</code> (GitHub does not allow spaces), and a short README and a CHANGELOG (what changed, by date) were added. A local git check (<code>commit-msg</code> hook) now refuses any commit whose message credits Claude or Anthropic, or whose author is not Hasib.</p>
+<p><b>Later on 29 Oct:</b> the test scripts and their results were added to the repository (<code>tests/</code>, with a README saying which run on the current code), and the README got a system diagram, an answer-or-email diagram and a table of test results. The old unit checks were run again on the current code: 65 of 66 pass; the one left needs phi3 loaded in Ollama.</p>
 <h3>"About me" became "Saved info"</h3>
 <p>Renamed because the same box is also the right place for standing preferences ("always mention my GitHub", "keep emails formal"). Test: both preferences were followed. <span class="mid">~</span> But qwen3 also claimed "familiarity with German", which was not in the saved info: small models sometimes invent. This is why the "check before sending" warning matters.</p>
 
@@ -563,6 +564,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>Long pages.</b> We ran a small study (2,000+ blind-graded answers, bootstrap and McNemar tests). The planned idea (a model picks the important parts) failed on long pages, and question-aware search won. We decided to launch with the simple rule and spin the research out into its own project.</li>
 <li><b>Prompt injection.</b> We gave every source a role (instructions vs documents vs untrusted page) and tested it: hidden text in a web page was ignored 6/6, in a CV 5/6.</li>
 </ol>
+<h3>My role, in one honest sentence</h3>
+<p>"I designed the product, the UI, the context and memory model and the test strategy, chose between architecture options based on evaluation results, and built it with an AI coding assistant that designed most internal mechanisms and wrote the code." (Checked against the full chat on 29 Oct; see chapter 1.)</p>
 <h3>Skills shown</h3>
 <p>Browser extension development (Manifest V3), LLM integration with any OpenAI-compatible API, prompt design, tool calling and routing, local model deployment (Ollama, GPU memory), evaluation design and statistics, safety by design (no raw HTML, recipient checks, injection rules), and making product decisions from test data.</p>
 

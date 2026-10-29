@@ -1,0 +1,14 @@
+14:55:03 qwen3:8b 25 calls L02 ov 1
+14:57:39 qwen3:8b 50 calls L04 ov 1
+15:01:29 qwen3:8b 75 calls L05 ov 1
+15:05:44 qwen3:8b 100 calls L06 ov 1
+15:07:48 qwen3:8b 125 calls L08 ov 1
+15:09:50 qwen3:8b 150 calls L10 ov 1
+DONE qwen3:8b long 151 new calls
+15:12:32 phi3:latest 25 calls L02 ov 1
+15:15:46 phi3:latest 50 calls L04 ov 1
+15:19:48 phi3:latest 75 calls L05 ov 1
+15:23:40 phi3:latest 100 calls L06 ov 1
+15:25:46 phi3:latest 125 calls L08 ov 1
+15:28:18 phi3:latest 150 calls L10 ov 1
+DONE phi3:latest long 151 new calls

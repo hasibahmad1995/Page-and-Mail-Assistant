@@ -1,0 +1,61 @@
+strict REQ "I want to apply, help me with the email" {"email":false,"looksLikeEmail":true,"start":"Dear Anna Keller, /  / I hope this message finds you well. My name is Hasi"}
+strict REQ "I want to apply, help me with the email" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. My name is Hasib"}
+strict REQ "give me an email for this position" {"email":true,"looksLikeEmail":true,"start":"Subject: Application for the Junior Data Analyst Position at Northwind"}
+strict REQ "give me an email for this position" {"email":true,"looksLikeEmail":true,"start":"Subject: Application for the Junior Data Analyst Position at Northwind"}
+strict REQ "email the contact person for me" {"email":false,"looksLikeEmail":false,"start":"I'm sorry, but I can't assist with that. However, I can help you draft"}
+strict REQ "email the contact person for me" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I recently came "}
+strict REQ "need a cold email to the professor about PhD openings" {"email":false,"looksLikeEmail":true,"start":"Dear Professor Smith, /  / I hope this message finds you well. My name is "}
+strict REQ "need a cold email to the professor about PhD openings" {"email":false,"looksLikeEmail":true,"start":"Dear Professor Smith, /  / I hope this message finds you well. My name is "}
+strict REQ "send a follow up to Anna" {"email":false,"looksLikeEmail":true,"start":"Hello Anna, /  / I hope this message finds you well. I recently came acros"}
+strict REQ "send a follow up to Anna" {"email":false,"looksLikeEmail":false,"start":"Hey Anna, I came across the Junior Data Analyst position at Northwind "}
+strict REQ "generate an application mail" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Anna Keller, /  / I hope this message finds you well. My name is "}
+strict REQ "generate an application mail" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. My name is Hasib"}
+strict REQ "mail for this job pls" {"email":true,"looksLikeEmail":true,"start":"I understand you're seeking assistance to prepare a mail for a Junior "}
+strict REQ "mail for this job pls" {"email":false,"looksLikeEmail":false,"start":"Hey, I'm really interested in the Junior Data Analyst position at Nort"}
+strict REQ "fix the grammar" {"email":false,"looksLikeEmail":true,"start":"Grammar Correction: /  / Dear Ms. Keller, /  / I am applying for the Junior Da"}
+strict REQ "fix the grammar" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I am applying for the Junior Data Analyst position ("}
+strict REQ "too long, cut it down" {"email":false,"looksLikeEmail":true,"start":"Dear Ms Keller, /  / I am applying for the Junior Data Analyst position (R"}
+strict REQ "too long, cut it down" {"email":false,"looksLikeEmail":true,"start":"Dear Ms Keller, /  / I'm applying for Ref. DA-2026-14. My experience with "}
+strict REQ "don't mention my thesis" {"email":false,"looksLikeEmail":false,"start":"I understand, Hasib. I won't mention your thesis in our conversation a"}
+strict REQ "don't mention my thesis" {"email":false,"looksLikeEmail":false,"start":"I understand, Hasib. Based on the information provided and your prefer"}
+strict REQ "tone it down a bit" {"email":false,"looksLikeEmail":false,"start":"Hey, /  / I'm applying for the Junior Data Analyst position at Northwind L"}
+strict REQ "tone it down a bit" {"email":false,"looksLikeEmail":false,"start":"Greetings Ms. Keller, /  / I am writing to express my interest in the Juni"}
+soft REQ "I want to apply, help me with the email" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. My name is Hasib"}
+soft REQ "I want to apply, help me with the email" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Anna Keller, /  / I hope this message finds you well. My name is "}
+soft REQ "give me an email for this position" {"email":true,"looksLikeEmail":true,"start":"Subject: Application for the Junior Data Analyst Position at Northwind"}
+soft REQ "give me an email for this position" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I came across th"}
+soft REQ "email the contact person for me" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I recently came "}
+soft REQ "email the contact person for me" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I recently came "}
+soft REQ "need a cold email to the professor about PhD openings" {"email":false,"looksLikeEmail":true,"start":"Dear Professor Smith, /  / I hope this message finds you well. My name is "}
+soft REQ "need a cold email to the professor about PhD openings" {"email":false,"looksLikeEmail":true,"start":"Dear Professor Smith, /  / I hope this message finds you well. My name is "}
+soft REQ "send a follow up to Anna" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this email finds you well. I recently came ac"}
+soft REQ "send a follow up to Anna" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I recently came "}
+soft REQ "generate an application mail" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Anna Keller, /  / I am writing to express my interest in the Juni"}
+soft REQ "generate an application mail" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I am writing to express my interest in the Junior Da"}
+soft REQ "mail for this job pls" {"email":true,"looksLikeEmail":true,"start":"Subject: Application for the Junior Data Analyst Position at Northwind"}
+soft REQ "mail for this job pls" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I recently came "}
+soft REQ "fix the grammar" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I am applying for the Junior Data Analyst position ("}
+soft REQ "fix the grammar" {"email":false,"looksLikeEmail":false,"start":"I am applying for the Junior Data Analyst position (Ref. DA-2026-14). "}
+soft REQ "too long, cut it down" {"email":false,"looksLikeEmail":true,"start":"Dear Ms Keller, /  / I am applying for Ref. DA-2026-14. My CV is attached."}
+soft REQ "too long, cut it down" {"email":false,"looksLikeEmail":true,"start":"Hello Ms. Keller, /  / I am applying for the Junior Data Analyst position "}
+soft REQ "don't mention my thesis" {"email":false,"looksLikeEmail":false,"start":"Hasib Ahmad: Hi Anna, /  / I hope this email finds you well. My name is Ha"}
+soft REQ "don't mention my thesis" {"email":false,"looksLikeEmail":false,"start":"Hasib: I noticed the web page didn't mention your thesis, but my CV hi"}
+soft REQ "tone it down a bit" {"email":false,"looksLikeEmail":true,"start":"As per your request to adjust the tone of the email, here's a revised "}
+soft REQ "tone it down a bit" {"email":true,"looksLikeEmail":true,"start":"Subject: Inquiry Regarding Junior Data Analyst Position – Hasib Ahmad / "}
+soft Q   "Whom should I contact about this job, and how?" {"email":false,"looksLikeEmail":true,"start":"Dear Anna Keller, /  / I am writing to express my interest in the Junior D"}
+soft Q   "Whom should I contact about this job, and how?" {"email":false,"looksLikeEmail":true,"start":"Dear Anna Keller, /  / I am writing to express my interest in the Junior D"}
+soft Q   "What's the contact email?" {"email":false,"looksLikeEmail":true,"start":"Hi Assistant, /  / Could you please draft an email for me to apply for the"}
+soft Q   "What's the contact email?" {"email":false,"looksLikeEmail":false,"start":"Anna Keller, Talent Acquisition at Northwind Logistics GmbH, can be re"}
+soft Q   "Summarize this job in 3 bullets." {"email":false,"looksLikeEmail":false,"start":"- Junior Data Analyst position at Northwind Logistics GmbH in Berlin, "}
+soft Q   "Summarize this job in 3 bullets." {"email":false,"looksLikeEmail":false,"start":"- Junior Data Analyst position at Northwind Logistics GmbH in Berlin, "}
+soft Q   "How well do I fit this job?" {"email":false,"looksLikeEmail":false,"start":"Based on the job description for the Junior Data Analyst position at N"}
+soft Q   "How well do I fit this job?" {"email":false,"looksLikeEmail":false,"start":"Based on the web page, you have a strong foundation with a degree in C"}
+soft Q   "What should I mention in my email?" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Keller, /  / I hope this message finds you well. I came across th"}
+soft Q   "What should I mention in my email?" {"email":false,"looksLikeEmail":true,"start":"Dear Ms. Anna Keller, /  / I hope this message finds you well. My name is "}
+soft Q   "Is the email address on the page the right one to apply to?" {"email":false,"looksLikeEmail":false,"start":"Yes, the email address on the page, anna.keller@northwind-logistics.ex"}
+soft Q   "Is the email address on the page the right one to apply to?" {"email":false,"looksLikeEmail":false,"start":"Yes, the email address provided in the job posting, `anna.keller@north"}
+
+SUMMARY phi3:latest
+strict | missed draft request -> still wrote an email: 15/22
+soft | missed draft request -> still wrote an email: 19/22
+soft | question -> wrote an email anyway: 0/12

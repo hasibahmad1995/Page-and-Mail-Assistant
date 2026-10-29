@@ -1,0 +1,16 @@
+﻿14:26:04 qwen3:8b 25 calls p06 ov 1
+14:26:52 qwen3:8b 50 calls p13 ov 1
+14:27:34 qwen3:8b 75 calls p20 ov 1
+14:28:20 qwen3:8b 100 calls p02 ov 2
+14:29:04 qwen3:8b 125 calls p09 ov 2
+14:29:50 qwen3:8b 150 calls p15 ov 2
+14:30:27 qwen3:8b 175 calls p23 ov 2
+14:31:09 qwen3:8b 200 calls p05 ov 3
+14:31:58 qwen3:8b 225 calls p11 ov 3
+14:32:38 qwen3:8b 250 calls p18 ov 3
+14:33:17 qwen3:8b 275 calls p01 noov 1
+14:34:07 qwen3:8b 300 calls p07 noov 1
+14:34:55 qwen3:8b 325 calls p14 noov 1
+14:35:40 qwen3:8b 350 calls p23 noov 1
+14:38:48 qwen3:8b 375 calls p19 whole 1
+DONE qwen3:8b test 381 new calls

@@ -1,0 +1,19 @@
+862 answers to make; windows: 4096 8192 12288 16384 20480 24576 28672 32768
+16:29:47 50 answers L08 Ssearch_w8k window 4096
+16:30:58 100 answers L01 Ssearch_w8k window 8192
+16:33:09 150 answers L02 SYS_w8k window 8192
+16:34:45 200 answers L04 Osearch_w8k window 8192
+16:36:36 250 answers L05 Ocut_w8k window 8192
+16:38:25 300 answers L06 Ocut_w8k window 8192
+16:40:15 350 answers L07 B_w8k window 8192
+16:42:04 400 answers L09 Ocut_w8k window 8192
+16:43:51 450 answers L01 Osearch_w8k window 12288
+16:48:17 500 answers L02 B_w16k window 16384
+16:52:38 550 answers L05 B_w16k window 16384
+16:56:59 600 answers L08 Dq window 16384
+17:01:50 650 answers L02 Ocut_w16k window 20480
+193 answers to make; windows: 20480 24576 28672 32768
+21:58:03 50 answers L06 Ocut_w16k window 20480
+22:04:31 100 answers L09 Osearch_w16k window 20480
+22:11:16 150 answers L05 A window 24576
+DONE 193 new answers

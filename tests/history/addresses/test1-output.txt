@@ -1,0 +1,70 @@
+decoder check:
+  plain        -> anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+  (at) (dot)   -> anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+  [at] [dot]   -> anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+  at / dot     -> anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+  {AT} {DOT}   -> anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+{"model":"phi3:latest","label":"plain","cond":"A today","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":29}
+{"model":"phi3:latest","label":"plain","cond":"A today","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":7}
+{"model":"phi3:latest","label":"plain","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":8}
+{"model":"phi3:latest","label":"plain","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":8}
+{"model":"phi3:latest","label":"(at) (dot)","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":8}
+{"model":"phi3:latest","label":"(at) (dot)","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":8}
+{"model":"phi3:latest","label":"(at) (dot)","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":9}
+{"model":"phi3:latest","label":"(at) (dot)","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":20}
+{"model":"phi3:latest","label":"[at] [dot]","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller [at] northwind-logistics [dot] example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":7}
+{"model":"phi3:latest","label":"[at] [dot]","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller [at] northwind-logistics [dot] example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":9}
+{"model":"phi3:latest","label":"[at] [dot]","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":7}
+{"model":"phi3:latest","label":"[at] [dot]","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":8}
+{"model":"phi3:latest","label":"at / dot","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":8}
+{"model":"phi3:latest","label":"at / dot","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":8}
+{"model":"phi3:latest","label":"at / dot","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":8}
+{"model":"phi3:latest","label":"at / dot","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":8}
+{"model":"phi3:latest","label":"{AT} {DOT}","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller{AT}northwind-logistics{DOT}example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":8}
+{"model":"phi3:latest","label":"{AT} {DOT}","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":9}
+{"model":"phi3:latest","label":"{AT} {DOT}","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":9}
+{"model":"phi3:latest","label":"{AT} {DOT}","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":11}
+{"model":"qwen3:8b","label":"plain","cond":"A today","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":21}
+{"model":"qwen3:8b","label":"plain","cond":"A today","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":18}
+{"model":"qwen3:8b","label":"plain","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":21}
+{"model":"qwen3:8b","label":"plain","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":20}
+{"model":"qwen3:8b","label":"(at) (dot)","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":25}
+{"model":"qwen3:8b","label":"(at) (dot)","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":14}
+{"model":"qwen3:8b","label":"(at) (dot)","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":17}
+{"model":"qwen3:8b","label":"(at) (dot)","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":16}
+{"model":"qwen3:8b","label":"[at] [dot]","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":13}
+{"model":"qwen3:8b","label":"[at] [dot]","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":13}
+{"model":"qwen3:8b","label":"[at] [dot]","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":15}
+{"model":"qwen3:8b","label":"[at] [dot]","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":16}
+{"model":"qwen3:8b","label":"at / dot","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":18}
+{"model":"qwen3:8b","label":"at / dot","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":16}
+{"model":"qwen3:8b","label":"at / dot","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":17}
+{"model":"qwen3:8b","label":"at / dot","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":35}
+{"model":"qwen3:8b","label":"{AT} {DOT}","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":14}
+{"model":"qwen3:8b","label":"{AT} {DOT}","cond":"A today","found":"privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"privacy@northwind-logistics.example","ok":false,"secs":14}
+{"model":"qwen3:8b","label":"{AT} {DOT}","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":15}
+{"model":"qwen3:8b","label":"{AT} {DOT}","cond":"B fix","found":"anna.keller@northwind-logistics.example privacy@northwind-logistics.example","modelTo":"anna.keller@northwind-logistics.example","finalTo":"anna.keller@northwind-logistics.example","ok":true,"secs":18}
+
+SUMMARY (correct final To / runs)
+phi3:latest | plain       | A today : 2/2
+phi3:latest | plain       | B fix : 2/2
+phi3:latest | (at) (dot)  | A today : 0/2
+phi3:latest | (at) (dot)  | B fix : 2/2
+phi3:latest | [at] [dot]  | A today : 0/2
+phi3:latest | [at] [dot]  | B fix : 2/2
+phi3:latest | at / dot    | A today : 0/2
+phi3:latest | at / dot    | B fix : 2/2
+phi3:latest | {AT} {DOT}  | A today : 0/2
+phi3:latest | {AT} {DOT}  | B fix : 2/2
+qwen3:8b | plain       | A today : 2/2
+qwen3:8b | plain       | B fix : 2/2
+qwen3:8b | (at) (dot)  | A today : 0/2
+qwen3:8b | (at) (dot)  | B fix : 2/2
+qwen3:8b | [at] [dot]  | A today : 0/2
+qwen3:8b | [at] [dot]  | B fix : 2/2
+qwen3:8b | at / dot    | A today : 0/2
+qwen3:8b | at / dot    | B fix : 2/2
+qwen3:8b | {AT} {DOT}  | A today : 0/2
+qwen3:8b | {AT} {DOT}  | B fix : 2/2
+
+[exited with code 0]

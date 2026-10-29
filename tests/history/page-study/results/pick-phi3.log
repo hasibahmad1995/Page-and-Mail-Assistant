@@ -1,0 +1,16 @@
+01:49:28 phi3:latest 25 calls p06 ov 1
+01:51:14 phi3:latest 50 calls p13 ov 1
+14:10:25 phi3:latest 25 calls p21 ov 1
+14:11:18 phi3:latest 50 calls p03 ov 2
+14:12:19 phi3:latest 75 calls p09 ov 2
+14:13:19 phi3:latest 100 calls p16 ov 2
+14:14:09 phi3:latest 125 calls p24 ov 2
+14:15:00 phi3:latest 150 calls p05 ov 3
+14:16:04 phi3:latest 175 calls p12 ov 3
+14:16:57 phi3:latest 200 calls p19 ov 3
+14:17:54 phi3:latest 225 calls p02 noov 1
+14:18:49 phi3:latest 250 calls p08 noov 1
+14:19:53 phi3:latest 275 calls p15 noov 1
+14:20:45 phi3:latest 300 calls p24 noov 1
+14:24:48 phi3:latest 325 calls p22 whole 1
+DONE phi3:latest test 328 new calls

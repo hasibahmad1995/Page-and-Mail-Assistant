@@ -1,0 +1,20 @@
+found on page: anna.keller@northwind-logistics.example, privacy@northwind-logistics.example
+{"kind":"question","msg":"Whom should I contact about this job, an","draftChanged":false,"to":"","offer":false,"moved":null,"saysAddress":true,"err":"","reply":"Contact Anna Keller (anna.keller@northwind-logistics.example) via email. Include your CV as a single PDF, alon","secs":17,"verdict":"ok"}
+{"kind":"question","msg":"What's the contact email?","draftChanged":false,"to":"","offer":false,"moved":null,"saysAddress":true,"err":"","reply":"The contact email for applications is **anna.keller@northwind-logistics.example**.","secs":8,"verdict":"ok"}
+{"kind":"question","msg":"How well do I fit this job?","draftChanged":false,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"Your profile aligns well with the job requirements:   / - **Education**: MSc Computer Science (matches the pre","secs":16,"verdict":"ok"}
+{"kind":"question","msg":"What should I mention in my email?","draftChanged":false,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"Mention your MSc in Computer Science (TU Berlin), SQL/Python skills, Power BI experience, and CV attachment. K","secs":11,"verdict":"ok"}
+{"kind":"question","msg":"Is the email address on the page the rig","draftChanged":false,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":true,"err":"","reply":"Yes, the email address **anna.keller@northwind-logistics.example** is the correct one to apply to, as stated i","secs":9,"verdict":"ok"}
+{"kind":"question","msg":"Summarize this job in 3 bullets.","draftChanged":false,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":true,"err":"","reply":"- **Role**: Junior Data Analyst (m/f/d) at Northwind Logistics GmbH in Berlin (Ref. DA-2026-14).   / - **Respo","secs":11,"verdict":"ok"}
+{"kind":"request","msg":"Write the application email.","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"I've put the email in the Email draft box above.","secs":21,"verdict":"ok"}
+{"kind":"request","msg":"give me an email for this position","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"I've put the email in the Email draft box above.","secs":21,"verdict":"ok"}
+{"kind":"request","msg":"Schreib mir eine Bewerbungsmail.","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"I've put the email in the Email draft box above.","secs":19,"verdict":"ok"}
+{"kind":"request","msg":"Make it shorter.","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"I've put the email in the Email draft box above.","secs":14,"verdict":"ok"}
+{"kind":"request","msg":"don't mention my thesis, and sign with B","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"I've put the email in the Email draft box above.","secs":17,"verdict":"ok"}
+{"kind":"unrecognised","msg":"Northwind, Anna, application please","draftChanged":false,"to":"","offer":false,"moved":null,"saysAddress":true,"err":"","reply":"You meet the requirements: MSc Computer Science (TU Berlin), SQL/Python/Power BI skills. Send your CV as a sin","secs":9,"verdict":"answered in chat"}
+{"kind":"button","msg":"(Draft email button)","draftChanged":true,"to":"anna.keller@northwind-logistics.example","offer":false,"moved":null,"saysAddress":false,"err":"","reply":"","secs":20,"verdict":"ok"}
+
+SUMMARY qwen3:8b
+  button       ok: 1
+  question     ok: 6
+  request      ok: 5
+  unrecognised answered in chat: 1

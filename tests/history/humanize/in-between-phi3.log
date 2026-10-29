@@ -1,0 +1,33 @@
+{"lang":"en","counts":"13→2→1→1","newPhrases":["r1:i'm excited to","r1:aligns with"],"factWarnings":0,"secs":81}
+--- final:
+Dear Ms Keller,
+
+I hope you're doing well. I'm reaching out to apply for the Junior Data Analyst position (ref: DA-2026-14) at Northwind Logistics. I'm really excited about this opportunity as it aligns with my interest in data.
+
+During my time at TU Berlin, I've developed my SQL and Python skills. Also, I delivered Power BI dashboards for 12 teams during my internship at Zalando in 2023. This experience really demonstrates my dedication to doing good work. You can find my work at github.com/hasib.
+
+Thank you for considering my application. I'm looking forward to discussing it with you.
+
+Kind regards,
+Hasib Ahmad
+hasib@example.com | +49 151 2345678
+---
+{"lang":"de","counts":"7→5→5→5","newPhrases":[],"factWarnings":0,"secs":35}
+--- final:
+Sehr geehrte Frau Keller,
+
+ich bewerbe mich mit großer Begeisterung auf die Stelle als Junior Data Analyst (Ref. DA-2026-14). Ich bin davon überzeugt, dass ich eine wertvolle Bereicherung für Ihr dynamisches Team wäre.
+
+Während meines Masterstudiums an der TU Berlin habe ich SQL und Python intensiv genutzt. Bei Zalando habe ich 2023 Power-BI-Dashboards für 12 Teams erstellt, eine spannende Herausforderung.
+
+Ich freue mich darauf, von Ihnen zu hören.
+
+Mit freundlichen Grüßen
+Hasib Ahmad
++49 151 2345678
+---
+{"lang":"en","counts":"13→1→1→0","newPhrases":["r1:i'm excited to"],"factWarnings":0,"secs":71}
+{"lang":"de","counts":"7→5→5→3","newPhrases":[],"factWarnings":0,"secs":27}
+{"lang":"en","counts":"13→1→1→1","newPhrases":["r1:i am excited to"],"factWarnings":0,"secs":155}
+{"lang":"de","counts":"7→5→5→5","newPhrases":[],"factWarnings":0,"secs":39}
+SUMMARY phi3:latest {"en":{"start":39,"r1":4,"last":2,"added":4,"runs":3,"cleanAtEnd":1},"de":{"start":21,"r1":15,"last":13,"added":0,"runs":3,"cleanAtEnd":0}}

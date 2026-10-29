@@ -1,0 +1,10 @@
+L01 | page 42933 | Dq 41130 (96%) | Dp 41907 (98%) | w8k: rounds 3 → 14658 | w16k: fits, no picking
+L02 | page 55111 | Dq 52267 (95%) | Dp 53737 (98%) | w8k: rounds 3 → 14660 | w16k: rounds 3 → 43209
+L03 | page 34066 | Dq 33701 (99%) | Dp 32116 (94%) | w8k: rounds 3 → 14647 | w16k: fits, no picking
+L04 | page 86681 | Dq 65979 (76%) | Dp 84620 (98%) | w8k: rounds 3 → 14516 | w16k: rounds 3 → 43066
+L05 | page 56167 | Dq 55696 (99%) | Dp 54651 (97%) | w8k: rounds 3 → 14671 | w16k: rounds 3 → 43304
+L06 | page 61574 | Dq 56233 (91%) | Dp 57950 (94%) | w8k: rounds 3 → 14563 | w16k: rounds 3 → 43337
+L07 | page 44181 | Dq 42201 (96%) | Dp 43560 (99%) | w8k: rounds 3 → 14573 | w16k: rounds 0 → 42201
+L08 | page 38548 | Dq 34138 (89%) | Dp 38419 (100%) | w8k: rounds 3 → 14575 | w16k: fits, no picking
+L09 | page 52292 | Dq 49820 (95%) | Dp 52060 (100%) | w8k: rounds 3 → 14545 | w16k: rounds 3 → 43306
+L10 | page 9913 | Dq 6514 (66%) | Dp 9431 (95%) | w8k: fits, no picking | w16k: fits, no picking

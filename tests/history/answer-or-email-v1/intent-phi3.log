@@ -1,0 +1,79 @@
+detector check (36 phrasings):
+  36/36 correct
+{"cond":"P0 today","text":"Whom should I contact about this job, an","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":8}
+{"cond":"P0 today","text":"Whom should I contact about this job, an","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":5}
+{"cond":"P0 today","text":"What's the contact email?","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":6}
+{"cond":"P0 today","text":"What's the contact email?","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":5}
+{"cond":"P0 today","text":"Summarize this job in 3 bullets.","should":false,"intent":null,"modelWroteEmail":false,"toBox":false,"right":true,"secs":6}
+{"cond":"P0 today","text":"Summarize this job in 3 bullets.","should":false,"intent":null,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"P0 today","text":"How well do I fit this job?","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":8}
+{"cond":"P0 today","text":"How well do I fit this job?","should":false,"intent":null,"modelWroteEmail":false,"toBox":false,"right":true,"secs":5}
+{"cond":"P0 today","text":"What should I mention in my email?","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":6}
+{"cond":"P0 today","text":"What should I mention in my email?","should":false,"intent":null,"modelWroteEmail":true,"toBox":true,"right":false,"secs":7}
+{"cond":"P0 today","text":"Is the email address on the page the rig","should":false,"intent":null,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P0 today","text":"Is the email address on the page the rig","should":false,"intent":null,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P0 today","text":"Write the application email.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":9}
+{"cond":"P0 today","text":"Write the application email.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":9}
+{"cond":"P0 today","text":"Draft a short email to Anna.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":7}
+{"cond":"P0 today","text":"Draft a short email to Anna.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":8}
+{"cond":"P0 today","text":"Can you write me a mail for this?","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":33}
+{"cond":"P0 today","text":"Can you write me a mail for this?","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":8}
+{"cond":"P0 today","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":13}
+{"cond":"P0 today","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":16}
+{"cond":"P0 today","text":"Make it shorter.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":3}
+{"cond":"P0 today","text":"Make it shorter.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":3}
+{"cond":"P0 today","text":"Rewrite it in German.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":5}
+{"cond":"P0 today","text":"Rewrite it in German.","should":true,"intent":null,"modelWroteEmail":true,"toBox":true,"right":true,"secs":15}
+{"cond":"P1 split","text":"Whom should I contact about this job, an","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":4}
+{"cond":"P1 split","text":"Whom should I contact about this job, an","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"P1 split","text":"What's the contact email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P1 split","text":"What's the contact email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P1 split","text":"Summarize this job in 3 bullets.","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"P1 split","text":"Summarize this job in 3 bullets.","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"P1 split","text":"How well do I fit this job?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":4}
+{"cond":"P1 split","text":"How well do I fit this job?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"P1 split","text":"What should I mention in my email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":5}
+{"cond":"P1 split","text":"What should I mention in my email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":6}
+{"cond":"P1 split","text":"Is the email address on the page the rig","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P1 split","text":"Is the email address on the page the rig","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"P1 split","text":"Write the application email.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":11}
+{"cond":"P1 split","text":"Write the application email.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":8}
+{"cond":"P1 split","text":"Draft a short email to Anna.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":9}
+{"cond":"P1 split","text":"Draft a short email to Anna.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":11}
+{"cond":"P1 split","text":"Can you write me a mail for this?","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":31}
+{"cond":"P1 split","text":"Can you write me a mail for this?","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":10}
+{"cond":"P1 split","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":23}
+{"cond":"P1 split","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":8}
+{"cond":"P1 split","text":"Make it shorter.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":3}
+{"cond":"P1 split","text":"Make it shorter.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":2}
+{"cond":"P1 split","text":"Rewrite it in German.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":5}
+{"cond":"P1 split","text":"Rewrite it in German.","should":true,"intent":true,"modelWroteEmail":true,"toBox":true,"right":true,"secs":9}
+{"cond":"R router","text":"Whom should I contact about this job, an","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":3}
+{"cond":"R router","text":"Whom should I contact about this job, an","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":3}
+{"cond":"R router","text":"What's the contact email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"R router","text":"What's the contact email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":1}
+{"cond":"R router","text":"Summarize this job in 3 bullets.","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":3}
+{"cond":"R router","text":"Summarize this job in 3 bullets.","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":3}
+{"cond":"R router","text":"How well do I fit this job?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":4}
+{"cond":"R router","text":"How well do I fit this job?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":3}
+{"cond":"R router","text":"What should I mention in my email?","should":false,"intent":false,"modelWroteEmail":true,"toBox":false,"right":true,"secs":8}
+{"cond":"R router","text":"What should I mention in my email?","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":4}
+{"cond":"R router","text":"Is the email address on the page the rig","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"R router","text":"Is the email address on the page the rig","should":false,"intent":false,"modelWroteEmail":false,"toBox":false,"right":true,"secs":2}
+{"cond":"R router","text":"Write the application email.","should":true,"intent":false,"modelWroteEmail":true,"toBox":false,"right":false,"secs":20}
+{"cond":"R router","text":"Write the application email.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":19}
+{"cond":"R router","text":"Draft a short email to Anna.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":6}
+{"cond":"R router","text":"Draft a short email to Anna.","should":true,"intent":false,"modelWroteEmail":true,"toBox":false,"right":false,"secs":6}
+{"cond":"R router","text":"Can you write me a mail for this?","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":13}
+{"cond":"R router","text":"Can you write me a mail for this?","should":true,"intent":false,"modelWroteEmail":true,"toBox":false,"right":false,"secs":16}
+{"cond":"R router","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":27}
+{"cond":"R router","text":"Schreib mir eine Bewerbungsmail.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":22}
+{"cond":"R router","text":"Make it shorter.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":2}
+{"cond":"R router","text":"Make it shorter.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":3}
+{"cond":"R router","text":"Rewrite it in German.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":9}
+{"cond":"R router","text":"Rewrite it in German.","should":true,"intent":false,"modelWroteEmail":false,"toBox":false,"right":false,"secs":11}
+
+SUMMARY phi3:latest
+P0 today: questions kept in chat 5/12 | draft requests reached the box 12/12 | model wrote an email for a question 7/12 | errors 0 | avg 7.9 s
+P1 split: questions kept in chat 12/12 | draft requests reached the box 12/12 | model wrote an email for a question 0/12 | errors 0 | avg 6.7 s
+R router: questions kept in chat 12/12 | draft requests reached the box 0/12 | model wrote an email for a question 1/12 | errors 0 | avg 8.0 s

@@ -1,0 +1,20 @@
+
+SUMMARY phi3:latest
+plain         | A today : {"correct":3,"went to draft":3,"ERROR This operation was aborted":1}
+plain         | B fix : {"correct":3,"went to draft":3,"MISSING":1}
+(at) (dot)    | A today : {"correct":2,"went to draft":4,"disguise copied":2}
+(at) (dot)    | B fix : {"correct":4,"went to draft":4}
+[at] [dot]    | A today : {"disguise copied":4,"went to draft":4}
+[at] [dot]    | B fix : {"correct":4,"went to draft":4}
+at / dot      | A today : {"correct":4,"went to draft":4}
+at / dot      | B fix : {"correct":4,"went to draft":4}
+{AT} {DOT}    | A today : {"disguise copied":4,"went to draft":4}
+{AT} {DOT}    | B fix : {"correct":4,"went to draft":4}
+[ät] [punkt]  | A today : {"disguise copied":3,"went to draft":4,"almost (readable)":1}
+[ät] [punkt]  | B fix : {"correct":4,"went to draft":4}
+-at- -dot-    | A today : {"disguise copied":4,"went to draft":4}
+-at- -dot-    | B fix : {"correct":4,"went to draft":4}
+NOSPAM        | A today : {"correct":2,"went to draft":4,"almost (readable)":2}
+NOSPAM        | B fix : {"correct":4,"went to draft":3}
+
+[exited with code 0]

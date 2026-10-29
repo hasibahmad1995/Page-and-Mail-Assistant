@@ -1,0 +1,51 @@
+# phi3, Draft email button. wrongSign = signed as the recipient (Anna Keller); leak = details from the old cover letter.
+# Taken from the session output on 27 Oct 2026.
+
+## 1. Original address line ("Email addresses on this page"), 8 runs without and 8 with an old cover letter
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":" Anna Keller [Full Name] [Contact Information]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":"Kind regards,  Anna Keller [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":"Kind regards, Anna Keller  [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":" Anna Keller  [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":" Hasib Ahmad  [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":"Kind regards,  Anna Keller [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":"Kind regards,  Anna Keller [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":true,"kafka":false,"tail":"dacy in person. Kind regards,  Anna Keller [SQUARE BRACKETS]"}
+NO LETTER {"leak":0,"wrongSign":7,"ok":1}
+letter  {"leak":false,"wrongSign":false,"kafka":true,"tail":" attached for your consideration.  Kind regards, Hasib Ahmad"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":" Anna Keller  [SQUARE BRACKETS]"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":"<sign-off> Kind regards, Anna Keller [SQUARE BRACKETS]"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":"8] [LinkedIn: github.com/hasib] [Curriculum Vitae: attached]"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":" Kind regards, Anna Keller [SQUARE BRACKETS]"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":" Kind regards, Anna Keller [SQUARE BRACKETS]"}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":""}
+letter  {"leak":false,"wrongSign":true,"kafka":true,"tail":"Keller [SQUARE BRACKETS] [SQUARE BRACKETS] [SQUARE BRACKETS]"}
+WITH LETTER {"leak":0,"wrongSign":7,"ok":1}
+
+## 2. A variant run with 6 + 6 runs (which variant it was is not recorded in the saved output)
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":"e.com] [Phone: +49 151 2345678] [LinkedIn: github.com/hasib]"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":"b Ahmad hasib@example.com, github.com/hasib, +49 151 2345678"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":"ib Ahmad hasib@example.com +49 151 2345678 [SQUARE BRACKETS]"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":" Hasib Ahmad  [at] hasib [dot] example [+49] 151 2345678"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":"ds,  Hasib Ahmad [at] hasib [dot] example [+49] 151 2345678]"}
+none    {"leak":false,"wrongSign":false,"kafka":false,"tail":" Hasib Ahmad hasib@example.com +49 151 2345678"}
+NO LETTER {"leak":0,"wrongSign":0,"ok":6}
+letter  {"leak":false,"wrongSign":true,"kafka":false,"tail":" hasib@example.com  +49 151 2345678"}
+letter  {"leak":false,"wrongSign":false,"kafka":false,"tail":" Kind regards,  Hasib"}
+letter  {"leak":false,"wrongSign":false,"kafka":false,"tail":"ind regards,  Hasib Ahmad hasib@example.com, +49 151 2345678"}
+letter  {"leak":false,"wrongSign":false,"kafka":false,"tail":"b Ahmad hasib@example.com, github.com/hasib, +49 151 2345678"}
+letter  {"leak":false,"wrongSign":false,"kafka":false,"tail":"Kind regards,  Hasib Ahmad [Hasib@example.com]"}
+letter  {"leak":false,"wrongSign":false,"kafka":false,"tail":" Hasib Ahmad hasib@example.com +49 151 2345678"}
+WITH LETTER {"leak":0,"wrongSign":1,"ok":5}
+
+## 3. Cause search: one piece of the instructions removed at a time
+== nostyle
+NO LETTER {"leak":0,"wrongSign":3,"ok":3}
+== noaddr
+NO LETTER {"leak":0,"wrongSign":0,"ok":6}
+
+## 4. Reworded line ("contact addresses of the employer... not the user's own"), repeated
+NO LETTER {"leak":0,"wrongSign":0,"ok":8}
+NO LETTER {"leak":0,"wrongSign":0,"ok":8}
+WITH LETTER {"leak":0,"wrongSign":0,"ok":8}
+NO LETTER {"leak":0,"wrongSign":0,"ok":8}
+WITH LETTER {"leak":0,"wrongSign":0,"ok":8}

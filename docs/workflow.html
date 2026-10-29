@@ -150,7 +150,7 @@
   <div class="card">
     <h2>Project structure</h2>
     <p>Click a folder to open or close it. Click a file to see what it does. Generated and library internals are left out.</p>
-    <p class="note"><b>Who did what.</b> Hasib decided what to build and made the design calls (the features, the rules such as "no word lists" and "never replace a draft without Undo", Clear chat vs Clear memory, the file types). The coding assistant (Claude Code) researched options, wrote the code and ran the tests. Hasib reviewed the results and corrected the direction. So most files are tagged <span class="own mixed">Mixed: Hasib designed, AI wrote</span>.</p>
+    <p class="note"><b>Who did what.</b> Hasib designed the product and directed the build: the features and their behaviour, the UI decisions, the context and memory model (page budget that follows the model's window and can be raised by the user, Clear chat vs Clear memory, Forget pairs, chunk-and-merge for long pages), the "no word lists" rule, and what to test and how strictly. The coding assistant (Claude Code) researched options, designed most internal mechanisms (source labels, recipient check, Humanize steps, page-size formula), wrote the code and ran the tests. Hasib chose between options and reviewed the results. So most files are tagged <span class="own mixed">Mixed: Hasib designed, AI wrote</span>.</p>
   </div>
   <div class="split">
     <div class="card tree" id="tree"></div>
@@ -288,6 +288,14 @@ const TREE = { name: "job-mail-assistant/", children: [
     { name: "README.txt, LICENSE", file: { does: "Says which pdf.js version this is (4.10.38) and its licence (Apache 2.0), which must ship with it.", talks: "nothing", own: "third", breaks: "Nothing works differently, but the licence terms would not be met." } },
     { name: "pdf.min.mjs, pdf.worker.min.mjs", file: { does: "Mozilla's PDF reader, version 4.10.38, copied into the extension. Extension pages may not load code from the internet, so it ships inside.", talks: "sidepanel.js (pdfText)", own: "third", breaks: "PDF files cannot be added; Word and text files still work." } }
   ]} ]},
+  { name: "tests/", children: [
+    { name: "harness.js", file: { does: "Loads the real sidepanel.js in a fake browser so tests can call its functions from Node.", talks: "sidepanel.js", own: "tests", breaks: "The tests cannot load the extension." } },
+    { name: "unit/", file: { does: "Checks without AI: address decoder, email extraction, recipient check, word check, Humanize helpers, fact check, Word files, old-letter warning.", talks: "harness.js, files/", own: "tests", breaks: "Nothing in the extension." } },
+    { name: "answer-or-email-v2/", file: { does: "The 125-message test of the answer-or-email decision with qwen3 and phi3, its results, and the McNemar statistics.", talks: "sidepanel.js, Ollama", own: "tests", breaks: "Nothing in the extension." } },
+    { name: "files-and-injection/", file: { does: "Tests instruction files, hidden text in CVs and pages, and named files, with results.", talks: "sidepanel.js, Ollama", own: "tests", breaks: "Nothing in the extension." } },
+    { name: "history/", file: { does: "Earlier tests kept as evidence: addresses, answer-or-email v1, sign-off, Humanize, the page-picking study.", talks: "code of their day", own: "tests", breaks: "Nothing in the extension." } },
+    { name: "files/", file: { does: "Made-up sample CV and cover letter for the tests.", talks: "unit/", own: "tests", breaks: "Some unit checks cannot run." } }
+  ]},
   { name: "docs/", children: [
     { name: "project-log.html", file: { does: "The project's history: what was built, what went wrong, the tests with their steps and numbers. Printed to Project Log.pdf.", talks: "nothing (a document)", own: "ai", breaks: "Nothing in the extension." } },
     { name: "Project Log.pdf", file: { does: "The printed project log.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } },
@@ -295,7 +303,7 @@ const TREE = { name: "job-mail-assistant/", children: [
     { name: "workflow.pdf", file: { does: "This guide, printed.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } }
   ]}
 ]};
-const OWN = { mixed: ["mixed", "Mixed: Hasib designed, AI wrote"], third: ["third", "Third-party: Mozilla pdf.js"], ai: ["ai", "AI wrote, on Hasib's request"] };
+const OWN = { mixed: ["mixed", "Mixed: Hasib designed, AI wrote"], third: ["third", "Third-party: Mozilla pdf.js"], ai: ["ai", "AI wrote, on Hasib's request"], tests: ["mixed", "Mixed: Hasib chose what to test, AI wrote and ran it"] };
 
 const GLOSS = [
   ["Extension (Manifest V3)", "A small add-on for Chrome or Edge. \"Manifest V3\" is the current set of rules for how extensions are built."],
