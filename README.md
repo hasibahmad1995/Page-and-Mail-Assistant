@@ -94,6 +94,7 @@ Open **Settings** in the panel, pick a preset or type a Base URL, enter the Mode
 
 ## Good to know
 
+- Temperature can be set only for a local server (Settings shows the box only then). Online models run with their own value, because some refuse any other.
 - The chat and the email draft live in the open panel. They are gone when the panel closes.
 - Browser pages, extension stores and the built-in PDF viewer cannot be read.
 - Small models (e.g. phi3) make more mistakes than larger ones (e.g. qwen3:8b). Always check an email before you send it.

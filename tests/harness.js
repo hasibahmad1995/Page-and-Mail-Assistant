@@ -7,7 +7,7 @@ const NAMES = ["state", "buildMessages", "callLLM", "extractEmail", "plainEmail"
   "deobfuscate", "onPage", "wantsDraft", "sendMessage", "draftEmail", "moveToDraft", "EMAIL_RULES", "chatRules", "machinePhrases",
   "hardFacts", "factReport", "humanizeMessages", "humanizeDraft", "undoDraft", "forgetPair", "removeMessages", "pairStart",
   "docxText", "unzipEntry", "ctxWindow", "detectOllamaContext", "userWriting", "factSources", "langOf", "keepFrame", "letterLeaks",
-  "pagePlan", "fitPage", "systemText", "safeFixes", "plainSwaps"];
+  "pagePlan", "fitPage", "systemText", "safeFixes", "plainSwaps", "sentTemperature", "requestBody", "friendlyError", "ApiError"];
 module.exports = function load(src = path.join(__dirname, "..", "sidepanel.js")) {
   const noop = () => {};
   const mk = () => new Proxy({ classList: { add: noop, remove: noop, toggle: noop }, style: {}, dataset: {}, value: "", textContent: "", hidden: false, open: false },
@@ -21,5 +21,5 @@ module.exports = function load(src = path.join(__dirname, "..", "sidepanel.js"))
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(src, "utf8") + ";globalThis.T={};" +
     NAMES.map((n) => "try{globalThis.T." + n + "=" + n + "}catch(_){}").join(";"), ctx);
-  return { T: ctx.T, $: (id) => (ids[id] ||= mk()) };
+  return { ctx, T: ctx.T, $: (id) => (ids[id] ||= mk()) };
 };

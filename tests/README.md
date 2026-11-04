@@ -8,7 +8,7 @@ Every test's step-by-step procedure, calculations and item-by-item results are i
 
 | Folder | What it checks | AI? | Run |
 |---|---|---|---|
-| `unit/` | Address decoder, email extraction, recipient check, answer-or-email word check, Humanize helpers, fact check, .docx reading, old-letter warning | no* | `node unit/unit2.js`, `unit3.js`, `frame.js`, `leak.js` |
+| `unit/` | Address decoder, email extraction, recipient check, answer-or-email word check, Humanize helpers, fact check, .docx reading, old-letter warning, when the temperature is sent | no* | `node unit/unit2.js`, `unit3.js`, `frame.js`, `leak.js`, `temperature.js` |
 | `answer-or-email-v2/` | 125 messages (requests, questions, comments, typos, 5 languages, with and without a draft): does each end in the draft box or as an answer? | yes | `node answer-or-email-v2/test-router.js qwen-tools` (also `qwen-marker`, `phi3`); `node summarize.js results/replies-qwen-tools.jsonl`; `node mcnemar.js` |
 | `files-and-injection/` | Instruction files followed, hidden text in CV and page ignored, named files used, chat beats instruction files | yes | `node files-and-injection/test-files.js qwen3:8b` |
 

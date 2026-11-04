@@ -191,6 +191,10 @@
     <div id="ctxHint" class="small"></div>
     <label>Max page size in characters (optional)<input id="maxPage" type="number" min="1000" max="1000000" step="1" inputmode="numeric" autocomplete="off" placeholder="30000"></label>
     <div class="small">How much of a page is sent to the AI. Empty means 30,000. Higher values cost more tokens; less is sent if the context window has no room for it.</div>
+    <div id="tempBox" hidden>
+      <label>Temperature (optional, local models only)<input id="temperature" inputmode="decimal" autocomplete="off" placeholder="empty = the model's own value"></label>
+      <div class="small">Low values give steadier answers, high values give more varied wording. Leave it empty unless you know you need it. <button id="helpTempBtn" class="link">What is this?</button></div>
+    </div>
     <div class="row"><button id="saveBtn" class="primary">Save</button><span id="saveStatus" class="small"></span></div>
   </section>
 
@@ -265,6 +269,16 @@
         <li><b>On your computer (Ollama):</b> free and private. The model should fit in your graphics card's memory (download size a bit smaller than it), or it runs slowly.</li>
         <li><b>Online services:</b> much bigger models, fast, no strong computer needed. You pay per use, usually a fraction of a cent per email; the provider's page lists prices per million tokens. Your page, saved info and files go to that company, and free versions may have limits or use your data.</li>
         <li>Not sure? Draft the same email with two models and compare.</li>
+      </ul>
+    </details>
+    <details class="helpPart" id="helpTemp">
+      <summary>Temperature</summary>
+      <ul>
+        <li>Temperature tells the model how much to vary its words. Low (near 0): steadier, almost the same answer each time. Higher: more varied wording, and more mistakes.</li>
+        <li>It is shown in Settings only when the Base URL is on your own computer (localhost). Online services get no temperature from this assistant and use their own value, because some of them refuse any other value.</li>
+        <li>Empty means the model's own value. Many models come with one chosen by their makers; you can see it with <code>ollama show &lt;model&gt; --parameters</code>.</li>
+        <li>Values between 0 and 1 are the usual range. Ollama accepted much higher ones in a test, but a very high value gave odd text.</li>
+        <li>If the server refuses the value, clear the box and press Save.</li>
       </ul>
     </details>
     <details class="helpPart">

@@ -1,6 +1,6 @@
 "use strict";
 
-const DEFAULTS = { baseUrl: "", apiKey: "", model: "", ctxWindow: "", maxPage: "", profile: "" };
+const DEFAULTS = { baseUrl: "", apiKey: "", model: "", ctxWindow: "", maxPage: "", temperature: "", profile: "" };
 const DEFAULT_MAX_PAGE = 30000;    // characters of the page sent when the user sets no max page size
 const ANSWER_ROOM_TOKENS = 1000;   // part of the context window kept free for the reply
 const CHARS_PER_TOKEN = 3.5;       // on the safe side: German text and numbers need more tokens than English
@@ -459,6 +459,24 @@ function codedError(code) { const e = new Error(code); e.code = code; return e; 
 
 function isLocal(url) { return /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:|\/|$)/i.test(url || ""); }
 
+// The temperature the user typed, as a number, or null. It is sent only to a local server: there the format is known
+// (Ollama took 0, 0.5, 2, 5 and -1 in a test, and refused text), while hosted models may refuse any value.
+function sentTemperature(settings) {
+  const raw = String((settings && settings.temperature) ?? "").trim();
+  if (!raw || !isLocal(settings.baseUrl)) return null;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+// the JSON body of one chat request; no temperature unless sentTemperature() gives one
+function requestBody(settings, messages, tools) {
+  const body = { model: settings.model, messages };
+  const t = sentTemperature(settings);
+  if (t !== null) body.temperature = t;
+  if (tools) body.tools = tools;
+  return body;
+}
+
 // kind "setup": provider settings or connection; "request": a single call failed; "page": no page loaded
 function friendlyError(e) {
   const local = isLocal(state.settings.baseUrl);
@@ -491,7 +509,8 @@ function friendlyError(e) {
       return request("The page and chat are too long for this model. Use Forget on older answers or press Clear memory, then try again, or use a model with a larger context.");
     }
     if (/model/i.test(body)) return setup(modelMsg);
-    return request("The provider couldn't handle this request. Check the Model ID in Settings and try again.");
+    return request("The provider couldn't handle this request. Check the Model ID in Settings and try again." +
+      (sentTemperature(state.settings) !== null ? " If you set a temperature, clear it in Settings." : ""));
   }
   if (e instanceof TypeError) {   // fetch() network failure
     return local
@@ -995,12 +1014,19 @@ async function loadSettings() {
   $("model").value = state.settings.model;
   $("ctxWindow").value = state.settings.ctxWindow;
   $("maxPage").value = state.settings.maxPage;
+  $("temperature").value = state.settings.temperature;
+  showTempBox();
   $("profile").value = state.settings.profile;
   showProfileStatus();
   const { files } = await chrome.storage.local.get({ files: [] });
   state.files = Array.isArray(files) ? files.filter((f) => f && typeof f.text === "string") : [];
   renderFiles();
   showCtxHint();
+}
+
+// the temperature box is shown only while the Base URL in the box is a local one
+function showTempBox() {
+  $("tempBox").hidden = !isLocal($("baseUrl").value);
 }
 
 async function saveSettings() {
@@ -1019,7 +1045,13 @@ async function saveSettings() {
     $("saveStatus").textContent = "The max page size must be a whole number of characters from 1,000 to 1,000,000, or left empty.";
     return;
   }
-  const s = { baseUrl: baseUrl, apiKey: $("apiKey").value.trim(), model: $("model").value.trim(), ctxWindow: ctxRaw, maxPage: maxRaw };
+  // a hidden box (non-local URL) keeps its value, but the value is not sent (see sentTemperature)
+  const tempRaw = $("temperature").value.trim();
+  if (tempRaw && !Number.isFinite(Number(tempRaw))) {
+    $("saveStatus").textContent = "The temperature must be a number, e.g. 0.7, or left empty.";
+    return;
+  }
+  const s = { baseUrl: baseUrl, apiKey: $("apiKey").value.trim(), model: $("model").value.trim(), ctxWindow: ctxRaw, maxPage: maxRaw, temperature: tempRaw };
   try {
     await chrome.storage.local.set(s);
   } catch (e) {
@@ -1467,7 +1499,7 @@ async function callLLM(messages, tools) {
     const res = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify(tools ? { model, messages, temperature: 0.5, tools } : { model, messages, temperature: 0.5 }),
+      body: JSON.stringify(requestBody(state.settings, messages, tools)),
       signal: ctrl.signal
     });
     const raw = await res.text();
@@ -1935,6 +1967,11 @@ function bind() {
   $("backBtn").addEventListener("click", () => showView("chat"));
   $("helpSettingsBtn").addEventListener("click", () => showView("settings"));
   $("helpSavedBtn").addEventListener("click", () => showView("saved"));
+  $("helpTempBtn").addEventListener("click", () => {
+    showView("help");
+    $("helpTemp").open = true;
+    $("helpTemp").scrollIntoView();
+  });
   document.addEventListener("keydown", (ev) => {
     // Esc inside the confirmation window only closes that window
     if (ev.key === "Escape" && !$("confirmDialog").open && document.body.dataset.view !== "chat") showView("chat");
@@ -1947,7 +1984,9 @@ function bind() {
   $("preset").addEventListener("change", () => {
     const v = $("preset").value;
     if (v) $("baseUrl").value = v;
+    showTempBox();
   });
+  $("baseUrl").addEventListener("input", showTempBox);
   $("sendBtn").addEventListener("click", sendMessage);
   $("draftBtn").addEventListener("click", draftEmail);
   $("clearBtn").addEventListener("click", clearChat);

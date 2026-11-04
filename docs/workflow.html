@@ -189,7 +189,7 @@ const FLOWS = [
   { id: "open", name: "A. Open the panel and read the page", steps: [
     { who: "user", title: "Click the toolbar icon", where: "background.js", text: "You click the extension's icon. background.js has told the browser: open the side panel on click. The browser opens sidepanel.html next to the page." },
     { who: "panel", title: "Start up", where: "sidepanel.js: init(), bind()", text: "The panel connects every button to its job (bind). The chat starts empty." },
-    { who: "store", title: "Load your things", where: "loadSettings()", text: "It reads Base URL, model, API key, window size, max page size, saved info and files from browser storage. The very first time, Help opens. If the AI is not set up yet, Settings opens." },
+    { who: "store", title: "Load your things", where: "loadSettings()", text: "It reads Base URL, model, API key, window size, max page size, temperature, saved info and files from browser storage. The very first time, Help opens. If the AI is not set up yet, Settings opens." },
     { who: "panel", title: "Find the current tab", where: "loadPage(): chrome.tabs.query", text: "It asks the browser which tab is open. Browser pages, add-on stores and PDF viewers cannot be read; you then get a message." },
     { who: "page", title: "Copy the page text", where: "extractPage() (runs inside the page)", text: "A tiny function runs inside the web page. It copies the visible text (up to 1,000,000 characters), the title, the address (URL) and any mailto links. It changes nothing on the page." },
     { who: "safe", title: "Decode hidden addresses", where: "deobfuscate(), findEmails()", text: "Many pages hide addresses from spam bots, like anna [at] uni [dot] de. The code turns these back into normal addresses and lists every address it finds." },
@@ -267,6 +267,7 @@ const FEATURES = [
   { group: "Settings and memory", items: [
     { name: "Any AI provider", what: "Works with Ollama on your computer or online services that speak the OpenAI-compatible format.", how: ["Presets fill in the usual address for Ollama, OpenRouter, Gemini, Mistral and OpenAI. With Custom you can type any address.", "The API key is stored in browser storage and sent only to the address you set."], where: "saveSettings(), callLLM()", limits: "Requests stop after 3 minutes." },
     { name: "Window size and memory bar", what: "Shows how full the AI's memory (context window) is.", how: ["For Ollama, the real window is read automatically after the first reply (/api/ps).", "For online models you can type it in Settings.", "The bar uses the exact token count the service returns; at 75% it suggests Clear memory."], where: "detectOllamaContext(), ctxWindow(), updateMeter()", limits: "Empty until the first reply." },
+    { name: "Temperature (local models only)", what: "Lets you set how much the model varies its wording.", how: ["The box shows in Settings only when the Base URL is on your own computer.", "Empty means nothing is sent and the model uses its own value. A number is sent as temperature.", "Online services never get a temperature, because some refuse every value but their own."], where: "sentTemperature(), requestBody(), showTempBox()", limits: "Not measured: how the models' own value changes the answers. The old test results are for 0.5." },
     { name: "Max page size", what: "Sends only as much of a long page as fits.", how: ["Page room = (window − 1,000 tokens for the answer) × 3.5 characters − everything else in the request.", "The page gets the smaller of that room and Max page size (default 30,000).", "If part is left out, the AI is told, so it says \"it may be in the part left out\"."], where: "pagePlan(), fitPage()", limits: "The page is cut from the end; the part left out is not searched." },
     { name: "Clear chat, Clear memory, Forget", what: "Control what the AI remembers.", how: ["Clear chat: screen only. Clear memory: the AI forgets this page's chat (asks first).", "Forget: one question with its answer. Forget above: everything older."], where: "clearChat(), clearMemory(), forgetPair(), forgetAbove()", limits: "Cannot be undone." },
     { name: "Plain error messages", what: "Errors say what to do, not just a code.", how: ["Each kind of error (no settings, wrong key, model not found, Ollama blocked, too long, no internet…) has a plain message.", "Settings opens when the fix is there; the message goes away once fixed."], where: "friendlyError(), setNotice()", limits: "" },
@@ -300,7 +301,7 @@ const TREE = { name: "job-mail-assistant/", children: [
     { name: "project-log.html", file: { does: "The project's history: what was built, what went wrong, the tests with their steps and numbers. Printed to Project Log.pdf.", talks: "nothing (a document)", own: "ai", breaks: "Nothing in the extension." } },
     { name: "Project Log.pdf", file: { does: "The printed project log.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } },
     { name: "workflow.html", file: { does: "This guide.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } },
-    { name: "workflow.pdf", file: { does: "This guide, printed.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } }
+    { name: "workflow.pdf", file: { does: "This guide, printed.", talks: "nothing", own: "ai", breaks: "Nothing in the extension." } },
   ]}
 ]};
 const OWN = { mixed: ["mixed", "Mixed: Hasib designed, AI wrote"], third: ["third", "Third-party: Mozilla pdf.js"], ai: ["ai", "AI wrote, on Hasib's request"], tests: ["mixed", "Mixed: Hasib chose what to test, AI wrote and ran it"] };
@@ -318,6 +319,7 @@ const GLOSS = [
   ["API key", "A password for an online AI service. Stored only in this browser."],
   ["Request / reply", "One message from the extension to the AI service, and its answer."],
   ["Token", "A small piece of text the AI reads, about 3.5–4.5 characters."],
+  ["Temperature", "How much the model varies its wording. Near 0 gives almost the same answer each time. Higher values give more variety and more mistakes."],
   ["Context window", "How many tokens the AI can hold at once: rules, page, files, chat and the answer together."],
   ["System prompt / rules", "The instructions sent at the start of every request (systemText)."],
   ["Tool calling", "The AI gets a list of tools (here: write_email) and can answer with \"use this tool\" instead of text."],

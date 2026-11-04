@@ -116,6 +116,7 @@ Started: 25 October 2026 · Last updated: 29 October 2026 · Owner: Hasib Ahmad<
 <p>The project was committed and pushed to a private GitHub repository. Hasib then asked to <b>delete the repository, remove Claude as a contributor, and commit again</b>. The repo was recreated with one commit (<code>4ef3973</code>) authored only by Hasib Ahmad. This became a permanent rule: no AI co-author lines in commits.</p>
 <p><b>29 Oct:</b> all work since then was committed (authored only by Hasib Ahmad), the private repository was renamed to <code>Page-and-Mail-Assistant</code> (GitHub does not allow spaces), and a short README and a CHANGELOG (what changed, by date) were added. A local git check (<code>commit-msg</code> hook) now refuses any commit whose message credits Claude or Anthropic, or whose author is not Hasib.</p>
 <p><b>Later on 29 Oct:</b> the test scripts and their results were added to the repository (<code>tests/</code>, with a README saying which run on the current code), and the README got a system diagram, an answer-or-email diagram and a table of test results. The old unit checks were run again on the current code: 65 of 66 pass; the one left needs phi3 loaded in Ollama.</p>
+<p><b>Design notes (29 Oct):</b> Hasib asked for one place that shows the hidden prompts, every setting with its reason, and what could be done later. New file <code>docs/design-notes.html</code> (and PDF), written in ASD-STE100 style. Hasib decided on 3 Nov that it stays on his laptop and is not committed to the repository. A script loads the real <code>sidepanel.js</code> and prints the prompts, so they are word for word. While writing it, two facts were checked on the laptop: (1) <b>flash attention is already on</b>: <code>OLLAMA_FLASH_ATTENTION</code> is not set, but Ollama starts every model with <code>--flash-attn auto</code> and its log says "Flash Attention enabled" in all 69 model starts; (2) <b>qwen3 thinks before every reply</b>: Ollama returns the thinking in a separate <code>reasoning</code> field, which the extension ignores (a one-word reply still used 95 tokens). Also from the log: qwen3:8b runs with 31 of 37 layers on the GPU and a 2,304 MiB KV cache (f16); the calculation 2 × 36 × 8 × 128 × 2 bytes × 16,384 = 2,304 MiB matches. Nothing in the extension changed.</p>
 <h3>"About me" became "Saved info"</h3>
 <p>Renamed because the same box is also the right place for standing preferences ("always mention my GitHub", "keep emails formal"). Test: both preferences were followed. <span class="mid">~</span> But qwen3 also claimed "familiarity with German", which was not in the saved info: small models sometimes invent. This is why the "check before sending" warning matters.</p>
 
@@ -525,6 +526,56 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>Tell users in Settings that small models (like phi3) misjudge comments more often, and recommend a model with tool support.</li>
 </ul>
 
+<h2>21a. Temperature: from a fixed 0.5 to an optional local setting (4 Nov)</h2>
+<h3>The problem</h3>
+<p>Every request carried <code>temperature: 0.5</code>. The value was never chosen for a reason that was written down; all AI tests ran at 0.5. Forum posts (not the providers' own pages) report that GPT-5 and the o-series, and the newest Claude models, refuse any non-default value with HTTP 400. Our error message would then say "model not found", because the error text contains the word "model". Nobody had checked this with a real hosted model: only Ollama was tested.</p>
+<h3>Options that were weighed</h3>
+<table>
+<tr><th>Option</th><th>Verdict</th></tr>
+<tr><td>Keep 0.5 and retry without it when refused</td><td>Works for any wording of the error, but still overrides the model makers' values (qwen3:8b ships with 0.6, top_p 0.95, top_k 20; checked with <code>ollama show</code>)</td></tr>
+<tr><td>Send nothing</td><td>Safe for every server. Effect on answers not measured</td></tr>
+<tr><td>Presets (Precise / Balanced / Creative)</td><td>Labelled sliders exist in UI kits; no study found on whether users understand them</td></tr>
+<tr><td>Different value per job (answer, email, Humanize, fact check)</td><td>Only a guess until measured; kept as future work</td></tr>
+<tr><td><b>Chosen (Hasib):</b> a box in Settings, shown only for local servers</td><td>For a local server the format is known. Online models get no temperature, so nothing can be refused</td></tr>
+</table>
+<h3>Why only local</h3>
+<p>The extension speaks one format: the OpenAI-style <code>/chat/completions</code> with a top-level <code>temperature</code>. Providers' native formats differ (Gemini: <code>generationConfig.temperature</code>; Ollama native: <code>options.temperature</code>), so without knowing the server there is no safe way to send it. Sending nothing is the one choice that works for every server.</p>
+<h3>What was built</h3>
+<ul>
+<li><code>sentTemperature()</code>: returns the number the user typed, or nothing. Nothing when the box is empty, the text is not a number, or the Base URL is not local (localhost, 127.0.0.1, 0.0.0.0, [::1]).</li>
+<li><code>requestBody()</code>: builds the request; <code>temperature</code> is included only when <code>sentTemperature()</code> gives a number.</li>
+<li>Settings: a box "Temperature (optional, local models only)", visible only while the Base URL in the field is local. It checks for a number when Save is pressed. A saved value stays when the user switches to an online URL, but is not sent.</li>
+<li>Help: a "Temperature" part in the Help view, opened from the box.</li>
+<li>Error text: when the provider cannot handle a request and a temperature was sent, the message adds "If you set a temperature, clear it in Settings". This depends only on "request failed and a temperature was sent", not on the words of the error.</li>
+</ul>
+<h3>Test 1: what does Ollama do with different values? (not an extension test)</h3>
+<p class="small"><b>Procedure:</b> six requests to <code>http://localhost:11434/v1/chat/completions</code> with phi3, the message "Say hi", <code>max_tokens</code> 5, and only the temperature changed. Pass = a reply without an error. No calculation: each request is one observation.</p>
+<table>
+<tr><th>Temperature sent</th><th>Result</th></tr>
+<tr><td>0</td><td class="ok">reply "Hello! How can I"</td></tr>
+<tr><td>0.5</td><td class="ok">reply "Hey there! I"</td></tr>
+<tr><td>2</td><td class="ok">reply "Ciao! Here goes"</td></tr>
+<tr><td>5</td><td class="ok">reply "Hi！ Como dice o" (odd text)</td></tr>
+<tr><td>-1</td><td class="ok">reply "Hello! How can I" (same as 0; negative values may be treated like 0, not verified)</td></tr>
+<tr><td>"abc" (text)</td><td class="bad">HTTP 400: cannot unmarshal string into ... of type float64</td></tr>
+</table>
+<p><b>Lesson:</b> Ollama enforces no range, but refuses text. So the box accepts a number only and gives advice (0 to 1), not a hard limit.</p>
+<h3>Test 2: unit tests on the extension's own code</h3>
+<p class="small"><b>Procedure:</b> <code>node tests/unit/temperature.js</code> loads the real <code>sidepanel.js</code> through <code>tests/harness.js</code>. 15 checks call <code>sentTemperature()</code> and <code>requestBody()</code> directly; 5 more run <code>callLLM()</code> with <code>fetch</code> replaced by a recorder that stores the JSON body, and <code>friendlyError()</code>. Each check passes when the result equals the expected value. No AI is involved, so the result is the same every time.</p>
+<p><b>Result: 20 of 20 pass.</b> The list of all 20 items is in Appendix C.</p>
+<h3>What was not tested</h3>
+<ul>
+<li>How the models' own temperature changes the answers. The plan was to re-run the 122-message answer-or-email test without temperature and compare with the 0.5 results using McNemar's test (only the messages where the two versions disagree count; 6 against 4 would be luck, p = 2 &times; 386/1024 = 0.754, while 9 against 1 would not, p = 2 &times; 11/1024 = 0.021). Hasib chose to skip it. The old results are valid for 0.5 only.</li>
+<li>Any hosted model. The refusals are from forum posts.</li>
+<li>The Settings box in a real browser (show and hide, the help link). The unit tests cover the logic, not the screen.</li>
+</ul>
+<h3>Discussed, not built</h3>
+<ul>
+<li><b>Saving drafts for 7 days.</b> A full plan (storage design, flows, 10 unit tests) was written as <code>docs/saving-drafts-design.docx</code> (kept on the laptop, not in the repository). Hasib decided that the current behavior is fine. Not built.</li>
+<li><b>Judging the wording of emails.</b> A 10-rule rubric was drafted from expert advice (supervisor-contact guides, job-application guides, tone guides, and recruiter notes on generic or AI-sounding text), with a blind check of version A against version B. Not run, because the wording test was skipped.</li>
+<li><b>A shared free cloud model with a request cap.</b> Idea: a small proxy that holds one key, with a per-user and a total cap. Not built: it would send users' pages and CVs through a server, and it conflicts with the rule that data stays in the browser. Bring-your-own-key stays the main path.</li>
+</ul>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -549,6 +600,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>Better PDF reading (positions, tables) and "Read with AI" with a vision model.</li>
 <li>Final product name and store listing (icons, privacy policy).</li>
 <li>The page-picker research project.</li>
+<li>Optional: re-run the answer-or-email and file tests without temperature (the 0.5 results do not apply to the models' own values), and the 10-rule wording check (chapter 21a).</li>
 <li>Commit the current work (only when Hasib says so).</li>
 </ul>
 
@@ -913,5 +965,31 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </table>
 
 <p class="small">This log is updated after every change or test. Source file: <code>job-mail-assistant\docs\project-log.html</code>; PDF: <code>job-mail-assistant\docs\Project Log.pdf</code> and a copy on the Desktop.</p>
+<h2>28. Appendix C: temperature unit tests, item by item (4 Nov)</h2>
+<table>
+<tr><th>#</th><th>Check</th><th>Expected</th><th>Result</th></tr>
+<tr><td>1</td><td>Local URL, "0.7"</td><td>0.7</td><td class="ok">pass</td></tr>
+<tr><td>2</td><td>Local URL, "0" (zero is a value)</td><td>0</td><td class="ok">pass</td></tr>
+<tr><td>3</td><td>Local URL, " 1.2 " (spaces)</td><td>1.2</td><td class="ok">pass</td></tr>
+<tr><td>4</td><td>Local URL, the number 0.3 (not text)</td><td>0.3</td><td class="ok">pass</td></tr>
+<tr><td>5</td><td>Local URL, empty</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>6</td><td>Local URL, setting missing</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>7</td><td>Local URL, "abc"</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>8</td><td>127.0.0.1 counts as local</td><td>0.4</td><td class="ok">pass</td></tr>
+<tr><td>9</td><td>Online URL with a saved value</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>10</td><td>Host that only starts like localhost (localhost.example.com)</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>11</td><td>No URL</td><td>none</td><td class="ok">pass</td></tr>
+<tr><td>12</td><td>Request body, empty box</td><td>model and messages only</td><td class="ok">pass</td></tr>
+<tr><td>13</td><td>Request body, local with 0.7</td><td>adds temperature 0.7</td><td class="ok">pass</td></tr>
+<tr><td>14</td><td>Request body with tools</td><td>adds tools, no temperature</td><td class="ok">pass</td></tr>
+<tr><td>15</td><td>Request body, online with a saved value</td><td>no temperature</td><td class="ok">pass</td></tr>
+<tr><td>16</td><td>callLLM, local, empty box: the JSON sent</td><td>no temperature field</td><td class="ok">pass</td></tr>
+<tr><td>17</td><td>callLLM, local, "0.2"</td><td>temperature 0.2 in the JSON</td><td class="ok">pass</td></tr>
+<tr><td>18</td><td>callLLM, online URL, "0.2" saved</td><td>no temperature field</td><td class="ok">pass</td></tr>
+<tr><td>19</td><td>HTTP 400 error text, local, "0.2" set</td><td>contains "clear it in Settings"</td><td class="ok">pass</td></tr>
+<tr><td>20</td><td>HTTP 400 error text, local, empty box</td><td>does not mention temperature</td><td class="ok">pass</td></tr>
+</table>
+<p class="small">Other unit tests run after the change: unit2 33 of 33, frame 6 of 6, leak 4 of 4, unit3 22 of 23 (the one failure needs phi3 loaded in Ollama and is known; see tests/README.md).</p>
+
 </body>
 </html>

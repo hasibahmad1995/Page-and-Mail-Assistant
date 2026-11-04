@@ -2,6 +2,11 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 4 Nov 2026
+
+- Temperature: the fixed 0.5 is gone. Requests carry no temperature unless you type one in Settings. The box appears only when the Base URL is on your own computer; online models never get one, because some refuse any value but their own. Help has a new "Temperature" part.
+- Unit tests for this (`tests/unit/temperature.js`, 20 checks).
+
 ## 29 Oct 2026
 
 - Tests added to the repository (`tests/`): unit checks that run on the current code (65 of 66 pass; one needs phi3 loaded in Ollama), the answer-or-email and file/injection tests with their results, and earlier test scripts as history.
