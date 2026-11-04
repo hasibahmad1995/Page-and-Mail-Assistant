@@ -1,13 +1,11 @@
-// Tests the answer-or-email router with real models. The decision code is the extension's own (sidepanel.js):
+// Tests the answer-or-email router with real models. The decision code is the extension's own (src/, through tests/harness.js):
 // wantsDraft (words), routeOrAnswer (tool, or marker), chatTurn, buildMessages, extractEmail, plainEmail.
 // usage: node test-router.js <config> [runs]   configs: qwen-tools | qwen-marker | phi3
 // Replies are appended to replies-<config>.jsonl; a rerun skips messages already done.
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const SRC = fs.readFileSync(path.join(__dirname, "..", "..", "sidepanel.js"), "utf8");
-const grab = (n) => { const i = SRC.indexOf("function " + n + "("); if (i < 0) throw new Error("missing " + n); return SRC.slice(i, SRC.indexOf("\n}\n", i) + 2); };
-const between = (a, b) => { const i = SRC.indexOf(a); return SRC.slice(i, SRC.indexOf(b, i)); };
+const load = require("../harness");
 
 const CONFIGS = {
   "qwen-tools": { model: "qwen3:8b", win: 16384, marker: false },
@@ -19,10 +17,13 @@ const CFG = CONFIGS[cfgName];
 if (!CFG) { console.log("config?", Object.keys(CONFIGS).join(" | ")); process.exit(1); }
 const RUNS = Number(process.argv[3]) || 1;
 
-const state = { settings: { profile: "", maxPage: "", baseUrl: "http://localhost:11434/v1", model: CFG.model }, page: null, files: [], noTools: new Set() };
+// the extension's code without its start-up; the model call, the window size and the Ollama check are replaced below
+const { T, ctx } = load(undefined, { noInit: true });
+const { state, ApiError, codedError } = T;
+Object.assign(state.settings, { profile: "", maxPage: "", baseUrl: "http://localhost:11434/v1", model: CFG.model });
 if (CFG.marker) state.noTools.add(state.settings.baseUrl + "|" + state.settings.model);
-const ctxWindow = () => CFG.win;
-const detectOllamaContext = () => {};
+ctx.ctxWindow = () => CFG.win;
+ctx.detectOllamaContext = () => {};
 let calls = [];
 
 // the extension's request, sent the way the extension sends it; phi3 goes through Ollama's own endpoint so it can run
@@ -63,12 +64,7 @@ async function callLLM(messages, tools) {
   } finally { clearTimeout(timer); }
 }
 
-eval(SRC.slice(0, SRC.indexOf("const state = {")).replace(/^"use strict";/, "") + "\n" +
-  between("class ApiError", "function isLocal") + "\n" +
-  SRC.match(/const GREETING_RE = .*;/)[0] + "\n" +
-  between("const WRITE_EMAIL_TOOL", "// a draft that replaces") + "\n" +
-  ["filesOf", "fileLabel", "cleanFileText", "userWriting", "fileList", "pagePlan", "fitPage", "buildMessages", "systemText", "extractEmail", "plainEmail"].map(grab).join("\n") +
-  "\nglobalThis.T = { chatTurn, extractEmail, plainEmail, wantsDraft }; globalThis.ApiError = ApiError; globalThis.codedError = codedError;");
+ctx.callLLM = callLLM;
 
 const PAGE = [
   "Careers at Nordwind Robotics",

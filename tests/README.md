@@ -1,6 +1,6 @@
 # Tests
 
-All tests run in Node.js (v18 or newer) outside the browser. `harness.js` loads the extension's real `sidepanel.js` with fake browser parts, so the tests call the extension's own functions. Tests marked "AI" need [Ollama](https://ollama.com) running locally with `qwen3:8b` and/or `phi3`.
+All tests run in Node.js (v18 or newer) outside the browser. `harness.js` joins the extension's real modules in `src/` into one script and runs it with fake browser parts, so the tests call the extension's own functions. Tests marked "AI" need [Ollama](https://ollama.com) running locally with `qwen3:8b` and/or `phi3`.
 
 Every test's step-by-step procedure, calculations and item-by-item results are in `docs/project-log.html`.
 

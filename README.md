@@ -21,7 +21,7 @@ A Chrome and Edge side-panel extension (Manifest V3). It reads the web page in t
 flowchart LR
   U([You]) --> P
   subgraph Browser
-    P["Side panel<br/>sidepanel.html + sidepanel.js"]
+    P["Side panel<br/>sidepanel.html + src/ modules"]
     W["Web page in the current tab"]
     S[("Browser storage<br/>settings, API key,<br/>saved info, files")]
   end
@@ -106,7 +106,7 @@ Open **Settings** in the panel, pick a preset or type a Base URL, enter the Mode
 | `manifest.json` | Extension name, permissions and entry files |
 | `background.js` | Opens the side panel when the toolbar icon is clicked |
 | `sidepanel.html` | The panel's layout and styles |
-| `sidepanel.js` | All logic: page reading, requests, routing, draft checks, Humanize, files, settings |
+| `src/` | The logic as ES modules, one job each: `page.js` (reading the tab), `prompts.js`, `llm.js` (requests and errors), `router.js` (answer or email), `chat.js`, `draft.js`, `humanize.js`, `factcheck.js`, `memory.js`, `settings.js`, `files.js`, `ui.js`, and the entry point `sidepanel.js` |
 | `lib/pdfjs/` | Mozilla pdf.js 4.10.38 (Apache 2.0), used to read text from PDF files |
 | `docs/workflow.html` | Step-by-step guide to how every feature works (also as PDF) |
 | `docs/project-log.html` | The build history with all tests and results (also as PDF) |

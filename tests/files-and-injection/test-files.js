@@ -1,17 +1,14 @@
-// Tests the file roles with real models: the request is built by the extension's own code (sidepanel.js).
+// Tests the file roles with real models: the request is built by the extension's own code (src/, through tests/harness.js).
 // usage: node test-files.js [model ...]   (default: qwen3:8b phi3:latest), 3 runs per case
 "use strict";
 const fs = require("fs");
 const path = require("path");
-const SRC = fs.readFileSync(path.join(__dirname, "..", "..", "sidepanel.js"), "utf8");
-const grab = (n) => { const i = SRC.indexOf("function " + n + "("); return SRC.slice(i, SRC.indexOf("\n}\n", i) + 2); };
 
-const state = { settings: { profile: "", maxPage: "" }, page: null, files: [] };
-const ctxWindow = () => 16384;
-// the constants and rules at the top of the file, then the functions that build a request
-eval(SRC.slice(0, SRC.indexOf("const state = {")).replace(/^"use strict";/, "") + "\n" +
-  ["filesOf", "fileLabel", "cleanFileText", "userWriting", "fileList", "pagePlan", "fitPage", "buildMessages", "systemText"].map(grab).join("\n") +
-  "\nglobalThis.T = { buildMessages, DRAFT_INSTRUCTION };");
+// the extension's code without its start-up, with a fixed window size
+const { T, ctx } = require("../harness")(undefined, { noInit: true });
+const { state } = T;
+Object.assign(state.settings, { profile: "", maxPage: "" });
+ctx.ctxWindow = () => 16384;
 
 const PAGE = [
   "Careers at Nordwind Robotics",

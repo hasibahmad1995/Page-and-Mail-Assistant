@@ -4,6 +4,8 @@ What was added or changed, by date. The full story with tests and numbers is in 
 
 ## 4 Nov 2026
 
+- Code split into ES modules: the 2,000-line `sidepanel.js` is now 15 files in `src/`, one job each. No behavior change: the same unit test results, identical outputs in 30 recorded scenarios and in 1,056 test requests, and a click-through in Edge.
+- Test harness and AI test scripts load the modules instead of cutting pieces out of one file.
 - Temperature: the fixed 0.5 is gone. Requests carry no temperature unless you type one in Settings. The box appears only when the Base URL is on your own computer; online models never get one, because some refuse any value but their own. Help has a new "Temperature" part.
 - Unit tests for this (`tests/unit/temperature.js`, 20 checks).
 

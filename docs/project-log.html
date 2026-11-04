@@ -576,6 +576,51 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>A shared free cloud model with a request cap.</b> Idea: a small proxy that holds one key, with a per-user and a total cap. Not built: it would send users' pages and CVs through a server, and it conflicts with the rule that data stays in the browser. Bring-your-own-key stays the main path.</li>
 </ul>
 
+<h2>21b. Splitting the code into modules (4 Nov)</h2>
+<h3>The problem</h3>
+<p>All the logic was in one file, <code>sidepanel.js</code>, about 2,000 lines. This is often called a "god file". It is hard to read (Hasib said he got lost while reviewing it), and an engineer who opens the repository notices it first.</p>
+<h3>What was done</h3>
+<p>The file was split into 15 <b>ES modules</b> in <code>src/</code> (this is called <b>refactoring</b>: the structure changes, the behavior does not). Each file says what it gives to others (<code>export</code>) and what it needs from others (<code>import</code>). <code>sidepanel.html</code> loads <code>src/sidepanel.js</code> as a module.</p>
+<table>
+<tr><th>File</th><th>Lines</th><th>Job</th></tr>
+<tr><td><code>sidepanel.js</code></td><td>94</td><td>Entry point: wires every button, starts the panel</td></tr>
+<tr><td><code>config.js</code></td><td>8</td><td>Defaults and limits</td></tr>
+<tr><td><code>state.js</code></td><td>22</td><td>The shared state, the element lookup, a new conversation</td></tr>
+<tr><td><code>page.js</code></td><td>169</td><td>Reading the tab, email addresses, switching pages</td></tr>
+<tr><td><code>prompts.js</code></td><td>140</td><td>Email rules, chat rules, the system text</td></tr>
+<tr><td><code>llm.js</code></td><td>111</td><td>The request, temperature, plain-language errors</td></tr>
+<tr><td><code>router.js</code></td><td>166</td><td>Answer or email, Send and Draft email</td></tr>
+<tr><td><code>chat.js</code></td><td>253</td><td>The chat on screen, Forget, Clear</td></tr>
+<tr><td><code>draft.js</code></td><td>293</td><td>The draft box, its checks, Undo, sending</td></tr>
+<tr><td><code>humanize.js</code></td><td>327</td><td>Humanize</td></tr>
+<tr><td><code>factcheck.js</code></td><td>42</td><td>Fact check after a rewrite</td></tr>
+<tr><td><code>memory.js</code></td><td>72</td><td>The memory bar and context window</td></tr>
+<tr><td><code>settings.js</code></td><td>111</td><td>Settings and saved info</td></tr>
+<tr><td><code>files.js</code></td><td>231</td><td>Files in saved info</td></tr>
+<tr><td><code>ui.js</code></td><td>87</td><td>Notices, status lines, views, confirm clicks</td></tr>
+</table>
+<p><b>How:</b> a script read the old file with a JavaScript parser (acorn). It gave each top-level function and constant to one module, kept its text and the comments above it, and worked out the imports from the names each function really uses. A top-level variable that one module changes and another reads would break (imports are read-only); the map showed that each such variable is changed only inside its own section, so none had to move into <code>state</code>.</p>
+<p><b>Tests changed too:</b> <code>tests/harness.js</code> now joins the modules into one script (without the import and export lines) and runs it with fake browser parts, so every unit test works unchanged. The two AI test scripts used to cut pieces out of the old file by searching its text; they now load the code through the harness and replace only the model call.</p>
+<h3>How it was checked (6 checks)</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>Every non-empty line of the old file is in the modules, the same number of times (import and export lines aside)</td><td class="ok">1,896 of 1,896 lines</td></tr>
+<tr><td>2</td><td>30 recorded scenarios (prompts in 3 modes, a small context window, 5 routing cases, the Send, Draft email, Humanize and Undo flows, helpers, 6 error texts): outputs before and after</td><td class="ok">identical</td></tr>
+<tr><td>3</td><td>Unit tests before and after</td><td class="ok">same: 33/33, 6/6, 4/4, 20/20, 22/23 (the known phi3 check)</td></tr>
+<tr><td>4</td><td>AI test scripts, old and new, against a fake model server: every request they send, and their result rows</td><td class="ok">1,056 of 1,056 requests identical; result rows identical</td></tr>
+<tr><td>5</td><td>The panel page in headless Edge (real browser engine, 15 modules loading), with a stand-in for the chrome APIs and a fake AI server; buttons clicked as a user would</td><td class="ok">no errors from the code; all 12 checks as expected (Appendix D)</td></tr>
+<tr><td>6</td><td>The real extension in Chrome 156 and in Edge 156: loaded into a fresh profile, its real side panel opened next to a test job page, and driven as a user would (reading the tab, addresses, chat, email, Humanize, Undo, switching tabs, adding a PDF)</td><td class="ok">all 14 checks as expected in both browsers; no errors from the code (Appendix D)</td></tr>
+</table>
+<p class="small"><b>Procedure for check 2:</b> a script ran the code through the harness with the model replaced by fixed replies, and wrote every output to a JSON file. It ran twice on the old code (the two files were identical, so the outputs do not change by chance), then once on the new code. The files were compared byte by byte.</p>
+<p class="small"><b>Procedure for check 6:</b> the old way to load an unpacked extension (<code>--load-extension</code>) did not work in either browser. The newer way did: the browser starts with its DevTools connection on a pipe, and the command <code>Extensions.loadUnpacked</code> loads the folder (the extension got the same ID as Hasib's installed copy). The side panel may only open after a user's click, so the script opened an extension page in a helper tab and sent it a real mouse click (<code>Input.dispatchMouseEvent</code>) on a button that calls <code>chrome.sidePanel.open()</code>. A local web server gave the job page, a second page, and a fake AI service. All of this ran headless in a separate test profile.</p>
+<p class="small"><b>Procedure for check 4:</b> both versions of <code>test-router.js</code> (3 setups) and <code>test-files.js</code> (2 models) ran in empty copies of the test folders. A fake fetch logged every request body in order and chose its reply from the request alone, so both versions got the same replies when they sent the same requests. The logs (155 + 176 + 155 + 42 requests for the old code, the same for the new) were compared byte by byte; the 125 result rows of one setup were compared by checksum without the timings.</p>
+<h3>What was not tested</h3>
+<ul>
+<li>No real AI model was used; the AI tests' requests are identical, so their old results still apply.</li>
+<li>The toolbar icon (it only opens the panel; <code>background.js</code> did not change).</li>
+</ul>
+<p><b>Lesson:</b> a refactor is safe when the same inputs give the same outputs before and after. Recording outputs first made that a byte-by-byte comparison instead of a feeling.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -990,6 +1035,43 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>20</td><td>HTTP 400 error text, local, empty box</td><td>does not mention temperature</td><td class="ok">pass</td></tr>
 </table>
 <p class="small">Other unit tests run after the change: unit2 33 of 33, frame 6 of 6, leak 4 of 4, unit3 22 of 23 (the one failure needs phi3 loaded in Ollama and is known; see tests/README.md).</p>
+
+<h2>29. Appendix D: the modules in the browser, item by item (4 Nov)</h2>
+<h3>The panel page in headless Edge (check 5)</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>The page loads; the only script is <code>src/sidepanel.js</code> as a module</td><td class="ok">yes</td></tr>
+<tr><td>2</td><td>Start-up: first run opens Help; the page text is read</td><td class="ok">yes ("34 characters read" from the stand-in tab)</td></tr>
+<tr><td>3</td><td>Settings button opens Settings</td><td class="ok">yes</td></tr>
+<tr><td>4</td><td>Temperature box with a local Base URL</td><td class="ok">shown</td></tr>
+<tr><td>5</td><td>Temperature box after picking the OpenRouter preset</td><td class="ok">hidden</td></tr>
+<tr><td>6</td><td>Save with temperature "abc"</td><td class="ok">"The temperature must be a number, e.g. 0.7, or left empty."</td></tr>
+<tr><td>7</td><td>Save with temperature 0.3</td><td class="ok">"Saved."; storage holds baseUrl, model and "0.3"</td></tr>
+<tr><td>8</td><td>"What is this?" next to the box</td><td class="ok">Help opens with the Temperature part open</td></tr>
+<tr><td>9</td><td>Ask "what's the salary?" (fake AI)</td><td class="ok">the answer appears in the chat</td></tr>
+<tr><td>10</td><td>Ask "please reach out to them for me" (fake AI calls write_email)</td><td class="ok">the draft box is filled: To, Subject, Body</td></tr>
+<tr><td>11</td><td>Humanize, then Undo</td><td class="ok">the body is reworded; Undo brings the old body back</td></tr>
+<tr><td>12</td><td>Draft email button</td><td class="ok">the draft box is filled</td></tr>
+</table>
+<h3>The real extension in Chrome 156 and Edge 156 (check 6)</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Chrome</th><th>Edge</th></tr>
+<tr><td>1</td><td>The extension loads; the panel's only script is <code>src/sidepanel.js</code> as a module</td><td class="ok">yes</td><td class="ok">same</td></tr>
+<tr><td>2</td><td>The side panel reads the job tab</td><td class="ok">title "Junior Software Engineer – Nordwind Robotics", 349 characters read</td><td class="ok">same</td></tr>
+<tr><td>3</td><td>Addresses: one behind a mailto link, one written "hr [at] nordwind [dot] example"</td><td class="ok">both found: jobs@nordwind.example, hr@nordwind.example</td><td class="ok">same</td></tr>
+<tr><td>4</td><td>Settings: local Base URL, temperature 0.4, Save</td><td class="ok">box shown, "Saved.", stored in browser storage</td><td class="ok">same</td></tr>
+<tr><td>5</td><td>Ask "what's the salary?"</td><td class="ok">the answer appears</td><td class="ok">same</td></tr>
+<tr><td>6</td><td>Ask "please reach out to them for me" (the fake AI calls write_email)</td><td class="ok">draft filled: To jobs@nordwind.example, Subject, Body</td><td class="ok">same</td></tr>
+<tr><td>7</td><td>Humanize</td><td class="ok">the body is reworded</td><td class="ok">same</td></tr>
+<tr><td>8</td><td>Undo</td><td class="ok">the old body is back</td><td class="ok">same</td></tr>
+<tr><td>9</td><td>Requests to the AI service</td><td class="ok">4, each with temperature 0.4 (local server, value set)</td><td class="ok">same</td></tr>
+<tr><td>10</td><td>The tab goes to another page</td><td class="ok">the panel reads it ("Other page") and shows an empty chat and draft</td><td class="ok">same</td></tr>
+<tr><td>11</td><td>The tab goes back to the job page</td><td class="ok">the chat and the draft of that page are still there</td><td class="ok">same</td></tr>
+<tr><td>12</td><td>Add a PDF in Saved info (pdf.js loaded from inside a module)</td><td class="ok">text read: 505 characters, kind CV</td><td class="ok">same</td></tr>
+<tr><td>13</td><td>Errors from the panel's code</td><td class="ok">none (only 404s for /api/ps: the fake AI server is not Ollama)</td><td class="ok">same</td></tr>
+<tr><td>14</td><td>Errors in the extension's service worker</td><td class="ok">none</td><td class="ok">same</td></tr>
+</table>
+<p class="small">Errors in the console of the page test (check 5): only 404s from the test server (no favicon, and no <code>/api/ps</code> because the fake AI server is not Ollama; the panel's Ollama check ignores that error by design).</p>
 
 </body>
 </html>
