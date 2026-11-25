@@ -1,6 +1,6 @@
 // Small parts of the screen used everywhere: notices, status lines, busy state, views and confirm clicks.
 import { $, state } from "./state.js";
-import { friendlyError } from "./llm.js";
+import { friendlyError } from "./server.js";
 
 let noticeKind = null;
 export function setNotice(kind, text) {
@@ -16,7 +16,7 @@ export function clearNotice(kinds) {
 }
 
 export function showError(e) {
-  console.warn("[Page and Mail Assistant]", e, e && e.body);   // technical details stay in DevTools
+  console.warn("[Page and Mail Assistant]", e);   // technical details stay in DevTools and the server's window
   const f = friendlyError(e);
   setNotice(f.kind, f.text);
   if (f.openSettings) showView("settings");

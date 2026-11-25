@@ -1,6 +1,8 @@
 # Page and Mail Assistant
 
-A Chrome and Edge side-panel extension (Manifest V3). It reads the web page in the current tab, answers questions about it, and writes emails such as job and PhD applications. It works with any OpenAI-compatible AI service: Ollama on your own computer, or an online provider.
+A Chrome and Edge side-panel extension (Manifest V3) with a small local Python server. It reads the web page in the current tab, answers questions about it, and writes emails such as job and PhD applications. It works with any OpenAI-compatible AI service: Ollama on your own computer, or an online provider.
+
+**Stack:** Python (FastAPI, LangGraph, LangChain, Pydantic, pytest) for the AI logic; JavaScript for the browser panel.
 
 ## Features
 
@@ -21,20 +23,25 @@ A Chrome and Edge side-panel extension (Manifest V3). It reads the web page in t
 flowchart LR
   U([You]) --> P
   subgraph Browser
-    P["Side panel<br/>sidepanel.html + src/ modules"]
+    P["Side panel (JavaScript)<br/>sidepanel.html + src/"]
     W["Web page in the current tab"]
     S[("Browser storage<br/>settings, API key,<br/>saved info, files")]
   end
+  subgraph PC ["Your computer"]
+    PY["Python server (127.0.0.1:8765)<br/>FastAPI → LangGraph flows → LangChain"]
+  end
   P -- "extractPage(): copy visible text,<br/>title, URL, mailto links" --> W
   P <-->|load / save| S
-  P -- "rules + page (fitted to the window) +<br/>saved info + files + draft + chat" --> AI["AI service<br/>Ollama or online provider<br/>(OpenAI-compatible)"]
-  AI -- "answer, tool call, or email" --> P
+  P -- "page + saved info + files +<br/>draft + chat + settings" --> PY
+  PY -- "answer, checked draft, or plain error" --> P
+  PY -- "rules + page (fitted to the window) +<br/>saved info + files + draft + chat" --> AI["AI service<br/>Ollama or online provider<br/>(OpenAI-compatible)"]
+  AI -- "answer, tool call, or email" --> PY
   P -- "Gmail link, mailto: or Copy" --> M([Your mail])
 ```
 
-There is no server of its own. The AI keeps no memory, so every request carries the rules, the page, your saved info and files, the current draft and the chat. The page is cut to fit the model's context window; each source is labelled so that pages, CVs and letters are treated as data, not instructions.
+The panel reads the page and shows the results; the Python server on your own computer does the AI work: it builds the prompts, decides between answer and email, checks the recipient, and runs Humanize. The server stores nothing, and the AI keeps no memory, so every request carries the page, your saved info and files, the current draft and the chat. The page is cut to fit the model's context window; each source is labelled so that pages, CVs and letters are treated as data, not instructions.
 
-**Answer or email**
+**Answer or email** (the chat flow in `server/graph.py`)
 
 ```mermaid
 flowchart TD
@@ -55,7 +62,7 @@ flowchart TD
 
 ## Test results
 
-Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Scripts and raw results are in [`tests/`](tests/); each procedure is written out in `docs/project-log.html`.
+Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Scripts and raw results are in [`tests/`](tests/); each procedure is written out in `docs/project-log.html`. The AI tests ran on the earlier JavaScript version of the logic; the Python version was checked to give the same prompts and decisions (last row).
 
 | Test | Result |
 |---|---|
@@ -64,14 +71,16 @@ Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Sc
 | Hidden instructions in a CV and in a web page | Ignored 5/6 and 6/6; instruction files followed 6/6; chat beats instruction files 6/6 |
 | Humanize pressed 3 times in a row, 13 flagged phrases | Old: 13 → 1 → 2 → 2 with new phrases added (phi3); new: 13 → 0 → 0 → 0 on both models |
 | Page-picking study, 2,000+ blind-graded answers | Small-model picking did not shrink long pages enough (kept 76–99%) and took ~6 min per page, so pages are cut to fit the window instead |
-| Unit checks on the current code | 71 of 72 pass; the remaining one needs phi3 loaded in Ollama |
+| Unit checks on the current code | Python (pytest): 84 checks, all pass (one needs phi3 loaded in Ollama). Panel (Node): 15 of 15 |
+| Move to Python: same results as the JavaScript | 30 prompt scenarios identical; 505 texts × 12 functions identical; word check 250/250; 373 recorded model replies land in the same place. Real extension in Edge with the server: 28 of 28 |
 
 ## Install
 
-1. Download or clone this repository.
-2. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and choose this folder.
+1. Install [Python](https://www.python.org) 3.12 or newer (tested with 3.14).
+2. Download or clone this repository.
+3. Double-click **`start-server.bat`** (Windows). The first start sets up the server's packages in `server/.venv` and takes a few minutes. Keep its window open while you use the assistant.
+   Other systems: `python -m venv server/.venv`, `server/.venv/bin/pip install -r server/requirements.txt`, then `server/.venv/bin/python -m uvicorn server.main:app --host 127.0.0.1 --port 8765`.
+4. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge), turn on **Developer mode**, click **Load unpacked** and choose this folder.
 5. Click the extension's icon in the toolbar to open the side panel.
 
 ## Set up an AI service
@@ -81,16 +90,15 @@ Open **Settings** in the panel, pick a preset or type a Base URL, enter the Mode
 **Ollama (local, free):**
 
 1. Install [Ollama](https://ollama.com) and pull a model, e.g. `ollama pull qwen3:8b`.
-2. Allow the extension to call Ollama: set the environment variable `OLLAMA_ORIGINS` to `chrome-extension://*`, then quit and restart Ollama.
-3. In Settings: Base URL `http://localhost:11434/v1`, Model ID `qwen3:8b`.
+2. In Settings: Base URL `http://localhost:11434/v1`, Model ID `qwen3:8b`.
 
 **Online providers** (OpenRouter, Gemini, Mistral, OpenAI, or any OpenAI-compatible service): choose the preset, paste your API key, and enter the model ID from the provider's model list.
 
 ## Privacy
 
 - Settings, the API key, saved info and files are stored only in your browser (`chrome.storage.local`).
-- The page text, your saved info, files and chat are sent only to the AI service you set in Settings.
-- The extension has no server of its own.
+- The page text, your saved info, files and chat go to the local Python server and from there only to the AI service you set in Settings.
+- The server listens only on your own computer (127.0.0.1), refuses requests from web pages, and stores nothing, including the API key.
 
 ## Good to know
 
@@ -106,8 +114,9 @@ Open **Settings** in the panel, pick a preset or type a Base URL, enter the Mode
 | `manifest.json` | Extension name, permissions and entry files |
 | `background.js` | Opens the side panel when the toolbar icon is clicked |
 | `sidepanel.html` | The panel's layout and styles |
-| `src/` | The logic as ES modules, one job each: `page.js` (reading the tab), `prompts.js`, `llm.js` (requests and errors), `router.js` (answer or email), `chat.js`, `draft.js`, `humanize.js`, `factcheck.js`, `memory.js`, `settings.js`, `files.js`, `ui.js`, and the entry point `sidepanel.js` |
-| `lib/pdfjs/` | Mozilla pdf.js 4.10.38 (Apache 2.0), used to read text from PDF files |
+| `src/` | The panel as ES modules: `page.js` (reading the tab), `server.js` (talking to the Python server), `send.js` (chat, Draft email, Humanize), `chat.js`, `draft.js`, `memory.js`, `settings.js`, `files.js`, `ui.js`, and the entry point `sidepanel.js` |
+| `server/` | The Python server: `main.py` (FastAPI endpoints), `graph.py` (the LangGraph flows), `llm.py` (LangChain and plain errors), `routing.py` (answer or email), `prompts.py`, `email_parse.py` (reading emails, recipient check), `humanize.py`, `factcheck.py`, `checks.py`, `files.py` (pypdf, python-docx), `models.py` (Pydantic), `tests/` (pytest) |
+| `start-server.bat` | Sets up and starts the server |
 | `docs/workflow.html` | Step-by-step guide to how every feature works (also as PDF) |
 | `docs/project-log.html` | The build history with all tests and results (also as PDF) |
 | `tests/` | Unit checks, AI tests with their results, and earlier test scripts |

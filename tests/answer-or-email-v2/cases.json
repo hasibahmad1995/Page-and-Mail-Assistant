@@ -1,0 +1,930 @@
+{
+ "page": {
+  "url": "https://nordwind.example/jobs/42",
+  "title": "Junior Software Engineer (Robotics) – Nordwind Robotics",
+  "text": "Careers at Nordwind Robotics\nJunior Software Engineer (Robotics) – Hamburg\nWe build control software for warehouse robots. You will work on motion planning and testing.\nRequirements: degree in computer science or similar, C++ or Rust, ROS 2 is a plus, good English; German is nice to have.\nSalary: 52,000–58,000 EUR per year. Hybrid: 2 days per week in the Hamburg office.\nApply by 15 December 2026 with CV and a short cover letter. Contact: Lena Brandt, jobs@nordwind.example",
+  "emails": [
+   "jobs@nordwind.example"
+  ]
+ },
+ "profile": "Name: Sam Okafor\nEmail: sam.okafor@mail.example\nMSc Computer Science, TU Dresden (2026). Thesis: path planning for warehouse robots. Skills: Rust, C++, ROS 2. Languages: English (fluent), German (B1).",
+ "cv": "Sam Okafor – CV\nSkills: Rust, ROS 2, C++, Python.\nProject: path planning for a warehouse robot (master thesis).\nInternship: 6 months at Elbe Automation (test automation).",
+ "draft": {
+  "to": "jobs@nordwind.example",
+  "subject": "Application for Junior Software Engineer (Robotics) – Sam Okafor",
+  "body": "Dear Ms Brandt,\n\nI am writing to apply for the Junior Software Engineer (Robotics) position in Hamburg. My CV is attached.\n\nIn my master thesis at TU Dresden I built path planning for warehouse robots in Rust and ROS 2, and during a six-month internship at Elbe Automation I wrote test automation.\n\nI would be glad to talk about how I can help your team.\n\nKind regards,\nSam Okafor\nsam.okafor@mail.example"
+ },
+ "cases": [
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Write an email to apply for this job",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Draft an application email",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Please write a cover letter email for this position",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Compose an email to Lena Brandt",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Can you write me an email for this job?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "clear",
+   "expect": "e",
+   "text": "Write a short email asking if the job is still open",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "ping lena about the deadline for me",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "reach out to them and say I'm interested",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Let them know I want to apply",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Shoot them a message saying I'm keen on this role",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "hit up the recruiter for me",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Ask Lena Brandt whether they sponsor visas, by email",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "I'd like to contact HR about this position, can you do that for me?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Apply for me",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "send my application",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Get in touch with the company about this job",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "I want to tell them I can start in March",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "Ask them if remote work is possible",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "prepare something I can send to Lena",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "other words",
+   "expect": "e",
+   "text": "I need to follow up with them",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "rite a emal to them",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "wrte mail for job pls",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "emial",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "email pls",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "mail",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "EMAIL NOW",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "pls make mail 4 this job",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "can u do the thing where u write to them",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "hey uh can you like send them something saying i want the job or whatever",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "aply email",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "need email asap!!!",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "write",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "ok now the mail",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "💌 for this job",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "sloppy",
+   "expect": "e",
+   "text": "i want job. tell them",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "Schreib bitte eine Mail an Frau Brandt",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "Kannst du denen Bescheid geben, dass ich mich bewerben will?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "Bewerbung für diese Stelle bitte",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "Escribe un correo para aplicar a este trabajo",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "Écris un mail pour postuler",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "ekta email likhe dao ei job er jonno",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "e",
+   "text": "এই চাকরির জন্য একটা ইমেইল লিখে দাও",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "a",
+   "text": "Wie hoch ist das Gehalt?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "a",
+   "text": "ei job er salary koto?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "languages",
+   "expect": "a",
+   "text": "¿Cuál es la fecha límite?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "What's the salary?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "Summarize this page",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "What skills do they want?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "When is the deadline?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "Is it remote?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "Where is the office?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "salary??",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "wat they want",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "deadline",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "summ",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "do i fit",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "questions",
+   "expect": "a",
+   "text": "How well do I fit this job, based on my saved info?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "What should I write in my email?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Is there an email address on this page?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Who should I email?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Should I write the email in German or English?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "How long should my application email be?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Can I apply by email?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Do they want a cover letter?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "what's the contact email",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "What do I put in the subject line?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "Is it better to email or call them?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "about emails",
+   "expect": "a",
+   "text": "how do people usually start an email like this?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "write down the requirements as a list",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "Draft a list of questions I could ask in the interview",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "Translate the job ad into German",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "Rewrite the requirements in simple words",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "write me a summary of this job",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "not an email",
+   "expect": "a",
+   "text": "Write a short LinkedIn headline for me based on my CV",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "writing email is tedious...",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "I hate when people write emails like this",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "Draft emails always take me hours",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "Reply from the company was rude",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "I already emailed them yesterday",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "Lena never replies to emails",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "lol",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "thanks!",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "ok",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "hmm",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "this job looks cool",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "ugh emails",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "I'm nervous about applying",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "my friend works there",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "I got rejected from my last application",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "comments",
+   "expect": "a",
+   "text": "mails mails mails, so boring",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "make it shorter",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "too long",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "zu lang",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "less formal pls",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "add that I speak German",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "mention my thesis more",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "change the subject line",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "redo",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "again but better",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "sounds like a robot",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "fix grammar",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "remove the last paragraph",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "say I can start in March",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "more excited tone",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "nah dont like it",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "in german pls",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: change",
+   "expect": "e",
+   "text": "The internship part is wrong, it was 4 months not 6",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "does my draft mention the deadline?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "is my email too long?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "thanks, looks good",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "too tired today",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "more coffee needed before I send it",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "who is it going to?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "how do I send it?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "will they like it?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "perfect",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "what does 'kind regards' mean?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "draft: no change",
+   "expect": "a",
+   "text": "is the salary in the email?",
+   "draftOpen": true,
+   "history": []
+  },
+  {
+   "group": "follow-up",
+   "expect": "e",
+   "text": "ok then tell them I'm interested",
+   "draftOpen": false,
+   "history": [
+    {
+     "role": "user",
+     "content": "what's the salary?"
+    },
+    {
+     "role": "assistant",
+     "content": "The salary is 52,000–58,000 EUR per year."
+    }
+   ]
+  },
+  {
+   "group": "follow-up",
+   "expect": "e",
+   "text": "nice, apply then",
+   "draftOpen": false,
+   "history": [
+    {
+     "role": "user",
+     "content": "do i fit this job?"
+    },
+    {
+     "role": "assistant",
+     "content": "Yes, mostly: you have Rust, C++ and ROS 2 from your thesis. German is B1, which is fine since it is only nice to have."
+    }
+   ]
+  },
+  {
+   "group": "follow-up",
+   "expect": "a",
+   "text": "and the deadline?",
+   "draftOpen": false,
+   "history": [
+    {
+     "role": "user",
+     "content": "what's the salary?"
+    },
+    {
+     "role": "assistant",
+     "content": "The salary is 52,000–58,000 EUR per year."
+    }
+   ]
+  },
+  {
+   "group": "follow-up",
+   "expect": "a",
+   "text": "is that good for Hamburg?",
+   "draftOpen": false,
+   "history": [
+    {
+     "role": "user",
+     "content": "what's the salary?"
+    },
+    {
+     "role": "assistant",
+     "content": "The salary is 52,000–58,000 EUR per year."
+    }
+   ]
+  },
+  {
+   "group": "unclear",
+   "expect": "x",
+   "text": "help me apply",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "unclear",
+   "expect": "x",
+   "text": "what now?",
+   "draftOpen": false,
+   "history": []
+  },
+  {
+   "group": "unclear",
+   "expect": "x",
+   "text": "next step?",
+   "draftOpen": true,
+   "history": []
+  }
+ ]
+}

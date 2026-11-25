@@ -3,7 +3,7 @@ import { $, newConvo, state } from "./state.js";
 import { askConfirm } from "./ui.js";
 import { updateMeter } from "./memory.js";
 import { moveToDraft } from "./draft.js";
-import { sendMessage } from "./router.js";
+import { sendMessage } from "./send.js";
 
 /* ---------- minimal markdown -> DOM nodes (never innerHTML: model output is untrusted) ---------- */
 const LIST_RE = /^\s*([-*+]|\d+[.)])\s+/;

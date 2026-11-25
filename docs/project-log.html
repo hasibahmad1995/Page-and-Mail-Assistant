@@ -32,7 +32,7 @@
 
 <h1>Page and Mail Assistant – Project Log</h1>
 <p class="sub">The full story of how the extension was built: what we wanted, what went wrong, what we tried, what worked, what did not, and why each decision was made. Written in easy words.<br>
-Started: 25 October 2026 · Last updated: 10 November 2026 · Owner: Hasib Ahmad</p>
+Started: 25 October 2026 · Last updated: 25 November 2026 · Owner: Hasib Ahmad</p>
 
 <div class="box">
 <b>How to read this log.</b> Each chapter follows the same pattern: <b>Goal</b> (what we wanted) → <b>Problem</b> (what went wrong or was missing) → <b>What we tried</b> → <b>Result</b> (with test numbers). Marks: <span class="ok">✓ worked</span>, <span class="bad">✗ did not work</span>, <span class="mid">~ partly</span>. Every test has a <b>How this test was done</b> box with the steps and the calculations, and the item-by-item results are in the appendices (chapters 26 and 27). A short word list is in chapter 25; the interview summary is in chapter 24.
@@ -49,7 +49,7 @@ Started: 25 October 2026 · Last updated: 10 November 2026 · Owner: Hasib Ahmad
 <tr><td>Safety checks in code</td><td>Recipient check (only real addresses go into To), fact check, old-letter leak warning, prompt-injection rules.</td></tr>
 <tr><td>Memory tools</td><td>Memory bar, Clear chat, Clear memory, Forget, Forget above, Max page size.</td></tr>
 </table>
-<p><b>Built with:</b> plain JavaScript, HTML and CSS (Manifest V3 extension), Mozilla pdf.js for PDF files, a hand-written reader for Word files. <b>Tested with:</b> two local models in Ollama on a laptop with an RTX 5060 (8 GB graphics memory) and 23.7 GB RAM: <code>qwen3:8b</code> (8 billion parameters) and <code>phi3</code> (3.8 billion, the weakest).</p>
+<p><b>Built with:</b> since 25 Nov, a Python server on the user's computer for the AI logic (FastAPI, LangGraph, LangChain, Pydantic, pypdf, python-docx; tests in pytest) and plain JavaScript, HTML and CSS for the browser panel (Manifest V3 extension). Until 25 Nov everything was JavaScript, with Mozilla pdf.js for PDF files and a hand-written reader for Word files (chapter 21d). <b>Tested with:</b> two local models in Ollama on a laptop with an RTX 5060 (8 GB graphics memory) and 23.7 GB RAM: <code>qwen3:8b</code> (8 billion parameters) and <code>phi3</code> (3.8 billion, the weakest).</p>
 <p><b>How it was built:</b> Hasib designed the product and directed the build: the features and their behaviour, the UI decisions, the context and memory model (what takes space in the window, a page budget that follows the model's window and can be raised by the user, Clear chat vs Clear memory, Forget as question-and-answer pairs, the chunk-and-merge design for long pages, fixed parts first for caching), the "no word lists" rule, and the test strategy (what to test, with the weakest model, with statistics, in "every possible and dumber way"). The coding assistant (Claude Code) researched options, designed most internal mechanisms (the source labels against injection, the recipient check and decoder, the Humanize steps, the page-size formula), wrote the code and ran the tests. Hasib chose between the options and reviewed the results. Almost every feature was tested against the real local models, with numbers, before it was kept.</p>
 
 <h2>2. Day 1 – Getting it to run at all (25–26 Oct)</h2>
@@ -650,6 +650,67 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </ul>
 <p><b>Lesson:</b> a word list built for one country breaks in the next one. Here the safe part (To only takes addresses that really exist) needs no language at all, so the language part could go.</p>
 
+<h2>21d. The AI logic moves to Python (25 Nov)</h2>
+<h3>Why</h3>
+<p>Hasib asked whether the project could be shown for ML/AI engineering jobs and PhD applications, since it was all JavaScript and Hasib does not know JavaScript. The honest answer: the valuable parts (LLM integration, tool calling, evaluation, safety checks) do not depend on the language, but an interviewer may ask about any line of code. A browser extension can only run JavaScript, so the whole project cannot become Python, but the AI logic can. Hasib: <i>"I think python addition that we discussed would at least give me some handle on it."</i> On the framework: <i>"I can learn langchain and langgraph. no problem."</i> The plan (stack map, tests) was shown first and approved: <i>"ok go ahead with the plan and execute it."</i></p>
+<h3>What moved, what stayed</h3>
+<table>
+<tr><th>Now in Python (<code>server/</code>)</th><th>Still in JavaScript (<code>src/</code>)</th></tr>
+<tr><td>The prompts and page fitting (<code>prompts.py</code>); the word check, tool and marker (<code>routing.py</code>); the AI calls and plain error texts (<code>llm.py</code>); reading emails and the recipient check (<code>email_parse.py</code>); Humanize (<code>humanize.py</code>); fact check and old-letter warning (<code>factcheck.py</code>, <code>checks.py</code>); reading PDF and Word files (<code>files.py</code>); Ollama's context window (<code>ollama.py</code>)</td>
+<td>Reading the tab and finding real addresses (<code>page.js</code>); the chat, draft box, Undo, Gmail/mail app/Copy, memory bar, settings, browser storage; a new <code>server.js</code> (talking to the server) and <code>send.js</code> (Send, Draft email, Humanize)</td></tr>
+</table>
+<h3>The stack and where each part is used</h3>
+<table>
+<tr><th>Tool</th><th>File</th><th>What it does there</th></tr>
+<tr><td>FastAPI + uvicorn</td><td><code>server/main.py</code></td><td>8 endpoints: <code>/chat</code>, <code>/draft</code>, <code>/humanize</code>, <code>/check</code>, <code>/email-from-text</code>, <code>/page-plan</code>, <code>/files/read</code>, <code>/health</code>. The plan said 6; <code>/email-from-text</code> (for Move to draft box) and <code>/page-plan</code> (for the page status line) were added because those two panel features used the moved code.</td></tr>
+<tr><td>Pydantic</td><td><code>server/models.py</code></td><td>The shape of every request and reply; camelCase on the wire, snake_case in Python.</td></tr>
+<tr><td>LangGraph</td><td><code>server/graph.py</code></td><td>Three flows as graphs. Chat: word check → route → answer, or write email → read email → check recipient. Draft email: write → read → check. Humanize: rewrite → safe fixes → fix sentences → plain swaps → report.</td></tr>
+<tr><td>LangChain</td><td><code>server/llm.py</code></td><td><code>ChatOpenAI</code> for any OpenAI-compatible service, <code>bind_tools</code> for the write_email tool.</td></tr>
+<tr><td>pypdf, python-docx</td><td><code>server/files.py</code></td><td>Reading files; replaces pdf.js and the hand-written Word reader.</td></tr>
+<tr><td>httpx</td><td><code>server/ollama.py</code></td><td>Asks Ollama for the real context window.</td></tr>
+<tr><td>pytest, SciPy</td><td><code>server/tests/</code>, <code>tests/answer-or-email-v2/</code></td><td>Unit tests; the McNemar test (<code>scipy.stats.binomtest</code>).</td></tr>
+</table>
+<h3>Design decisions</h3>
+<ul>
+<li><b>The server keeps nothing.</b> The panel stays the owner of the chat, draft, settings, files and API key, and sends what a request needs each time, just as the AI gets everything each time. Only one thing is remembered while the server runs: which models refused the tool.</li>
+<li><b>Only the extension may use it.</b> It listens on 127.0.0.1 only, and refuses any request that carries a web page's origin (a page in the browser could otherwise send requests to it). The extension's origin is allowed by CORS.</li>
+<li><b>Same behavior first.</b> The prompts, the word check, the phrase lists and every rule were copied as they were; changing them is a separate decision. Python and JavaScript differ in small ways (what <code>\w</code>, <code>\b</code> and <code>\s</code> match, how text length is counted: an emoji counts as 2 in JavaScript). A small helper, <code>server/jscompat.py</code>, rewrites each pattern so it matches exactly what the JavaScript matched. Without it, for example, the German word <i>übersetze</i> would have started to trigger the word check, which it never did before.</li>
+<li><b>One start script.</b> <code>start-server.bat</code> sets up <code>server/.venv</code> the first time and starts the server. The panel checks <code>/health</code> when it opens and says plainly when the server isn't running.</li>
+</ul>
+<h3>How it was checked</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>Unit tests in pytest (<code>server/tests/</code>): every earlier unit check, rewritten, plus every endpoint and flow with a fake model</td><td class="ok">84 of 84 (one needs phi3 loaded in Ollama; it passed with phi3 loaded)</td></tr>
+<tr><td>2</td><td>Panel test in Node (<code>tests/unit/panel.js</code>): Forget, what a request carries, server errors, the memory bar</td><td class="ok">15 of 15</td></tr>
+<tr><td>3</td><td>Parity with the last JavaScript version (commit eaa81d8), on the same inputs: 30 prompt scenarios (system text in all 3 modes, Draft button, page cut, request body, Humanize prompt)</td><td class="ok">30 of 30 identical</td></tr>
+<tr><td>4</td><td>Same, 505 texts (all recorded model replies of the 122-message test, the test messages, edge cases with emoji, no-break spaces and line separators) through 12 functions</td><td class="ok">505 of 505 identical for each of the 12</td></tr>
+<tr><td>5</td><td>Same, the word check on the 125 test messages with and without a draft; and the 373 recorded model replies: does each land in the same place (draft box, chat answer, email in chat)?</td><td class="ok">250 of 250; 373 of 373</td></tr>
+<tr><td>6</td><td>Does the parity check notice a change? One word changed in the email rules, and email headers made case-sensitive</td><td class="ok">yes: 0 of 30 scenarios, 315 of 505 emails, 371 of 373 replies matched</td></tr>
+<tr><td>7</td><td>PDF text: pypdf (new) against pdf.js (old) on the two test PDFs</td><td class="ok">same words in the same order, same length</td></tr>
+<tr><td>8</td><td>The real extension in Edge 157 with the real server and a fake AI: 28 checks (Appendix F)</td><td class="ok">28 of 28, after one fix (below)</td></tr>
+<tr><td>9</td><td>A few real requests to Ollama through the server: a question and an email with qwen3:8b (tool), the same with phi3 (refused the tool, used the marker), Humanize with qwen3</td><td class="ok">all 5 worked as before; Ollama's window (16,384) was read</td></tr>
+<tr><td>10</td><td>The statistics scripts in Python (summary and McNemar) against the JavaScript ones, on the saved results</td><td class="ok">same numbers (92%, 94%, 70%; p = 0.508, ...)</td></tr>
+</table>
+<p class="small"><b>Procedure for check 3–6:</b> <code>tests/history/python-move/parity.py</code> builds the inputs, runs <code>old-js.js</code>, which takes the JavaScript code from git (commit eaa81d8) and runs it in Node, then runs the Python code on the same inputs and compares the results field by field. For check 6 two small changes were made to the Python code in memory only, and the same script was run again. <b>Check 8:</b> the script loads the extension into a fresh Edge profile through the DevTools pipe, opens the side panel next to a local test page, starts the real server, and points Settings at a fake AI server that answers by the kind of request (question, tool call, email, Humanize rewrite; a model named "notools" refuses tools with error 400). It clicks through every feature and reads the screen; it also sends two requests from the web page itself, which the server must refuse, and finally stops the server. The script is <code>edge-python.js</code> in the session's scratchpad (not in the repository). <b>Check 9:</b> the requests went through the server's own endpoints in Python to the local Ollama, about 4.5 minutes in total.</p>
+<h3>A bug the Edge test found</h3>
+<p>After the first Edge run (26 of 26), the server log showed that the page status was asked for only twice in the whole run, not after every reply. Cause: the server sends the token count as <code>promptTokens</code> (camelCase, like every other field), while the panel still read the old name <code>prompt_tokens</code>, so the memory bar and the page status were never updated after a reply. Fixed in <code>src/memory.js</code>, and two checks were added so it cannot come back unnoticed (the Edge memory-bar check and a panel unit check). <span class="ok">✓</span></p>
+<h3>What changed for the user</h3>
+<ul>
+<li>The server must be running: double-click <code>start-server.bat</code> (first start: a few minutes for the setup). Help has a new first step.</li>
+<li>Ollama no longer needs <code>OLLAMA_ORIGINS</code> (chapter 2): the server calls it, not the browser. The error text that pointed to that setting now says to check the Base URL.</li>
+<li>Humanize no longer shows its in-between status "Fixing the remaining phrases..."; it says "Humanizing..." until it is done.</li>
+<li>Word files are read with python-docx, which also reads table cells (as before).</li>
+</ul>
+<h3>Not tested, and the cost</h3>
+<ul>
+<li>The full 122-message test was not run again on the Python code with real models; check 5 shows the code puts each recorded reply in the same place, and check 9 shows the real models still work through it. The runner is ready: <code>tests/answer-or-email-v2/run_router.py</code>.</li>
+<li>The files-and-injection test (chapter 19) was not run again; its prompts are part of check 3.</li>
+<li>Online providers (OpenRouter, Gemini, ...) through LangChain: only the request format was checked (check 1), not a real provider.</li>
+<li>Chrome, macOS and Linux were not tried. The start script is for Windows; the README gives the commands for other systems.</li>
+<li>The cost: one more program to start, and about 30 Python packages in <code>server/.venv</code>. In return, the AI logic is in Python, with LangGraph and LangChain, and Hasib can read it.</li>
+</ul>
+<p><b>Lesson:</b> when moving code to another language, decide first what "the same" means and measure it. Here: the same prompts byte for byte and the same decisions on every recorded reply, plus a check that the comparison really notices a change.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -675,6 +736,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>Final product name and store listing (icons, privacy policy).</li>
 <li>The page-picker research project.</li>
 <li>Optional: re-run the answer-or-email and file tests without temperature (the 0.5 results do not apply to the models' own values), and the 10-rule wording check (chapter 21a).</li>
+<li>Optional: run the 122-message test again on the Python server with qwen3 and phi3 (<code>run_router.py</code>, several hours on the laptop).</li>
+<li>A learning guide for the Python server, step by step from the ground up (planned after the move, chapter 21d).</li>
 <li>Commit the current work (only when Hasib says so).</li>
 </ul>
 
@@ -689,15 +752,22 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>Humanize getting worse on repeat.</b> We measured it (13 → 1 → 2 → 2) and redesigned it as a 4-step pipeline that only keeps checked improvements. Result: 13 → 0 → 0 → 0 on both models.</li>
 <li><b>Long pages.</b> We ran a small study (2,000+ blind-graded answers, bootstrap and McNemar tests). The planned idea (a model picks the important parts) failed on long pages, and question-aware search won. We decided to launch with the simple rule and spin the research out into its own project.</li>
 <li><b>Prompt injection.</b> We gave every source a role (instructions vs documents vs untrusted page) and tested it: hidden text in a web page was ignored 6/6, in a CV 5/6.</li>
+<li><b>Moving the AI logic to Python without changing behavior.</b> The logic moved from JavaScript into a local FastAPI server with LangGraph flows and LangChain. We defined "the same" first and measured it against the old code: 30 prompt scenarios identical, 505 texts × 12 functions identical, 373 recorded model replies in the same place, and a check that the comparison notices a one-word change. The real-browser test then found one bug (the memory bar), which was fixed (chapter 21d).</li>
 </ol>
 <h3>My role, in one honest sentence</h3>
 <p>"I designed the product, the UI, the context and memory model and the test strategy, chose between architecture options based on evaluation results, and built it with an AI coding assistant that designed most internal mechanisms and wrote the code." (Checked against the full chat on 29 Oct; see chapter 1.)</p>
 <h3>Skills shown</h3>
-<p>Browser extension development (Manifest V3), LLM integration with any OpenAI-compatible API, prompt design, tool calling and routing, local model deployment (Ollama, GPU memory), evaluation design and statistics, safety by design (no raw HTML, recipient checks, injection rules), and making product decisions from test data.</p>
+<p>Python (FastAPI, Pydantic, pytest), LangGraph and LangChain, REST API design, browser extension development (Manifest V3), LLM integration with any OpenAI-compatible API, prompt design, tool calling and routing, local model deployment (Ollama, GPU memory), evaluation design and statistics, safety by design (no raw HTML, recipient checks, injection rules), and making product decisions from test data.</p>
 
 <h2>25. Word list (easy explanations)</h2>
 <table>
 <tr><th>Word</th><th>Meaning</th></tr>
+<tr><td>FastAPI</td><td>A Python library for web servers: each endpoint (an address such as /chat) is a Python function.</td></tr>
+<tr><td>LangGraph</td><td>A Python library for flows made of steps (nodes) and arrows between them (edges), some with a condition.</td></tr>
+<tr><td>LangChain</td><td>A Python library for talking to AI models; here it sends the requests and gives the model the write_email tool.</td></tr>
+<tr><td>Pydantic</td><td>A Python library that describes the shape of data and checks each request against it.</td></tr>
+<tr><td>Local server</td><td>A program on the user's own computer that answers on an address only that computer can reach (127.0.0.1).</td></tr>
+<tr><td>Parity check</td><td>A test that runs the old and the new code on the same inputs and compares the results.</td></tr>
 <tr><td>LLM / model</td><td>The AI that reads text and writes text. "8B" means 8 billion learned numbers.</td></tr>
 <tr><td>Ollama</td><td>A free program that runs AI models on your own computer.</td></tr>
 <tr><td>Token</td><td>A small piece of text the model reads, about 3.5–4.5 characters.</td></tr>
@@ -861,7 +931,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </table>
 
 <h2>27. Appendix B: item-by-item results of the earlier tests</h2>
-<p>Every run of the earlier tests, taken from the saved test output. The step-by-step procedure for each is in a "How this test was done" box in its chapter. The page-picking study (chapter 13) has 2,000+ graded answers; they are kept with the scripts in <code>page-picker-researchenchesults</code>.</p>
+<p>Every run of the earlier tests, taken from the saved test output. The step-by-step procedure for each is in a "How this test was done" box in its chapter. The page-picking study (chapter 13) has 2,000+ graded answers; they are kept with the scripts in <code>page-picker-researchench
+esults</code>.</p>
 <h3>B1. Disguised addresses, test 1 (chapter 6): 40 runs</h3>
 <table class="small"><tr><th>#</th><th>Model</th><th>Address style</th><th>Version</th><th>Model wrote in To</th><th>Final To after the code check</th><th>Right?</th></tr>
 <tr><td>1</td><td>phi3</td><td><code>plain</code></td><td>old code</td><td>anna.keller@… (right)</td><td>anna.keller@… (right)</td><td class="ok">✓</td></tr>
@@ -1138,6 +1209,59 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>6</td><td>Finnish page: the AI's To is made up (hr@uni.fi)</td><td class="ok">To empty</td></tr>
 <tr><td>7</td><td>The address line in the system message</td><td class="ok">"... found on this page (not the user's own): none"</td></tr>
 <tr><td>8</td><td>Errors from the panel's code and the service worker</td><td class="ok">none (only 404s for /api/ps: the fake AI server is not Ollama)</td></tr>
+</table>
+
+<h2>31. Appendix F: the move to Python, item by item (25 Nov)</h2>
+<h3>Unit tests in pytest (<code>server\.venv\Scripts\python -m pytest server</code>)</h3>
+<table>
+<tr><th>File</th><th>Checks</th><th>What they check</th></tr>
+<tr><td><code>test_addresses.py</code></td><td class="ok">18 of 18</td><td>Real and mailto addresses found; 6 hidden forms not found; the recipient check in 8 cases; an email written as plain text found, its body, and a normal answer not taken for one</td></tr>
+<tr><td><code>test_word_check.py</code></td><td class="ok">3 of 3</td><td>The three sentence sets of the word check (built 12, earlier 30, fresh 20): no miss and no false alarm</td></tr>
+<tr><td><code>test_humanize.py</code></td><td class="ok">17 of 17</td><td>Phrase list (English, German, none in a plain email, positions); hard facts; fact report (kept, dropped and added, added but on the page); Humanize prompt; language guess; greeting and sign-off kept; old-letter warning (clean, leaky, German, no letters)</td></tr>
+<tr><td><code>test_requests.py</code></td><td class="ok">22 of 22</td><td>CV always and letters only for emails; when the temperature is sent (11 cases); the request body (4); what really goes out over the network (temperature, URL, API key header only when set); error texts with and without the temperature hint</td></tr>
+<tr><td><code>test_files.py</code></td><td class="ok">6 of 6</td><td>Word file text (with a table cell); a broken file; an unknown type; too little text; a PDF; Ollama's window (needs phi3 loaded)</td></tr>
+<tr><td><code>test_api.py</code></td><td class="ok">18 of 18</td><td>Every endpoint with a fake model: a question; an email by tool, by words and by marker (and the marker remembered); an email in the chat offered; the email step answering instead; Draft email with an odd layout; Humanize kept, partly kept and unchanged; /check; /email-from-text; /page-plan; /files/read; an AI error in plain words; no settings; a web page refused; the extension allowed</td></tr>
+</table>
+<h3>The real extension in Edge 157 (with the server and a fake AI)</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>Server not running: notice at start, naming start-server.bat</td><td class="ok">✓</td></tr>
+<tr><td>2</td><td>Page read; "Emails found: jobs@nordwind.example" (the hidden hr [at] address not listed)</td><td class="ok">✓</td></tr>
+<tr><td>3</td><td>Page status line from the server ("characters read")</td><td class="ok">✓</td></tr>
+<tr><td>4</td><td>A question answered in the chat, markdown shown</td><td class="ok">✓</td></tr>
+<tr><td>5</td><td>The server notice cleared after a reply</td><td class="ok">✓</td></tr>
+<tr><td>6</td><td>Memory bar from the reply's token count ("Memory 6% used")</td><td class="ok">✓</td></tr>
+<tr><td>7</td><td>"please reach out to them for me": email via the tool, in the draft box, To = jobs@nordwind.example, "Draft ready."</td><td class="ok">✓</td></tr>
+<tr><td>8</td><td>Short note in the chat</td><td class="ok">✓</td></tr>
+<tr><td>9</td><td>Phrase check under the draft ("I am thrilled to")</td><td class="ok">✓</td></tr>
+<tr><td>10</td><td>Humanize: reworded, "Humanized. Machine-sounding phrases: 1 → 0", To unchanged</td><td class="ok">✓</td></tr>
+<tr><td>11</td><td>Undo brings the draft back</td><td class="ok">✓</td></tr>
+<tr><td>12</td><td>Draft email with a made-up To (hr@nordwind.example): refused, the single page address used</td><td class="ok">✓</td></tr>
+<tr><td>13</td><td>An email written in the chat gets Move to draft box</td><td class="ok">✓</td></tr>
+<tr><td>14</td><td>Move to draft box: first click asks, second click replaces the draft</td><td class="ok">✓</td></tr>
+<tr><td>15</td><td>A model without tool support: tool refused, marker used, email written (requests: tool, marker, email)</td><td class="ok">✓</td></tr>
+<tr><td>16</td><td>The same model again: straight to the marker (requests: marker, email)</td><td class="ok">✓</td></tr>
+<tr><td>17</td><td>No temperature sent by default</td><td class="ok">✓</td></tr>
+<tr><td>18</td><td>No API key header when none is set</td><td class="ok">✓</td></tr>
+<tr><td>19</td><td>Page text and rules in the system text</td><td class="ok">✓</td></tr>
+<tr><td>20</td><td>A Word file added through the file box: read by the server, kind "letter", table cell included</td><td class="ok">✓</td></tr>
+<tr><td>21</td><td>Old-letter warning under the draft (Siemens, Kafka)</td><td class="ok">✓</td></tr>
+<tr><td>22</td><td>A request from the web page with JSON: blocked by the browser</td><td class="ok">✓</td></tr>
+<tr><td>23</td><td>A simple request from the web page: refused by the server (403)</td><td class="ok">✓</td></tr>
+<tr><td>24</td><td>Server stopped: plain notice, the message kept in the input box</td><td class="ok">✓</td></tr>
+<tr><td>25</td><td>Page status refreshed after replies (page-plan requests)</td><td class="ok">✓</td></tr>
+<tr><td>26</td><td>No errors from the panel's code</td><td class="ok">✓</td></tr>
+<tr><td>27</td><td>No errors in the service worker</td><td class="ok">✓</td></tr>
+<tr><td>28</td><td>No Python tracebacks in the server's output</td><td class="ok">✓</td></tr>
+</table>
+<h3>Real models through the server (Ollama, laptop GPU)</h3>
+<table>
+<tr><th>Model</th><th>Request</th><th>Result</th><th>Notes</th></tr>
+<tr><td>qwen3:8b</td><td>What's the salary?</td><td class="ok">answer via tool, 57 s</td><td>"... 52,000–58,000 EUR per year"</td></tr>
+<tr><td>qwen3:8b</td><td>reach out to them and say I'm interested</td><td class="ok">email via tool, 97 s</td><td>To jobs@nordwind.example</td></tr>
+<tr><td>phi3</td><td>What skills do they want?</td><td class="ok">answer via marker, 21 s</td><td>tool refused by Ollama, marker used</td></tr>
+<tr><td>phi3</td><td>Let them know I want to apply</td><td class="ok">email via marker, 23 s</td><td>To jobs@nordwind.example</td></tr>
+<tr><td>qwen3:8b</td><td>Humanize on the test draft</td><td class="ok">changed, 68 s</td><td>dropped none, added none; 0 → 0 phrases</td></tr>
 </table>
 
 </body>

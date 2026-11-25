@@ -1,15 +1,15 @@
 // The memory bar: how full the model's context window is.
 import { $, state } from "./state.js";
 import { showPageStatus } from "./page.js";
-import { isLocal } from "./llm.js";
+import { isLocal } from "./settings.js";
 import { renderFiles } from "./files.js";
 
 /* ---------- memory meter (only when the user gave a context window) ---------- */
 export function recordUsage(convo, usage, keptText) {
-  if (!usage || typeof usage.prompt_tokens !== "number") return;
-  convo.promptTokens = usage.prompt_tokens;
+  if (!usage || typeof usage.promptTokens !== "number") return;
+  convo.promptTokens = usage.promptTokens;
   // what the next request will roughly carry: this prompt plus the text we keep from the reply (~4 chars per token)
-  convo.usedTokens = usage.prompt_tokens + Math.ceil((keptText || "").length / 4);
+  convo.usedTokens = usage.promptTokens + Math.ceil((keptText || "").length / 4);
   if (state.convo === convo) { updateMeter(); showPageStatus(); }   // a longer chat leaves less room for the page
 }
 
@@ -21,23 +21,14 @@ export function ctxWindow() {
   return Number(state.settings.ctxWindow) || 0;
 }
 
-export async function detectOllamaContext() {
-  const { baseUrl, model } = state.settings;
-  if (!isLocal(baseUrl) || !model) return;
-  try {
-    // /api/ps lists the models Ollama has loaded right now, with the context size it gave each
-    const res = await fetch(baseUrl.replace(/\/+$/, "").replace(/\/v1$/i, "") + "/api/ps");
-    if (!res.ok) return;
-    const data = await res.json();
-    const full = model.includes(":") ? model : model + ":latest";
-    const m = (data.models || []).find((x) => x.name === model || x.name === full || x.model === model || x.model === full);
-    if (!m || !(m.context_length > 0) || model !== state.settings.model) return;
-    state.ollamaCtx = { model, size: m.context_length };
-    updateMeter();
-    showPageStatus();
-    showCtxHint();
-    renderFiles();
-  } catch (_) { /* another local server, or an older Ollama: the typed value is used */ }
+// The server asks Ollama after each reply (Ollama knows once the model is loaded) and sends the answer along.
+export function applyOllamaContext(o) {
+  if (!o || o.model !== state.settings.model || !isLocal(state.settings.baseUrl)) return;
+  state.ollamaCtx = o;
+  updateMeter();
+  showPageStatus();
+  showCtxHint();
+  renderFiles();
 }
 
 export function showCtxHint() {

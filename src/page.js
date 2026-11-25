@@ -1,6 +1,6 @@
 // Reading the open tab: its text and addresses, and loading the right conversation when the tab changes.
 import { $, newConvo, state } from "./state.js";
-import { pagePlan } from "./prompts.js";
+import { post, requestContext } from "./server.js";
 import { clearNotice, setNotice, setStatus } from "./ui.js";
 import { renderChat } from "./chat.js";
 import { renderToPick, showDraft } from "./draft.js";
@@ -103,14 +103,19 @@ export async function loadPage() {
   if (switched) { renderChat(); showDraft(); } else renderToPick();
 }
 
-// "12,345 characters read", plus how much of it is sent while the page is too big
-export function showPageStatus() {
+// "12,345 characters read", plus how much of it is sent while the page is too big (the server works that out)
+let statusToken = 0;
+export async function showPageStatus() {
   const p = state.page;
-  if (!p || !state.convo) return;
+  const c = state.convo;
+  if (!p || !c) return;
+  const token = ++statusToken;
   let status = p.text.length.toLocaleString() + " characters read";
   if (p.cutAtRead) status += " (cut at 1,000,000)";
-  const plan = pagePlan(state.convo, "chat");
-  if (plan.limit < p.text.length) {
+  let plan = null;
+  try { plan = await post("/page-plan", requestContext(c)); } catch (_) { /* no server: the notice says so */ }
+  if (token !== statusToken || state.page !== p) return;
+  if (plan && plan.limit < p.text.length) {
     status += "; the first " + plan.limit.toLocaleString() + " are used (" +
       (plan.byWindow ? "the model's context window is full" : "max page size in Settings") + ")";
   }

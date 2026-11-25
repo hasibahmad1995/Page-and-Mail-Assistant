@@ -2,6 +2,18 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 25 Nov 2026
+
+- The AI logic moved from JavaScript to a local Python server (`server/`): FastAPI for the endpoints, LangGraph for the three flows (chat, Draft email, Humanize), LangChain for the calls to the AI service, Pydantic for the request shapes, pypdf and python-docx for reading files. The panel keeps reading the tab, the display and browser storage.
+- Same behavior: the prompts, the word check, the router, the recipient check and Humanize give the same results as the JavaScript version (checked on 30 scenarios, 505 texts and 373 recorded model replies).
+- New: `start-server.bat` sets up and starts the server; the panel says so when the server isn't running. Help has a new first step.
+- Ollama no longer needs `OLLAMA_ORIGINS`: the server calls it, not the browser. The error text that pointed to it was changed.
+- The server listens only on this computer, refuses requests from web pages, and stores nothing, including the API key.
+- Humanize no longer shows the in-between status "Fixing the remaining phrases...".
+- pdf.js (`lib/pdfjs/`) removed: the server reads PDF and Word files.
+- Tests: the unit checks are now pytest (`server/tests/`, 84 checks) plus a panel test in Node (15 checks); the answer-or-email scripts and the McNemar test are Python. The JavaScript-era scripts are in `tests/history/`.
+- Fixed during the move: the memory bar did not fill after a reply (the token count came back under a new name). Found by the Edge test.
+
 ## 10 Nov 2026
 
 - Address decoder removed. It turned hidden addresses like `anna [at] uni [dot] de` into real ones, but only knew English, German and French words, so Finnish and Swedish forms failed. Now only real addresses (name@domain, or behind a mail link) are found, and To only takes those or ones you typed. The AI can still explain a hidden address in the chat, in any language.

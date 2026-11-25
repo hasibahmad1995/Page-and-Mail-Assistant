@@ -1,13 +1,13 @@
 // Entry point of the side panel: wires the buttons and starts the panel.
 import { $, state } from "./state.js";
 import { loadPage, scheduleLoad } from "./page.js";
-import { autoGrow, clearNotice, showView, toggleView } from "./ui.js";
+import { autoGrow, clearNotice, setNotice, showView, toggleView } from "./ui.js";
 import { clearChat, clearMemory, renderChat } from "./chat.js";
 import {
-  clearDraft, copyDraft, draftParts, openGmail, openMailApp, renderToPick, schedulePhrases, undoDraft
+  clearDraft, copyDraft, draftParts, openGmail, openMailApp, renderToPick, scheduleChecks, undoDraft
 } from "./draft.js";
-import { draftEmail, sendMessage } from "./router.js";
-import { humanizeDraft } from "./humanize.js";
+import { draftEmail, humanizeDraft, sendMessage } from "./send.js";
+import { notRunningNotice, serverRunning } from "./server.js";
 import {
   deleteProfile, loadSettings, onProfileInput, profileTimer, saveProfile, saveSettings, showTempBox
 } from "./settings.js";
@@ -58,7 +58,7 @@ function bind() {
     $(id).addEventListener("input", () => { if (state.convo) state.convo.draft = draftParts(); });
   });
   $("draftTo").addEventListener("input", renderToPick);
-  $("draftBody").addEventListener("input", schedulePhrases);
+  $("draftBody").addEventListener("input", scheduleChecks);
   $("humanizeBtn").addEventListener("click", humanizeDraft);
   $("undoBtn").addEventListener("click", undoDraft);
   $("addFileBtn").addEventListener("click", () => $("fileInput").click());
@@ -91,4 +91,9 @@ function bind() {
     showView("settings");
   }
   await loadPage();
+  // the AI logic runs in the local Python server; say at once when it isn't running
+  if (!(await serverRunning())) {
+    const n = notRunningNotice();
+    setNotice(n.kind, n.text);
+  }
 })();

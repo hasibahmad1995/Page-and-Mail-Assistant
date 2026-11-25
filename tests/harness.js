@@ -6,12 +6,8 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const SRC_DIR = path.join(__dirname, "..", "src");
-const NAMES = ["state", "buildMessages", "callLLM", "extractEmail", "plainEmail", "checkedDraft", "findEmails", "newConvo",
-  "wantsDraft", "sendMessage", "draftEmail", "moveToDraft", "EMAIL_RULES", "chatRules", "machinePhrases",
-  "hardFacts", "factReport", "humanizeMessages", "humanizeDraft", "undoDraft", "forgetPair", "removeMessages", "pairStart",
-  "docxText", "unzipEntry", "ctxWindow", "detectOllamaContext", "userWriting", "factSources", "langOf", "keepFrame", "letterLeaks",
-  "pagePlan", "fitPage", "systemText", "safeFixes", "plainSwaps", "sentTemperature", "requestBody", "friendlyError", "ApiError",
-  "codedError", "chatTurn", "routeOrAnswer", "DRAFT_INSTRUCTION", "FIX_RULES", "WRITE_EMAIL_TOOL"];
+const NAMES = ["state", "newConvo", "recordUsage", "findEmails", "emailsIn", "ctxWindow", "forgetPair", "removeMessages", "pairStart",
+  "requestContext", "post", "friendlyError", "ServerError", "replaceDraft", "isLocal"];
 
 // config.js and state.js first (other modules use their values while loading), the entry point last.
 // noInit leaves out the panel's start-up, for scripts that set up the state themselves.
@@ -35,7 +31,7 @@ module.exports = function load(src, opts = {}) {
   const mk = () => new Proxy({ classList: { add: noop, remove: noop, toggle: noop }, style: {}, dataset: {}, value: "", textContent: "", hidden: false, open: false },
     { get: (t, k) => (k in t ? t[k] : noop), set: (t, k, v) => ((t[k] = v), true) });
   const ids = {};
-  const ctx = { console, setTimeout, clearTimeout, fetch, AbortController, URL, TypeError, Error, RegExp, TextDecoder, Blob, Response, DecompressionStream,
+  const ctx = { console, setTimeout, clearTimeout, fetch, AbortController, FormData, URL, TypeError, Error, RegExp, TextDecoder, Blob, Response, DecompressionStream,
     document: { addEventListener: noop, getElementById: (id) => (ids[id] ||= mk()), createElement: mk, createDocumentFragment: mk, createTextNode: mk, querySelectorAll: () => [], body: mk() },
     navigator: {},
     chrome: { storage: { local: { get: async (d) => d || {}, set: async () => {} } }, runtime: { getURL: (p) => p },

@@ -2,12 +2,13 @@
 import { DEFAULTS } from "./config.js";
 import { $, state } from "./state.js";
 import { showPageStatus } from "./page.js";
-import { isLocal } from "./llm.js";
 import { clearNotice, confirmClick } from "./ui.js";
 import { showCtxHint, updateMeter } from "./memory.js";
 import { renderFiles } from "./files.js";
 
 /* ---------- settings ---------- */
+export function isLocal(url) { return /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\])(:|\/|$)/i.test(url || ""); }
+
 export async function loadSettings() {
   const s = await chrome.storage.local.get(DEFAULTS);
   state.settings = { ...DEFAULTS, ...s };
@@ -47,7 +48,7 @@ export async function saveSettings() {
     $("saveStatus").textContent = "The max page size must be a whole number of characters from 1,000 to 1,000,000, or left empty.";
     return;
   }
-  // a hidden box (non-local URL) keeps its value, but the value is not sent (see sentTemperature)
+  // a hidden box (non-local URL) keeps its value, but the value is not sent (see sent_temperature in server/llm.py)
   const tempRaw = $("temperature").value.trim();
   if (tempRaw && !Number.isFinite(Number(tempRaw))) {
     $("saveStatus").textContent = "The temperature must be a number, e.g. 0.7, or left empty.";

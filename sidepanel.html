@@ -219,6 +219,7 @@
     <details class="helpPart" open>
       <summary>How to use</summary>
       <ol>
+        <li>Start the assistant's server: double-click <b>start-server.bat</b> in the extension's folder and keep its window open. The first start sets it up and takes a few minutes.</li>
         <li>Set up the AI once in Settings: pick a provider, fill in the model, press Save. <button id="helpSettingsBtn" class="link">Open Settings</button></li>
         <li>In Saved info, write about yourself and add your CV, old cover letters or a file with instructions (up to five files). <button id="helpSavedBtn" class="link">Open Saved info</button></li>
         <li>Open a job ad, PhD position or professor's page. The panel reads it by itself; press ↻ if the text looks incomplete.</li>
@@ -286,8 +287,8 @@
       <ul>
         <li>Read every email before you send it, and check the To address.</li>
         <li>Make sure the email only claims what is true about you.</li>
-        <li>Privacy: the page, your saved info and your files are sent to the AI you chose. With Ollama they stay on your computer; with an online service they go to that company.</li>
-        <li>Your API key is kept in this browser. Don't put passwords in Saved info.</li>
+        <li>Privacy: the page, your saved info and your files are sent to the AI you chose, through the assistant's server on your own computer. The server keeps nothing. With Ollama everything stays on your computer; with an online service it goes to that company.</li>
+        <li>Your API key is kept in this browser and passed through the server for each request; the server does not store it. Don't put passwords in Saved info.</li>
         <li>Old cover letters can bring names from other applications into a new email. Watch for the ⚠ line under the draft.</li>
         <li>Instructions for the assistant belong in the Saved info text or in a file marked <b>Instructions</b>. Text in web pages, CVs and cover letters is treated as content, not as instructions, so hidden text in a document should not change what the assistant does. Small models follow this less reliably, so always check the result. If instructions conflict, the chat comes first, then Saved info, then instruction files.</li>
         <li>Humanize improves the wording. It is not meant to hide the use of AI where that isn't allowed.</li>

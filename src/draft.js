@@ -1,19 +1,23 @@
-// The email draft: taking an email out of a reply, the checks under the draft, Undo, and sending.
+// The email draft box: the checks under the draft, Undo, and sending.
 import { $, state } from "./state.js";
-import { emailsIn } from "./page.js";
-import { confirmClick, setDraftStatus } from "./ui.js";
-import { langOf, machinePhrases } from "./humanize.js";
-import { hardFacts } from "./factcheck.js";
-import { filesOf } from "./files.js";
+import { confirmClick, setDraftStatus, showError } from "./ui.js";
+import { post, requestContext } from "./server.js";
 
-// "Move to draft box" under an email the model wrote in the chat; replacing a draft takes a second click
-export function moveToDraft(text, btn) {
+// "Move to draft box" under an email the model wrote in the chat; replacing a draft takes a second click.
+// The server takes the email out of the text and checks the recipient, as for any other draft.
+export async function moveToDraft(text, btn) {
   const c = state.convo;
   if (state.busy || !c || !state.page) return;
-  const email = extractEmail(text) || plainEmail(text);
-  if (!email) return;
+  let r;
+  try {
+    r = await post("/email-from-text", { ...requestContext(c), text });
+  } catch (e) {
+    showError(e);
+    return;
+  }
+  if (!r.draft || state.convo !== c) return;
   if (c.draft.body.trim() && !confirmClick(btn, "Move to draft box")) return;
-  replaceDraft(c, checkedDraft(email, state.page, c));
+  replaceDraft(c, r.draft);
   showDraft();
   $("draftBox").open = true;
   setDraftStatus("Moved from the chat." + (c.draft.to ? "" : " Fill in or pick the recipient under To."));
@@ -31,8 +35,7 @@ export function showDraft() {
   $("draftBox").open = Boolean(d.body.trim());
   setDraftStatus("");
   renderToPick();
-  renderPhrases();
-  renderLetterNote();
+  renderChecks();
   // the Humanize result (or a replaced draft) and its Undo stay until another draft replaces it (edits by hand keep them)
   const u = state.convo && state.convo.undo;
   if (u && u.report) showFactNote(u.report);
@@ -40,10 +43,32 @@ export function showDraft() {
   else $("factNote").hidden = true;
 }
 
-// the machine-sounding phrases in the body, as buttons that select the phrase in the text box
-function renderPhrases() {
+/* ---------- checks under the draft, from the server ---------- */
+// Machine-sounding phrases (as buttons that select the phrase in the text box), and names or codes found only in
+// the old cover letters ("a Kafka pipeline at Siemens Energy" turned up in a phi3 draft for another company).
+let checkToken = 0;
+export async function renderChecks() {
+  const token = ++checkToken;
+  const body = $("draftBody").value;
+  const letters = state.files.some((f) => f.kind === "letter" && f.text.trim());
+  let r = { phrases: [], leaks: [] };
+  if (body.trim()) {
+    try {
+      // the page, files and chat are only needed for the old-letter check
+      r = await post("/check", { body, context: letters && state.page && state.convo ? requestContext(state.convo) : null });
+    } catch (e) {
+      console.warn("[Page and Mail Assistant] checks under the draft:", e);   // no server: no checks, no notice
+    }
+  }
+  if (token !== checkToken) return;
+  renderPhrases(r.phrases);
+  $("letterNote").textContent = r.leaks.length
+    ? "⚠ Only in your old cover letters: " + r.leaks.join(", ") + ". Check that they belong in this email."
+    : "";
+}
+
+function renderPhrases(found) {
   const box = $("phraseNote");
-  const found = machinePhrases($("draftBody").value);
   box.replaceChildren();
   box.hidden = !found.length;
   if (!found.length) return;
@@ -59,7 +84,7 @@ function renderPhrases() {
     b.addEventListener("click", () => {
       const ta = $("draftBody");
       const at = ta.value.toLowerCase().indexOf(f.text.toLowerCase());
-      if (at < 0) { renderPhrases(); return; }
+      if (at < 0) { renderChecks(); return; }
       ta.focus();
       ta.setSelectionRange(at, at + f.text.length);
       // a text box doesn't scroll to its selection by itself: measure the text up to the phrase in a hidden copy
@@ -75,43 +100,10 @@ function renderPhrases() {
   });
 }
 
-// Names and codes found only in the old cover letters: in a new email they were most likely copied by mistake
-// ("a Kafka pipeline at Siemens Energy" turned up in a phi3 draft for another company).
-const NOT_NAMES = new Set("mr mrs ms dr prof professor herr frau dear hello hi sehr liebe lieber hallo team hiring".split(" "));
-function letterLeaks(body) {
-  const letters = filesOf("letter");
-  if (!letters.length || !body.trim()) return [];
-  const others = [state.page ? state.page.text : "", state.settings.profile, ...filesOf("cv").map((f) => f.text), ...filesOf("instructions").map((f) => f.text),
-    ...(state.convo ? state.convo.messages.filter((m) => m.role === "user").map((m) => m.content) : [])].join("\n").toLowerCase();
-  const bodyFacts = hardFacts(body);
-  const found = new Set();
-  letters.forEach((f) => {
-    // codes, addresses and links (plain numbers like 2023 are too common to mean anything)
-    hardFacts(f.text).forEach((t) => { if (/[a-z@/-]/.test(t) && t.length >= 4 && bodyFacts.has(t) && !others.includes(t)) found.add(t); });
-    const names = new Set();
-    const g = f.text.match(GREETING_RE);
-    if (g) (g[0].match(/\p{Lu}[\p{L}'-]+/gu) || []).forEach((w) => names.add(w));
-    // capitalised words inside a sentence; in German every noun is capitalised, so only the greeting counts there
-    if (langOf(f.text) !== "de") (f.text.match(/(?<=[a-z0-9,;)]\s+)\p{Lu}[\p{L}-]{2,}/gu) || []).forEach((w) => names.add(w));
-    names.forEach((w) => {
-      if (w.length < 3 || NOT_NAMES.has(w.toLowerCase()) || others.includes(w.toLowerCase())) return;
-      if (new RegExp("(^|[^\\p{L}])" + w.replace(/[-']/g, "\\$&") + "(?![\\p{L}])", "iu").test(body)) found.add(w);
-    });
-  });
-  return [...found];
-}
-
-export function renderLetterNote() {
-  const leaks = letterLeaks($("draftBody").value);
-  $("letterNote").textContent = leaks.length
-    ? "⚠ Only in your old cover letters: " + leaks.join(", ") + ". Check that they belong in this email."
-    : "";
-}
-
-let phraseTimer = null;
-export function schedulePhrases() {
-  clearTimeout(phraseTimer);
-  phraseTimer = setTimeout(() => { renderPhrases(); renderLetterNote(); }, 300);
+let checkTimer = null;
+export function scheduleChecks() {
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(renderChecks, 300);
 }
 
 function showFactNote(report) {
@@ -155,71 +147,6 @@ export function renderToPick() {
     });
     box.appendChild(b);
   });
-}
-
-/* ---------- emails in model replies ---------- */
-// Finds an <email> block (or, if the model skipped the tags, a "Subject:" header) and splits it up.
-export function extractEmail(reply) {
-  let inner;
-  let rest;
-  const m = reply.match(/<email>\s*([\s\S]*?)\s*<\/email>/i);
-  if (m) {
-    inner = m[1];
-    rest = reply.slice(0, m.index) + reply.slice(m.index + m[0].length);
-  } else {
-    const clean = reply.replace(/\*\*/g, "");
-    if (!/^[ \t]*subject[ \t]*:/im.test(clean)) return null;
-    const start = clean.search(/^[ \t]*(to|subject)[ \t]*:/im);
-    inner = clean.slice(start).replace(/<\/?email>/gi, "");
-    rest = clean.slice(0, start).replace(/<\/?email>/gi, "");
-  }
-  const lines = inner.replace(/\r\n?/g, "\n").split("\n");
-  let to = "";
-  let subject = "";
-  let i = 0;
-  for (; i < lines.length; i++) {
-    const h = lines[i].replace(/\*\*/g, "").match(/^\s*(to|subject)\s*:\s*(.*)$/i);
-    if (!h) break;
-    if (h[1].toLowerCase() === "to") to = h[2].trim(); else subject = h[2].trim();
-  }
-  const body = lines.slice(i).join("\n").trim();
-  if (!body) return null;
-  // drop lead-in lines like "Here is your email:", and prompt parts a small model echoed back (seen with phi3)
-  rest = rest.replace(/<([\w_]+)>[\s\S]*?(<\/\1>|$)/g, "").replace(/<\/?[\w_]+>/g, "")
-    .split("\n").filter((l) => !/:\s*$/.test(l)).join("\n").trim();
-  if (rest.length > 300) rest = "";   // the format allows one short sentence; anything longer is noise
-  return { to, subject, body, rest };
-}
-
-// An email the model wrote as plain chat text: from a greeting line ("Dear Ms Keller,") to the end.
-export const GREETING_RE = /^[ \t]*(dear|hello|hi|hey|greetings|good (?:morning|afternoon|evening)|sehr geehrte\w*|liebe\w*|hallo|guten tag)\b[^\n]{0,60}$/im;
-export function plainEmail(reply) {
-  const m = reply.match(GREETING_RE);
-  if (!m) return null;
-  const body = reply.slice(m.index).trim();
-  if (body.split("\n").filter((l) => l.trim()).length < 3) return null;
-  return { to: "", subject: "", body, rest: "" };
-}
-
-// The recipient may only be a real address found on the page or one the user typed in the chat; an address the
-// model decoded from a disguise or made up is not one of them.
-// When the model's choice isn't one of those, guess only if there is a single candidate; otherwise leave To
-// empty and let the user pick (guessing the first address once sent an application to a privacy@ address).
-export function checkedDraft(email, page, convo) {
-  const allowed = new Set(page.emails.map((x) => x.toLowerCase()));
-  emailsIn(convo.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n"))
-    .forEach((x) => allowed.add(x.toLowerCase()));
-  let to = emailsIn(email.to)[0] || "";
-  if (to && !allowed.has(to.toLowerCase())) to = "";
-  if (!to) to = convo.draft.to || (page.emails.length === 1 ? page.emails[0] : "");
-  return { to, subject: email.subject || convo.draft.subject, body: email.body };
-}
-
-export function draftNote(convo, page) {
-  let note = "I've put the email in the Email draft box above.";
-  if (!convo.draft.to && page.emails.length > 1) note += " Pick the recipient under To.";
-  else if (!convo.draft.to) note += " Fill in the recipient under To.";
-  return note;
 }
 
 // a draft that replaces another one keeps the old one for Undo
