@@ -32,7 +32,7 @@
 
 <h1>Page and Mail Assistant – Project Log</h1>
 <p class="sub">The full story of how the extension was built: what we wanted, what went wrong, what we tried, what worked, what did not, and why each decision was made. Written in easy words.<br>
-Started: 25 October 2026 · Last updated: 29 October 2026 · Owner: Hasib Ahmad</p>
+Started: 25 October 2026 · Last updated: 10 November 2026 · Owner: Hasib Ahmad</p>
 
 <div class="box">
 <b>How to read this log.</b> Each chapter follows the same pattern: <b>Goal</b> (what we wanted) → <b>Problem</b> (what went wrong or was missing) → <b>What we tried</b> → <b>Result</b> (with test numbers). Marks: <span class="ok">✓ worked</span>, <span class="bad">✗ did not work</span>, <span class="mid">~ partly</span>. Every test has a <b>How this test was done</b> box with the steps and the calculations, and the item-by-item results are in the appendices (chapters 26 and 27). A short word list is in chapter 25; the interview summary is in chapter 24.
@@ -46,7 +46,7 @@ Started: 25 October 2026 · Last updated: 29 October 2026 · Owner: Hasib Ahmad<
 <tr><td>Email writing</td><td>Draft email button, or ask in the chat. The email goes into a draft box with To, Subject and Body. Nothing is ever sent automatically.</td></tr>
 <tr><td>Saved info + files</td><td>Facts and standing instructions about the user, plus up to 5 files (CV/resume, cover letters, instruction files). Saved in the browser.</td></tr>
 <tr><td>Humanize</td><td>Rewrites a draft so it sounds less machine-written, with a fact check and Undo.</td></tr>
-<tr><td>Safety checks in code</td><td>Recipient check, disguised-address decoder, fact check, old-letter leak warning, prompt-injection rules.</td></tr>
+<tr><td>Safety checks in code</td><td>Recipient check (only real addresses go into To), fact check, old-letter leak warning, prompt-injection rules.</td></tr>
 <tr><td>Memory tools</td><td>Memory bar, Clear chat, Clear memory, Forget, Forget above, Max page size.</td></tr>
 </table>
 <p><b>Built with:</b> plain JavaScript, HTML and CSS (Manifest V3 extension), Mozilla pdf.js for PDF files, a hand-written reader for Word files. <b>Tested with:</b> two local models in Ollama on a laptop with an RTX 5060 (8 GB graphics memory) and 23.7 GB RAM: <code>qwen3:8b</code> (8 billion parameters) and <code>phi3</code> (3.8 billion, the weakest).</p>
@@ -621,6 +621,35 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </ul>
 <p><b>Lesson:</b> a refactor is safe when the same inputs give the same outputs before and after. Recording outputs first made that a byte-by-byte comparison instead of a feeling.</p>
 
+<h2>21c. Hidden addresses: the decoder removed (10 Nov)</h2>
+<h3>The problem</h3>
+<p>Hasib now applies from Finland. The decoder from chapter 6 turned hidden addresses such as <code>anna [at] uni [dot] de</code> back into real ones, but it only knew a fixed list of words: <code>at</code>, <code>ät</code>, <code>arobase</code> for "@" and <code>dot</code>, <code>punkt</code>, <code>point</code>, <code>punto</code> for ".". So Finnish <code>(piste)</code> or <code>miukumauku</code> and Swedish <code>snabel-a</code> were not decoded. The check that let an address the AI had decoded into To (<code>onPage</code>) used the same "dot" words. Adding Finnish words would only make the list longer, which is what the rule in chapter 20 forbids.</p>
+<h3>Hasib's decision</h3>
+<p>"We don't need that. Even if phi3 gives [at] or (at), the user will understand that or AI should translate it (only if that works). We only direct into To only if real emails are found and detected."</p>
+<h3>What changed</h3>
+<ul>
+<li>The decoder (<code>deobfuscate</code>) and the check for decoded addresses (<code>onPage</code>) were removed from <code>src/page.js</code>. The page text stays exactly as written.</li>
+<li>"Emails found" lists only real addresses: written as name@domain, or behind a mailto link.</li>
+<li>To takes only a real address from the page or one the user typed in the chat (<code>checkedDraft</code>, <code>src/draft.js:208</code>). An address the AI decoded from a hidden form, or made up, leaves To empty. The rest of the recipient check is unchanged: one address on the page fills To by itself, several leave it empty for the user to pick.</li>
+<li>In the chat the AI can still explain a hidden address, in any language; the user copies it into To.</li>
+<li>The system message no longer says "disguised ones already decoded".</li>
+</ul>
+<h3>How it was checked</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>Unit tests on the address code (<code>tests/unit/unit2.js</code>, rewritten): real and mailto addresses found; 6 hidden forms (English, German, Finnish, Swedish) not found; To keeps a real address, refuses a decoded guess, a made-up address and a raw hidden form, and accepts an address the user typed</td><td class="ok">19 of 19 (Appendix E)</td></tr>
+<tr><td>2</td><td>All other unit tests</td><td class="ok">unchanged: 6/6, 4/4, 20/20, 22/23 (the known phi3 check)</td></tr>
+<tr><td>3</td><td>The real extension in Edge 156, as in chapter 21b check 6: a job page with one mailto address and one hidden address, and a Finnish page with only <code>anna.virtanen (at) uni (piste) fi</code>; a fake AI first returns a real address, then the decoded guess, then a made-up one</td><td class="ok">all 8 checks as expected; no errors from the code (Appendix E)</td></tr>
+</table>
+<p class="small"><b>Procedure for check 3:</b> the script loads the extension into a fresh Edge profile through the DevTools pipe, opens the side panel next to a page from a local web server, saves a local Base URL in Settings, and sends "please reach out to them for me" three times. The fake AI calls the write_email tool, then writes an email whose To line is set by the script for each run. After each run the script reads the To field and the address buttons. The script is <code>real-addr.js</code> in the session's scratchpad (not in the repository).</p>
+<h3>What was not tested, and the cost</h3>
+<ul>
+<li>No real AI model was used. Whether qwen3 or phi3 explains a hidden address well in the chat was not measured (chapter 6: qwen3 decoded 8/8, phi3 5/8).</li>
+<li>Chrome was not re-run; the change is plain JavaScript with no browser-specific part.</li>
+<li>The cost: the 20/20 and 31/32 results of chapter 6 described the decoder and no longer apply. A page that only shows a hidden address now gives an empty To, and the user copies the address in.</li>
+</ul>
+<p><b>Lesson:</b> a word list built for one country breaks in the next one. Here the safe part (To only takes addresses that really exist) needs no language at all, so the language part could go.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -639,7 +668,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <h2>23. Still open</h2>
 <ul>
 <li>Answer-or-email: the example-email-in-advice problem and phi3's weak judgement of comments (chapter 21, "Possible next fixes").</li>
-<li>Rethink the other word lists (Humanize phrase lists, greeting/sign-off detection, file-type guess) under the "no word lists" rule.</li>
+<li>Rethink the other word lists (the quick word check in front of the answer-or-email router, Humanize phrase lists, greeting/sign-off detection, file-type guess) under the "no word lists" rule. The address decoder was removed on 10 Nov (chapter 21c).</li>
 <li>Prompt order for caching (chapter 17).</li>
 <li>Ask Ollama per request for the window a page needs; read the window from OpenRouter/Groq model lists.</li>
 <li>Better PDF reading (positions, tables) and "Read with AI" with a vision model.</li>
@@ -655,7 +684,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </div>
 <h3>Stories to tell (situation → action → result)</h3>
 <ol>
-<li><b>Wrong recipient.</b> Disguised addresses made the code fall back to a decoy privacy@ address in 16 of 16 cases. We tested both models, found the code (not the model) was at fault, and built a decoder plus "leave it empty when unsure". Result: 20/20 and 31/32 correct.</li>
+<li><b>Wrong recipient.</b> Disguised addresses made the code fall back to a decoy privacy@ address in 16 of 16 cases. We tested both models, found the code (not the model) was at fault, and built a decoder plus "leave it empty when unsure". Result: 20/20 and 31/32 correct. On 10 Nov the decoder was removed again, because it only knew three languages; now To takes only real addresses, and the user copies a hidden one in (chapter 21c).</li>
 <li><b>Small models turning questions into emails.</b> phi3 did it 61 of 64 times. We compared four approaches with numbers; first chose rules in code, then, when real-world wording broke them, moved to tool calling with a fallback for models without tools, plus Undo and Discard so a mistake is never destructive. Tested on 122 labelled messages (typos, slang, five languages, comments): qwen3 92–94% right, phi3 70%, and plain questions 12/12 on every setup.</li>
 <li><b>Humanize getting worse on repeat.</b> We measured it (13 → 1 → 2 → 2) and redesigned it as a 4-step pipeline that only keeps checked improvements. Result: 13 → 0 → 0 → 0 on both models.</li>
 <li><b>Long pages.</b> We ran a small study (2,000+ blind-graded answers, bootstrap and McNemar tests). The planned idea (a model picks the important parts) failed on long pages, and question-aware search won. We decided to launch with the simple rule and spin the research out into its own project.</li>
@@ -1072,6 +1101,44 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>14</td><td>Errors in the extension's service worker</td><td class="ok">none</td><td class="ok">same</td></tr>
 </table>
 <p class="small">Errors in the console of the page test (check 5): only 404s from the test server (no favicon, and no <code>/api/ps</code> because the fake AI server is not Ollama; the panel's Ollama check ignores that error by design).</p>
+
+<h2>30. Appendix E: the address change, item by item (10 Nov)</h2>
+<h3>Unit tests (<code>node tests/unit/unit2.js</code>)</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Expected and got</th></tr>
+<tr><td>1</td><td>Real address in the page text: <code>anna.virtanen@uni.fi</code></td><td class="ok">found</td></tr>
+<tr><td>2</td><td>Address behind a mailto link (with <code>?subject=</code>)</td><td class="ok">found</td></tr>
+<tr><td>3</td><td><code>anna.virtanen [at] uni [dot] fi</code></td><td class="ok">not found (left as written)</td></tr>
+<tr><td>4</td><td><code>anna.virtanen (at) uni (piste) fi</code> (Finnish)</td><td class="ok">not found</td></tr>
+<tr><td>5</td><td><code>anna.virtanen miukumauku uni piste fi</code> (Finnish slang)</td><td class="ok">not found</td></tr>
+<tr><td>6</td><td><code>anna.virtanen snabel-a uni punkt fi</code> (Swedish)</td><td class="ok">not found</td></tr>
+<tr><td>7</td><td><code>anna.keller (at) northwind-logistics (dot) example</code></td><td class="ok">not found</td></tr>
+<tr><td>8</td><td><code>anna.keller [ät] northwind-logistics [punkt] example</code> (German)</td><td class="ok">not found</td></tr>
+<tr><td>9</td><td>Model's To is a real page address (2 on the page)</td><td class="ok">kept</td></tr>
+<tr><td>10</td><td>Model's To is made up (2 on the page)</td><td class="ok">empty</td></tr>
+<tr><td>11</td><td>Model's To is a raw hidden form (2 on the page)</td><td class="ok">empty</td></tr>
+<tr><td>12</td><td>Model's To empty, exactly 1 address on the page</td><td class="ok">filled with it</td></tr>
+<tr><td>13</td><td>Page has only a hidden address; model's To is its decoded form</td><td class="ok">empty</td></tr>
+<tr><td>14</td><td>Page has only a hidden address; model's To is made up</td><td class="ok">empty</td></tr>
+<tr><td>15</td><td>User typed an address in the chat; model uses it</td><td class="ok">kept</td></tr>
+<tr><td>16</td><td>User typed the decoded form of the hidden address; model uses it</td><td class="ok">kept</td></tr>
+<tr><td>17</td><td>An email written as plain chat text is recognised</td><td class="ok">yes</td></tr>
+<tr><td>18</td><td>Its body starts at the greeting line</td><td class="ok">yes</td></tr>
+<tr><td>19</td><td>A normal answer is not taken for an email</td><td class="ok">yes</td></tr>
+</table>
+<p class="small">The same file also prints the word-check sentence sets (built, earlier, fresh); they are not counted as checks.</p>
+<h3>The real extension in Edge 156</h3>
+<table>
+<tr><th>#</th><th>Check</th><th>Result</th></tr>
+<tr><td>1</td><td>Job page: the "Emails found" line (one mailto address, one written <code>hr [at] nordwind [dot] example</code>)</td><td class="ok">Emails found: jobs@nordwind.example</td></tr>
+<tr><td>2</td><td>Job page: the AI's To is the real address</td><td class="ok">To = jobs@nordwind.example</td></tr>
+<tr><td>3</td><td>Finnish page read</td><td class="ok">title "Doctoral Researcher – Uni Example"</td></tr>
+<tr><td>4</td><td>Finnish page: the "Emails found" line</td><td class="ok">No email address found on the page.</td></tr>
+<tr><td>5</td><td>Finnish page: the AI's To is the decoded guess anna.virtanen@uni.fi</td><td class="ok">To empty</td></tr>
+<tr><td>6</td><td>Finnish page: the AI's To is made up (hr@uni.fi)</td><td class="ok">To empty</td></tr>
+<tr><td>7</td><td>The address line in the system message</td><td class="ok">"... found on this page (not the user's own): none"</td></tr>
+<tr><td>8</td><td>Errors from the panel's code and the service worker</td><td class="ok">none (only 404s for /api/ps: the fake AI server is not Ollama)</td></tr>
+</table>
 
 </body>
 </html>

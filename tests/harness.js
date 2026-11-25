@@ -7,7 +7,7 @@ const path = require("path");
 const vm = require("vm");
 const SRC_DIR = path.join(__dirname, "..", "src");
 const NAMES = ["state", "buildMessages", "callLLM", "extractEmail", "plainEmail", "checkedDraft", "findEmails", "newConvo",
-  "deobfuscate", "onPage", "wantsDraft", "sendMessage", "draftEmail", "moveToDraft", "EMAIL_RULES", "chatRules", "machinePhrases",
+  "wantsDraft", "sendMessage", "draftEmail", "moveToDraft", "EMAIL_RULES", "chatRules", "machinePhrases",
   "hardFacts", "factReport", "humanizeMessages", "humanizeDraft", "undoDraft", "forgetPair", "removeMessages", "pairStart",
   "docxText", "unzipEntry", "ctxWindow", "detectOllamaContext", "userWriting", "factSources", "langOf", "keepFrame", "letterLeaks",
   "pagePlan", "fitPage", "systemText", "safeFixes", "plainSwaps", "sentTemperature", "requestBody", "friendlyError", "ApiError",

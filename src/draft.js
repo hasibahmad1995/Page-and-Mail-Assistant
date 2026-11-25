@@ -1,6 +1,6 @@
 // The email draft: taking an email out of a reply, the checks under the draft, Undo, and sending.
 import { $, state } from "./state.js";
-import { emailsIn, onPage } from "./page.js";
+import { emailsIn } from "./page.js";
 import { confirmClick, setDraftStatus } from "./ui.js";
 import { langOf, machinePhrases } from "./humanize.js";
 import { hardFacts } from "./factcheck.js";
@@ -201,7 +201,8 @@ export function plainEmail(reply) {
   return { to: "", subject: "", body, rest: "" };
 }
 
-// The recipient may only be an address from the page or one the user typed in the chat.
+// The recipient may only be a real address found on the page or one the user typed in the chat; an address the
+// model decoded from a disguise or made up is not one of them.
 // When the model's choice isn't one of those, guess only if there is a single candidate; otherwise leave To
 // empty and let the user pick (guessing the first address once sent an application to a privacy@ address).
 export function checkedDraft(email, page, convo) {
@@ -209,7 +210,7 @@ export function checkedDraft(email, page, convo) {
   emailsIn(convo.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n"))
     .forEach((x) => allowed.add(x.toLowerCase()));
   let to = emailsIn(email.to)[0] || "";
-  if (to && !allowed.has(to.toLowerCase()) && !onPage(to, page.text)) to = "";
+  if (to && !allowed.has(to.toLowerCase())) to = "";
   if (!to) to = convo.draft.to || (page.emails.length === 1 ? page.emails[0] : "");
   return { to, subject: email.subject || convo.draft.subject, body: email.body };
 }

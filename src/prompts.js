@@ -110,9 +110,8 @@ function systemText(convo, mode, pageText) {
     "",
     "Page title: " + p.title,
     "Page URL: " + p.url,
-    // small models often can't decode "name [at] uni [dot] de" themselves; the code already did.
     // "not the user's own": with a bare "Email addresses on this page", phi3 signed 7 of 8 emails with the contact's name.
-    "Contact addresses of the employer or recipient found on this page (disguised ones already decoded; not the user's own): " +
+    "Contact addresses of the employer or recipient found on this page (not the user's own): " +
       (p.emails.length ? p.emails.join(", ") : "none"),
     "<web_page>",
     pageText,

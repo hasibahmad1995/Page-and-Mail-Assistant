@@ -2,22 +2,14 @@ const { T } = require("../harness")(process.argv[2]);
 let pass = 0, fail = 0;
 const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? pass++ : fail++; if (!ok) console.log("FAIL", name, "got", JSON.stringify(got), "want", JSON.stringify(want)); };
 
-// decoder
+// addresses: only real ones count; disguised ones (any language) are left alone
 const A = "anna.keller@northwind-logistics.example";
-for (const s of ["anna.keller (at) northwind-logistics (dot) example", "anna.keller [at] northwind-logistics [dot] example",
-  "anna.keller at northwind-logistics dot example", "anna.keller{AT}northwind-logistics{DOT}example", "anna.keller [ät] northwind-logistics [punkt] example",
-  "anna.keller-at-northwind-logistics-dot-example", "anna.kellerNOSPAM@northwind-logistics.example", "anna.keller＠northwind-logistics.example",
-  "anna.keller <at> northwind-logistics <dot> example", "anna.keller(at)northwind-logistics.example", "Anna.Keller [AT] northwind-logistics [DOT] example"])
-  eq("decode " + s, T.findEmails(T.deobfuscate("Contact: " + s + "."), []).map((x) => x.toLowerCase()), [A]);
-for (const s of ["We meet at noon.", "Look at me.", "Data at scale.", "Version 2.0 at dot com speed", "Available at our office in Berlin",
-  "Point at the dot on the map", "Click at the top dot to start", "Meet me at the station dot com style", "state-of-the-art tools at Siemens", "Reply at your convenience."])
-  eq("leave " + s, T.deobfuscate(s), s);
-
-// onPage: model decoded an unknown disguise vs. made one up
-const page = "Questions: Anna Keller – anna.keller ~AT~ northwind-logistics ~DOT~ example. Contact Anna at Northwind GmbH, de";
-eq("onPage decoded", T.onPage(A, page), true);
-eq("onPage invented", T.onPage("anna@northwind.de", page), false);
-eq("onPage other domain", T.onPage("anna.keller@gmail.com", page), false);
+const F = "anna.virtanen@uni.fi";
+eq("real address found", T.findEmails("Contact: " + F + ".", []), [F]);
+eq("mailto address found", T.findEmails("Contact: Anna", ["mailto:" + F + "?subject=Hi"]), [F]);
+for (const s of ["anna.virtanen [at] uni [dot] fi", "anna.virtanen (at) uni (piste) fi", "anna.virtanen miukumauku uni piste fi",
+  "anna.virtanen snabel-a uni punkt fi", "anna.keller (at) northwind-logistics (dot) example", "anna.keller [ät] northwind-logistics [punkt] example"])
+  eq("disguise not found: " + s, T.findEmails("Contact: " + s + ".", []), []);
 
 // checkedDraft
 const P2 = { text: "a", emails: [A, "privacy@northwind-logistics.example"] };
@@ -26,9 +18,13 @@ eq("valid to kept", T.checkedDraft({ to: A, subject: "s", body: "b" }, P2, c).to
 eq("invented to -> empty when 2 found", T.checkedDraft({ to: "hr@northwind.example", subject: "s", body: "b" }, P2, c).to, "");
 eq("raw disguise from model -> empty when 2 found", T.checkedDraft({ to: "anna.keller [at] x", subject: "s", body: "b" }, P2, c).to, "");
 eq("one candidate -> filled", T.checkedDraft({ to: "", subject: "s", body: "b" }, { text: "", emails: [A] }, c).to, A);
-eq("unknown disguise decoded by model accepted", T.checkedDraft({ to: A, subject: "s", body: "b" }, { text: page, emails: [] }, c).to, A);
+const disguised = { text: "Contact: anna.virtanen (at) uni (piste) fi", emails: [] };
+eq("model's decoded guess not put in To", T.checkedDraft({ to: F, subject: "s", body: "b" }, disguised, c).to, "");
+eq("made-up address not put in To", T.checkedDraft({ to: "hr@uni.fi", subject: "s", body: "b" }, disguised, c).to, "");
 const c2 = T.newConvo(); c2.messages.push({ role: "user", content: "send it to me@private.example" });
 eq("user typed address allowed", T.checkedDraft({ to: "me@private.example", subject: "s", body: "b" }, P2, c2).to, "me@private.example");
+const c3 = T.newConvo(); c3.messages.push({ role: "user", content: "her address is " + F });
+eq("user typed the decoded address -> allowed", T.checkedDraft({ to: F, subject: "s", body: "b" }, disguised, c3).to, F);
 
 // plainEmail
 eq("plain email found", !!T.plainEmail("Sure, here it is:\n\nDear Ms. Keller,\n\nI am applying for the role.\n\nKind regards,\nHasib"), true);

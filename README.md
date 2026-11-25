@@ -7,7 +7,7 @@ A Chrome and Edge side-panel extension (Manifest V3). It reads the web page in t
 - **Chat about the page.** Ask anything about the open page: salary, deadline, requirements, "do I fit?". Each page has its own chat.
 - **Emails in your own words.** Ask for an email in the chat, in any wording or language, or press **Draft email**. The AI decides whether a message asks for an email (tool calling, with a text marker for models without tool support).
 - **Purpose-aware emails.** Job, PhD/supervisor, internship, networking, follow-up and thank-you emails each follow their own length and structure. Your instructions always win.
-- **Draft box with checks.** To, Subject and Body you can edit. The recipient must be an address from the page or one you typed; otherwise you pick it. Disguised addresses like `anna [at] uni [dot] de` are decoded.
+- **Draft box with checks.** To, Subject and Body you can edit. The recipient must be a real address from the page or one you typed; otherwise you pick it. Hidden addresses like `anna [at] uni [dot] fi` never go into To by themselves: ask in the chat and copy them in.
 - **Undo.** A draft replaced from the chat or by Humanize can be brought back.
 - **Humanize.** Rewords a draft to sound less machine-written, keeps every fact, and reports anything dropped or added.
 - **Saved info and files.** Facts about you, standing instructions, and up to 5 files (PDF, Word .docx, text): CVs, earlier cover letters, instruction files.
@@ -60,11 +60,11 @@ Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Sc
 | Test | Result |
 |---|---|
 | Answer or email, 122 scored messages (typos, slang, 5 languages, comments, with and without a draft) | qwen3 with tool calling **92%**, qwen3 with the marker **94%**, phi3 with the marker **70%**. Plain questions: 12/12 on all three. Tool vs marker: no significant difference (McNemar p = 0.51); qwen3 vs phi3: p < 0.001 |
-| Disguised addresses (`[at]`, `(dot)`, words, …), 40 runs | Before the decoder 0/16 disguised addresses reached To (a decoy privacy@ address did); after: 20/20 |
+| Recipient check with hidden addresses (`[at]`, `(dot)`, words, …), 40 runs | The first version put a decoy privacy@ address in To 16/16 times. Since then To only takes real addresses from the page or ones you typed |
 | Hidden instructions in a CV and in a web page | Ignored 5/6 and 6/6; instruction files followed 6/6; chat beats instruction files 6/6 |
 | Humanize pressed 3 times in a row, 13 flagged phrases | Old: 13 → 1 → 2 → 2 with new phrases added (phi3); new: 13 → 0 → 0 → 0 on both models |
 | Page-picking study, 2,000+ blind-graded answers | Small-model picking did not shrink long pages enough (kept 76–99%) and took ~6 min per page, so pages are cut to fit the window instead |
-| Unit checks on the current code | 65 of 66 pass; the remaining one needs phi3 loaded in Ollama |
+| Unit checks on the current code | 71 of 72 pass; the remaining one needs phi3 loaded in Ollama |
 
 ## Install
 

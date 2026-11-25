@@ -2,6 +2,11 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 10 Nov 2026
+
+- Address decoder removed. It turned hidden addresses like `anna [at] uni [dot] de` into real ones, but only knew English, German and French words, so Finnish and Swedish forms failed. Now only real addresses (name@domain, or behind a mail link) are found, and To only takes those or ones you typed. The AI can still explain a hidden address in the chat, in any language.
+- Unit tests rewritten for this (`tests/unit/unit2.js`, 19 checks), plus a check in the real extension in Edge.
+
 ## 4 Nov 2026
 
 - Code split into ES modules: the 2,000-line `sidepanel.js` is now 15 files in `src/`, one job each. No behavior change: the same unit test results, identical outputs in 30 recorded scenarios and in 1,056 test requests, and a click-through in Edge.
