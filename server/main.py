@@ -55,7 +55,7 @@ async def health():
 @app.post("/chat", response_model=ChatReply, response_model_exclude_none=True)
 async def chat(req: ChatRequest, request: Request):
     request.state.settings = req.settings
-    s = await chat_flow.ainvoke({"ctx": req, "text": req.text, "route": ""})
+    s = await chat_flow.ainvoke({"ctx": req, "text": req.text})
     r = s["result"]
     return ChatReply(kind=r["kind"], route=s["route"], text=r.get("text", ""), offer_draft=r.get("offer_draft", False),
                      draft=r.get("draft"), note=r.get("note", ""), usage=s.get("usage"), ollama_ctx=await ollama_context(req))

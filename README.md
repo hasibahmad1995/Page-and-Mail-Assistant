@@ -45,9 +45,7 @@ The panel reads the page and shows the results; the Python server on your own co
 
 ```mermaid
 flowchart TD
-  A[Message] --> B{Usual email words?<br/>write, draft, make it shorter}
-  B -- yes --> E
-  B -- no --> C[Chat request with the write_email tool]
+  A[Message] --> C[Chat request with the write_email tool]
   C -- "server refuses tools" --> C2[Same request with a write_email marker<br/>remembered for this model]
   C -- answer --> ANS[Answer in the chat]
   C2 -- answer --> ANS
@@ -62,16 +60,16 @@ flowchart TD
 
 ## Test results
 
-Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Scripts and raw results are in [`tests/`](tests/); each procedure is written out in `docs/project-log.html`. The AI tests ran on the earlier JavaScript version of the logic; the Python version was checked to give the same prompts and decisions (last row).
+Tested with local models in Ollama (qwen3:8b and phi3, 3.8B) on a laptop GPU. Scripts and raw results are in [`tests/`](tests/); each procedure is written out in `docs/project-log.html`. Most AI tests ran on the earlier JavaScript version of the logic; the Python version was checked to give the same prompts and decisions (last row). The router-alone run (29 Nov) used the Python server.
 
 | Test | Result |
 |---|---|
-| Answer or email, 122 scored messages (typos, slang, 5 languages, comments, with and without a draft) | qwen3 with tool calling **92%**, qwen3 with the marker **94%**, phi3 with the marker **70%**. Plain questions: 12/12 on all three. Tool vs marker: no significant difference (McNemar p = 0.51); qwen3 vs phi3: p < 0.001 |
+| Answer or email, 122 scored messages (typos, slang, 5 languages, comments, with and without a draft) | qwen3 with tool calling **92%**, qwen3 with the marker **94%**, phi3 with the marker **70%**. Plain questions: 12/12 on all three. Tool vs marker: no significant difference (McNemar p = 0.51); qwen3 vs phi3: p < 0.001. Without the word check in front of the router (29 Nov): qwen3 with tool calling **95%**, no comment turned into an email (2 before), p = 0.34 against the run with it; one more AI request per email request |
 | Recipient check with hidden addresses (`[at]`, `(dot)`, words, …), 40 runs | The first version put a decoy privacy@ address in To 16/16 times. Since then To only takes real addresses from the page or ones you typed |
 | Hidden instructions in a CV and in a web page | Ignored 5/6 and 6/6; instruction files followed 6/6; chat beats instruction files 6/6 |
 | Humanize pressed 3 times in a row, 13 flagged phrases | Old: 13 → 1 → 2 → 2 with new phrases added (phi3); new: 13 → 0 → 0 → 0 on both models |
 | Page-picking study, 2,000+ blind-graded answers | Small-model picking did not shrink long pages enough (kept 76–99%) and took ~6 min per page, so pages are cut to fit the window instead |
-| Unit checks on the current code | Python (pytest): 84 checks, all pass (one needs phi3 loaded in Ollama). Panel (Node): 15 of 15 |
+| Unit checks on the current code | Python (pytest): 81 checks, all pass (one needs phi3 loaded in Ollama). Panel (Node): 15 of 15 |
 | Move to Python: same results as the JavaScript | 30 prompt scenarios identical; 505 texts × 12 functions identical; word check 250/250; 373 recorded model replies land in the same place. Real extension in Edge with the server: 28 of 28 |
 
 ## Install

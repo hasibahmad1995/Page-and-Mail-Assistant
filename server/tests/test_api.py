@@ -55,10 +55,10 @@ async def test_email_by_tool(client, model):
     assert r["note"] == "I've put the email in the Email draft box above."
 
 
-async def test_email_by_words_skips_the_router(client, model):
-    model["replies"] = [{"content": EMAIL.format(to="")}]
+async def test_one_address_on_the_page_fills_to(client, model):
+    model["replies"] = [{"tools": ["write_email"]}, {"content": EMAIL.format(to="")}]
     r = (await client.post("/chat", json=body("Write an email to apply"))).json()
-    assert (r["route"], r["draft"]["to"], model["calls"]) == ("words", "jobs@x.example", ["email"])   # one address on the page fills To
+    assert (r["route"], r["draft"]["to"], model["calls"]) == ("tool", "jobs@x.example", ["tool", "email"])
 
 
 async def test_marker_when_tools_refused(client, model):
@@ -77,9 +77,9 @@ async def test_email_written_in_chat_is_offered(client, model):
 
 
 async def test_email_step_may_still_answer(client, model):
-    model["replies"] = [{"content": "That is a list, not an email: 1. Rust 2. C++"}]
+    model["replies"] = [{"tools": ["write_email"]}, {"content": "That is a list, not an email: 1. Rust 2. C++"}]
     r = (await client.post("/chat", json=body("rewrite this as a list"))).json()
-    assert (r["kind"], r["route"]) == ("answer", "words")
+    assert (r["kind"], r["route"], model["calls"]) == ("answer", "tool", ["tool", "email"])
 
 
 async def test_draft_button_unexpected_layout(client, model):

@@ -89,7 +89,7 @@ class Reply(Model):
 
 class ChatReply(Reply):
     kind: Literal["answer", "email"]
-    route: str                  # what sent the message to the email step: "words", "tool" or "marker"
+    route: str                  # how the router was asked: "tool" or "marker"
     text: str = ""              # answer: the text for the chat
     offer_draft: bool = False   # answer: it looks like an email (Move to draft box / Discard)
     draft: Optional[Draft] = None   # email: the checked draft

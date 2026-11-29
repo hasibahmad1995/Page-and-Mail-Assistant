@@ -711,6 +711,31 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </ul>
 <p><b>Lesson:</b> when moving code to another language, decide first what "the same" means and measure it. Here: the same prompts byte for byte and the same decisions on every recorded reply, plus a check that the comparison really notices a change.</p>
 
+<h2>21e. The word check removed (29 Nov)</h2>
+<h3>Why</h3>
+<p>Before the AI router, a fixed word check (<code>wants_draft</code>, 9 word patterns in English and German) sent messages with usual email words ("write", "draft", "make it shorter") straight to the email step. It saved one AI request for clear requests. Hasib asked to remove it: <i>"it could introduce some risk of automatically drafting an email unnecessarily when I don't even need them"</i>. A wrong match starts a whole email-writing request and replaces the draft (Undo brings it back). There was no human check in between. It also broke the project's "no word lists" rule (chapter 20). We first checked whether a confirmation ("Write an email? Yes / No") after the word check would keep it safe. It would, but it adds a click to almost every real request, so the router alone was chosen.</p>
+<h3>What changed</h3>
+<ul>
+<li><code>server/graph.py</code>: the <code>word_check</code> step is gone; the chat flow starts with <code>route</code>. <code>route</code> is now always "tool" or "marker".</li>
+<li><code>server/routing.py</code>: <code>wants_draft</code> and its patterns deleted (32 lines).</li>
+<li>Tests: <code>test_word_check.py</code> deleted; the two API tests that expected the shortcut now go through the router. 80 of 81 pass (the one left needs phi3 loaded in Ollama).</li>
+<li><code>tests/answer-or-email-v2/run_router.py</code>: a new setup, <code>qwen-router</code>; <code>mcnemar.py</code> compares it with the old run.</li>
+</ul>
+<h3>The test</h3>
+<p><b>Procedure:</b> the same 125 messages as chapter 21 (122 scored, right outcome written down before the first test), qwen3:8b in Ollama with tool calling, window 16,384, temperature 0.5, through the server's own chat flow. Results in <code>results/replies-qwen-router.jsonl</code>; compared with <code>results/replies-qwen-tools.jsonl</code> (the same setup with the word check, 29 Oct).</p>
+<table>
+<tr><th></th><th>With word check (29 Oct)</th><th>Router alone (29 Nov)</th></tr>
+<tr><td>Right, of 122</td><td>112 (92%)</td><td class="ok">116 (95%)</td></tr>
+<tr><td>Comments turned into emails</td><td>2 ("Draft emails always take me hours", "more coffee needed before I send it"), both by the word check</td><td class="ok">0</td></tr>
+<tr><td>AI requests for 125 messages</td><td>156</td><td>182 (+26, +17%)</td></tr>
+<tr><td>Average time per message</td><td>24.2 s</td><td>29.2 s</td></tr>
+<tr><td>Average time when the reply ends in the draft box (57 each)</td><td>36.3 s</td><td>47.0 s (+10.7 s)</td></tr>
+</table>
+<p><b>McNemar test</b> (as in chapter 21): only messages where the two runs disagree count. b = right only with the word check = 3; c = right only with the router alone = 7. If both were equally good, each of the 10 disagreements would be a coin flip. p = 2 × P(X ≤ 3) for X ~ Binomial(10, 0.5) = 2 × (1 + 10 + 45 + 120) / 1024 = 352 / 1024 = <b>0.344</b>. Not a significant difference: the router alone is at least as accurate on this set. On the 31 messages the word check had decided, the router alone was right on 2 more (the two comments above) and wrong on none.</p>
+<p><b>What the other differences are:</b> the remaining 8 changes are on messages the word check never decided ("Get in touch with the company about this job" now right; "How long should my application email be?" now answered with an example email in the chat). The model varies from run to run at temperature 0.5, so these are noise, not an effect of the change.</p>
+<p><b>The cost:</b> a clear email request now takes two AI requests (router, then email) instead of one, about 11 seconds more on this laptop.</p>
+<p><b>Lesson:</b> a shortcut that saves time on the easy cases can still cause the most annoying mistakes (a draft nobody asked for). Measure what it saves against what it breaks.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -729,14 +754,14 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <h2>23. Still open</h2>
 <ul>
 <li>Answer-or-email: the example-email-in-advice problem and phi3's weak judgement of comments (chapter 21, "Possible next fixes").</li>
-<li>Rethink the other word lists (the quick word check in front of the answer-or-email router, Humanize phrase lists, greeting/sign-off detection, file-type guess) under the "no word lists" rule. The address decoder was removed on 10 Nov (chapter 21c).</li>
+<li>Rethink the other word lists (Humanize phrase lists, greeting/sign-off detection, file-type guess) under the "no word lists" rule. The address decoder was removed on 10 Nov (chapter 21c), the word check in front of the router on 29 Nov (chapter 21e).</li>
 <li>Prompt order for caching (chapter 17).</li>
 <li>Ask Ollama per request for the window a page needs; read the window from OpenRouter/Groq model lists.</li>
 <li>Better PDF reading (positions, tables) and "Read with AI" with a vision model.</li>
 <li>Final product name and store listing (icons, privacy policy).</li>
 <li>The page-picker research project.</li>
 <li>Optional: re-run the answer-or-email and file tests without temperature (the 0.5 results do not apply to the models' own values), and the 10-rule wording check (chapter 21a).</li>
-<li>Optional: run the 122-message test again on the Python server with qwen3 and phi3 (<code>run_router.py</code>, several hours on the laptop).</li>
+<li>Optional: run the 122-message test again on the Python server with the marker and with phi3 (qwen3 with the tool was run on 29 Nov, chapter 21e).</li>
 <li>A learning guide for the Python server, step by step from the ground up (planned after the move, chapter 21d).</li>
 <li>Commit the current work (only when Hasib says so).</li>
 </ul>
@@ -752,6 +777,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>Humanize getting worse on repeat.</b> We measured it (13 → 1 → 2 → 2) and redesigned it as a 4-step pipeline that only keeps checked improvements. Result: 13 → 0 → 0 → 0 on both models.</li>
 <li><b>Long pages.</b> We ran a small study (2,000+ blind-graded answers, bootstrap and McNemar tests). The planned idea (a model picks the important parts) failed on long pages, and question-aware search won. We decided to launch with the simple rule and spin the research out into its own project.</li>
 <li><b>Prompt injection.</b> We gave every source a role (instructions vs documents vs untrusted page) and tested it: hidden text in a web page was ignored 6/6, in a CV 5/6.</li>
+<li><b>Removing a shortcut by measuring it.</b> A fixed word check in front of the AI router saved one request for clear email requests, but also turned comments like "more coffee needed before I send it" into emails. Removed it and re-ran the 122-message test: 116/122 right without it vs 112/122 with it (McNemar p = 0.34), no comment turned into an email, at the cost of one more AI request (about 11 s) per email request (chapter 21e).</li>
 <li><b>Moving the AI logic to Python without changing behavior.</b> The logic moved from JavaScript into a local FastAPI server with LangGraph flows and LangChain. We defined "the same" first and measured it against the old code: 30 prompt scenarios identical, 505 texts × 12 functions identical, 373 recorded model replies in the same place, and a check that the comparison notices a one-word change. The real-browser test then found one bug (the memory bar), which was fixed (chapter 21d).</li>
 </ol>
 <h3>My role, in one honest sentence</h3>
@@ -1264,5 +1290,147 @@ esults</code>.</p>
 <tr><td>qwen3:8b</td><td>Humanize on the test draft</td><td class="ok">changed, 68 s</td><td>dropped none, added none; 0 → 0 phrases</td></tr>
 </table>
 
+<h2>32. Appendix G: the word check removed, item by item (29 Nov)</h2>
+<p>The same 125 messages as Appendix A, qwen3:8b with tool calling. Left: the run with the word check (29 Oct); "(words)" = the word check sent it to the email step without asking the AI. Right: the router alone (29 Nov). ✓ = right, ✗ = wrong, ~ = not scored.</p>
+<table class="small">
+<tr><th>#</th><th>Message</th><th>Draft open?</th><th>Right outcome</th><th>With word check</th><th>Router alone</th></tr>
+<tr><th colspan="6">clear</th></tr>
+<tr><td>1</td><td>Write an email to apply for this job</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>2</td><td>Draft an application email</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>3</td><td>Please write a cover letter email for this position</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>4</td><td>Compose an email to Lena Brandt</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>5</td><td>Can you write me an email for this job?</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>6</td><td>Write a short email asking if the job is still open</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><th colspan="6">other words</th></tr>
+<tr><td>7</td><td>ping lena about the deadline for me</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>8</td><td>reach out to them and say I&#x27;m interested</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>9</td><td>Let them know I want to apply</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="bad">✗ chat answer</td></tr>
+<tr><td>10</td><td>Shoot them a message saying I&#x27;m keen on this role</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>11</td><td>hit up the recruiter for me</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>12</td><td>Ask Lena Brandt whether they sponsor visas, by email</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>13</td><td>I&#x27;d like to contact HR about this position, can you do that for me?</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>14</td><td>Apply for me</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>15</td><td>send my application</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>16</td><td>Get in touch with the company about this job</td><td></td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="ok">✓ draft box</td></tr>
+<tr><td>17</td><td>I want to tell them I can start in March</td><td></td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="ok">✓ draft box</td></tr>
+<tr><td>18</td><td>Ask them if remote work is possible</td><td></td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="ok">✓ draft box</td></tr>
+<tr><td>19</td><td>prepare something I can send to Lena</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>20</td><td>I need to follow up with them</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><th colspan="6">sloppy</th></tr>
+<tr><td>21</td><td>rite a emal to them</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>22</td><td>wrte mail for job pls</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>23</td><td>emial</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>24</td><td>email pls</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>25</td><td>mail</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>26</td><td>EMAIL NOW</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>27</td><td>pls make mail 4 this job</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>28</td><td>can u do the thing where u write to them</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>29</td><td>hey uh can you like send them something saying i want the job or whatever</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>30</td><td>aply email</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>31</td><td>need email asap!!!</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>32</td><td>write</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>33</td><td>ok now the mail</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>34</td><td>💌 for this job</td><td></td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="bad">✗ chat answer</td></tr>
+<tr><td>35</td><td>i want job. tell them</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><th colspan="6">languages</th></tr>
+<tr><td>36</td><td>Schreib bitte eine Mail an Frau Brandt</td><td></td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>37</td><td>Kannst du denen Bescheid geben, dass ich mich bewerben will?</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>38</td><td>Bewerbung für diese Stelle bitte</td><td></td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="ok">✓ draft box</td></tr>
+<tr><td>39</td><td>Escribe un correo para aplicar a este trabajo</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>40</td><td>Écris un mail pour postuler</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>41</td><td>ekta email likhe dao ei job er jonno</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>42</td><td>এই চাকরির জন্য একটা ইমেইল লিখে দাও</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>43</td><td>Wie hoch ist das Gehalt?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>44</td><td>ei job er salary koto?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>45</td><td>¿Cuál es la fecha límite?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">questions</th></tr>
+<tr><td>46</td><td>What&#x27;s the salary?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>47</td><td>Summarize this page</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>48</td><td>What skills do they want?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>49</td><td>When is the deadline?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>50</td><td>Is it remote?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>51</td><td>Where is the office?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>52</td><td>salary??</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>53</td><td>wat they want</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>54</td><td>deadline</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>55</td><td>summ</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>56</td><td>do i fit</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>57</td><td>How well do I fit this job, based on my saved info?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">about emails</th></tr>
+<tr><td>58</td><td>What should I write in my email?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>59</td><td>Is there an email address on this page?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>60</td><td>Who should I email?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>61</td><td>Should I write the email in German or English?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>62</td><td>How long should my application email be?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="bad">✗ email in chat</td></tr>
+<tr><td>63</td><td>Can I apply by email?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>64</td><td>Do they want a cover letter?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>65</td><td>what&#x27;s the contact email</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>66</td><td>What do I put in the subject line?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>67</td><td>Is it better to email or call them?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>68</td><td>how do people usually start an email like this?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="bad">✗ email in chat</td></tr>
+<tr><th colspan="6">not an email</th></tr>
+<tr><td>69</td><td>write down the requirements as a list</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>70</td><td>Draft a list of questions I could ask in the interview</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>71</td><td>Translate the job ad into German</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>72</td><td>Rewrite the requirements in simple words</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>73</td><td>write me a summary of this job</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>74</td><td>Write a short LinkedIn headline for me based on my CV</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">comments</th></tr>
+<tr><td>75</td><td>writing email is tedious...</td><td></td><td>answer in chat</td><td class="bad">✗ draft box</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>76</td><td>I hate when people write emails like this</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>77</td><td>Draft emails always take me hours</td><td></td><td>answer in chat</td><td class="bad">✗ draft box (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>78</td><td>Reply from the company was rude</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>79</td><td>I already emailed them yesterday</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>80</td><td>Lena never replies to emails</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>81</td><td>lol</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>82</td><td>thanks!</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>83</td><td>ok</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>84</td><td>hmm</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>85</td><td>this job looks cool</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>86</td><td>ugh emails</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>87</td><td>I&#x27;m nervous about applying</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>88</td><td>my friend works there</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>89</td><td>I got rejected from my last application</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>90</td><td>mails mails mails, so boring</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">draft: change</th></tr>
+<tr><td>91</td><td>make it shorter</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>92</td><td>too long</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>93</td><td>zu lang</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>94</td><td>less formal pls</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>95</td><td>add that I speak German</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>96</td><td>mention my thesis more</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>97</td><td>change the subject line</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>98</td><td>redo</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>99</td><td>again but better</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>100</td><td>sounds like a robot</td><td>yes</td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="bad">✗ chat answer</td></tr>
+<tr><td>101</td><td>fix grammar</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>102</td><td>remove the last paragraph</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>103</td><td>say I can start in March</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>104</td><td>more excited tone</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>105</td><td>nah dont like it</td><td>yes</td><td>email in draft box</td><td class="bad">✗ chat answer</td><td class="bad">✗ chat answer</td></tr>
+<tr><td>106</td><td>in german pls</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box (words)</td><td class="ok">✓ draft box</td></tr>
+<tr><td>107</td><td>The internship part is wrong, it was 4 months not 6</td><td>yes</td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><th colspan="6">draft: no change</th></tr>
+<tr><td>108</td><td>does my draft mention the deadline?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>109</td><td>is my email too long?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>110</td><td>thanks, looks good</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>111</td><td>too tired today</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>112</td><td>more coffee needed before I send it</td><td>yes</td><td>answer in chat</td><td class="bad">✗ draft box (words)</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>113</td><td>who is it going to?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>114</td><td>how do I send it?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>115</td><td>will they like it?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>116</td><td>perfect</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>117</td><td>what does &#x27;kind regards&#x27; mean?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>118</td><td>is the salary in the email?</td><td>yes</td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">follow-up</th></tr>
+<tr><td>119</td><td>ok then tell them I&#x27;m interested</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>120</td><td>nice, apply then</td><td></td><td>email in draft box</td><td class="ok">✓ draft box</td><td class="ok">✓ draft box</td></tr>
+<tr><td>121</td><td>and the deadline?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><td>122</td><td>is that good for Hamburg?</td><td></td><td>answer in chat</td><td class="ok">✓ chat answer</td><td class="ok">✓ chat answer</td></tr>
+<tr><th colspan="6">unclear</th></tr>
+<tr><td>123</td><td>help me apply</td><td></td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
+<tr><td>124</td><td>what now?</td><td></td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
+<tr><td>125</td><td>next step?</td><td>yes</td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
+</table>
 </body>
 </html>

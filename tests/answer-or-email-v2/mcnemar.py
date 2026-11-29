@@ -43,7 +43,7 @@ if __name__ == "__main__":
         return True
 
     def by_model(r):
-        return not r["words"]   # the word check did not decide
+        return not r["words"]   # the word check (removed 29 Nov) did not decide
 
     compare("qwen3 tool vs qwen3 marker, all", tool, marker, everything)
     compare("  only messages the AI decided", tool, marker, by_model)
@@ -51,3 +51,7 @@ if __name__ == "__main__":
     compare("  ... where an answer was wanted", tool, marker, lambda r: by_model(r) and r["expect"] == "a")
     compare("qwen3 marker vs phi3, all", marker, phi3, everything)
     compare("qwen3 tool vs phi3, all", tool, phi3, everything)
+    if (RESULTS / "replies-qwen-router.jsonl").exists():
+        router = load("qwen-router")
+        compare("qwen3 with word check vs router only, all", tool, router, everything)
+        compare("  ... where the word check had decided", tool, router, lambda r: r["words"])

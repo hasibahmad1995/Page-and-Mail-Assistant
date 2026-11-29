@@ -2,6 +2,12 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 29 Nov 2026
+
+- Word check removed. A fixed list of email words ("write", "draft", "make it shorter") used to send messages straight to the email step, past the AI. It turned comments like "more coffee needed before I send it" into emails. Now the AI router decides every message. Tested on the same 122 scored messages with qwen3:8b: 116 right (95%) against 112 (92%) with the word check, no comment turned into an email, McNemar p = 0.34. Cost: a clear email request now takes two AI requests instead of one (about 11 s more on the test laptop).
+- Cleanup: the unused `noTools` in `src/state.js` and the unused HOST/PORT in `server/config.py` removed; `start-server.bat` redoes the first-time setup if it was stopped halfway.
+- Tests: `server/tests/test_word_check.py` removed (81 checks now); `run_router.py` has a router-only setup (`qwen-router`) and `mcnemar.py` compares it with the earlier run.
+
 ## 25 Nov 2026
 
 - The AI logic moved from JavaScript to a local Python server (`server/`): FastAPI for the endpoints, LangGraph for the three flows (chat, Draft email, Humanize), LangChain for the calls to the AI service, Pydantic for the request shapes, pypdf and python-docx for reading files. The panel keeps reading the tab, the display and browser storage.

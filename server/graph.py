@@ -3,8 +3,8 @@
 Each step (node) reads the flow's state and returns the parts it changes; the edges say which step comes next.
 A conditional edge picks the next step from the state, e.g. "answer" or "write email" after the router.
 
-    chat:      word check -> route -> answer
-                         \\-> write email -> read email -> check recipient
+    chat:      route -> answer
+                    \\-> write email -> read email -> check recipient
     draft:     write email -> read email -> check recipient
     humanize:  rewrite -> safe fixes -> fix sentences -> plain swaps -> report
 """
@@ -20,23 +20,18 @@ from .humanize import (fix_sentences, humanize_messages, keep_frame, lang_of, ph
 from .jscompat import js_re, js_trim
 from .models import Context
 from .prompts import DRAFT_INSTRUCTION, build_messages
-from .routing import route_or_answer, wants_draft
+from .routing import route_or_answer
 
 
 # ---------- chat: answer or email ----------
 class ChatState(TypedDict, total=False):
     ctx: Context
     text: str               # the user's new message
-    route: str              # what sent it to the email step: "words", "tool" or "marker"
+    route: str              # how the router was asked: "tool" or "marker"
     wants_email: bool       # the router's decision
     reply: str              # the model's reply
     usage: Optional[dict]
     result: dict            # what goes back to the panel
-
-
-async def word_check(state: ChatState):
-    # usual email words ("write", "draft", "make it shorter") skip the router's extra request
-    return {"route": "words"} if wants_draft(state["text"], bool(js_trim(state["ctx"].draft.body))) else {}
 
 
 async def route(state: ChatState):
@@ -81,11 +76,10 @@ async def check_recipient(state: ChatState):
 
 def _chat_graph():
     g = StateGraph(ChatState)
-    for name, step in [("word_check", word_check), ("route", route), ("write_email", write_email),
-                       ("answer", answer), ("read_email", read_email), ("check_recipient", check_recipient)]:
+    for name, step in [("route", route), ("write_email", write_email), ("answer", answer), ("read_email", read_email),
+                       ("check_recipient", check_recipient)]:
         g.add_node(name, step)
-    g.add_edge(START, "word_check")
-    g.add_conditional_edges("word_check", lambda s: "write_email" if s.get("route") == "words" else "route", ["write_email", "route"])
+    g.add_edge(START, "route")
     g.add_conditional_edges("route", lambda s: "write_email" if s["wants_email"] else "answer", ["write_email", "answer"])
     g.add_edge("answer", END)
     g.add_edge("write_email", "read_email")

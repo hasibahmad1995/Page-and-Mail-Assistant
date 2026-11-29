@@ -1,39 +1,7 @@
 """Answer or email: deciding what a chat message asks for."""
 from . import llm
-from .jscompat import js_re, js_trim
+from .jscompat import js_re
 from .prompts import build_messages
-
-# A message with these words goes straight to the email step (saving the extra request); the email step still
-# answers in plain text when the message turns out not to ask for an email. Messages without them go to the model.
-STRONG_VERB = js_re(r"\b(write|draft|compose|rewrite|re-write|redo|rephrase|reword|revise|edit|polish|improve|shorten|lengthen|translate|reply|respond|schreib\w*|verfass\w*|formulier\w*|übersetz\w*|kürz\w*)\b", "i")
-WEAK_VERB = js_re(r"\b(give me|send|need|want|help me|generate|create|prepare|put together|make me|get me|can i (?:get|have))\b", "i")
-MAIL_NOUN = js_re(r"\b(e-?mails?|mails?|letter|message|note|anschreiben|bewerbung\w*|nachricht|follow[- ]?up|reply)\b(?!\s*address)", "i")
-MAIL_OR_IT = js_re(r"\b(e-?mails?|mails?|letter|message|note|anschreiben|bewerbung\w*|nachricht|follow[- ]?up|reply|it|this|one|draft)\b(?!\s*address)", "i")
-WRITE_TO = js_re(r"\b(write to|to e-?mail|e-?mail (?:him|her|them|the|prof|dr|mr|ms|mrs))\b", "i")
-STARTS_WITH_MAIL = js_re(r"^(an? |the |cold |short )*(e-?mail|mail|cover letter|follow[- ]?up)\b(?!\s*address)", "i")
-EDIT_CMD = js_re(r"^(make|keep|use|add|remove|drop|change|cut|trim|fix|tone|put|mention|say|sign|start|end|sound|less|more|replace|swap|switch|delete|don'?t|do not|without|too)\b|\b(shorter|longer|more formal|less formal|friendlier|in german|in english|auf deutsch|auf englisch)\b", "i")
-QUESTION_START = js_re(r"^(what|whom|who|which|where|when|why|how|is|are|was|were|do|does|did|should|shall|can i|could i|would i|summari[sz]e|list|explain|tell me|compare)\b", "i")
-ASKS_ME = js_re(r"^(can|could|would|will) you\b", "i")
-CAN_I_GET = js_re(r"^(can|could) i (get|have)\b", "i")
-ENDS_WITH_QUESTION = js_re(r"\?\s*$")
-
-
-def wants_draft(text, has_draft):
-    t = js_trim(text)
-    # "what should I write in my email?" asks about writing; "can you write it?" asks for it
-    question = QUESTION_START.search(t) and not ASKS_ME.search(t) and not CAN_I_GET.search(t)
-    if question:
-        return False
-    if STRONG_VERB.search(t) and MAIL_OR_IT.search(t):
-        return True
-    if WEAK_VERB.search(t) and MAIL_NOUN.search(t):
-        return True
-    if WRITE_TO.search(t):
-        return True
-    if STARTS_WITH_MAIL.search(t) and not ENDS_WITH_QUESTION.search(t):
-        return True
-    return bool(has_draft and EDIT_CMD.search(t) and not ENDS_WITH_QUESTION.search(t))
-
 
 WRITE_EMAIL_TOOL = {
     "type": "function",

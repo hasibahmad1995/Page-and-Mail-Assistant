@@ -8,13 +8,13 @@ Every test's step-by-step procedure, calculations and item-by-item results are i
 
 | Where | What it checks | AI? | Run (from the project folder) |
 |---|---|---|---|
-| `server/tests/` | Finding real addresses, the recipient check, reading emails from replies, the word check (three sentence sets), Humanize steps, fact check, greeting and sign-off, old-letter warning, the prompt parts, when the temperature and API key are sent, error texts, reading PDF and Word files, every endpoint and LangGraph flow with a fake model, refusing web pages | no* | `server\.venv\Scripts\python -m pytest server` |
+| `server/tests/` | Finding real addresses, the recipient check, reading emails from replies, Humanize steps, fact check, greeting and sign-off, old-letter warning, the prompt parts, when the temperature and API key are sent, error texts, reading PDF and Word files, every endpoint and LangGraph flow with a fake model, refusing web pages | no* | `server\.venv\Scripts\python -m pytest server` |
 | `unit/panel.js` | Forget and Forget above, what a request to the server carries, the server-not-running notice, the memory bar | no | `node tests/unit/panel.js` |
-| `answer-or-email-v2/` | 125 messages (requests, questions, comments, typos, 5 languages, with and without a draft): does each end in the draft box or as an answer? | yes | `server\.venv\Scripts\python tests\answer-or-email-v2\run_router.py qwen-tools` (also `qwen-marker`, `phi3`); `summarize.py results\replies-qwen-tools.jsonl`; `mcnemar.py` |
+| `answer-or-email-v2/` | 125 messages (requests, questions, comments, typos, 5 languages, with and without a draft): does each end in the draft box or as an answer? | yes | `server\.venv\Scripts\python tests\answer-or-email-v2\run_router.py qwen-tools` (also `qwen-marker`, `phi3`, `qwen-router`); `summarize.py results\replies-qwen-tools.jsonl`; `mcnemar.py` |
 
 \* One check reads the window size from Ollama and only passes while `phi3` is loaded there (`-m "not needs_ollama"` leaves it out).
 
-The results in `answer-or-email-v2/results/` were made on 29 Oct with the JavaScript version; `cases.json` holds the same messages for the Python runner.
+The results in `answer-or-email-v2/results/` were made on 29 Oct with the JavaScript version; `cases.json` holds the same messages for the Python runner. Those runs still had the word check in front of the router; `replies-qwen-router.jsonl` (29 Nov) is the router alone, after the word check was removed.
 
 ## History
 

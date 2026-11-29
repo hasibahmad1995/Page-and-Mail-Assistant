@@ -1,10 +1,12 @@
-"""Tests the answer-or-email router with real models. The decision code is the server's own (server/graph.py: the word
-check, the router with the tool or the marker, the email step, reading the email).
+"""Tests the answer-or-email router with real models. The decision code is the server's own (server/graph.py: the router
+with the tool or the marker, the email step, reading the email).
 
 usage: server\\.venv\\Scripts\\python tests\\answer-or-email-v2\\run_router.py <config> [runs]
-configs: qwen-tools | qwen-marker | phi3
+configs: qwen-tools | qwen-marker | phi3 | qwen-router
 Replies are appended to results/replies-<config>.jsonl; a rerun skips messages already done. The messages are in
 cases.json (the same 125 as in the first run, made with the JavaScript version on 29 Oct).
+The first three results files were made while a word check still sent clear email requests past the router (removed
+29 Nov); qwen-router is the same as qwen-tools without it.
 """
 import asyncio
 import json
@@ -27,6 +29,7 @@ CONFIGS = {
     "qwen-tools": {"model": "qwen3:8b", "win": 16384, "marker": False},
     "qwen-marker": {"model": "qwen3:8b", "win": 16384, "marker": True},   # as if the model had no tool support
     "phi3": {"model": "phi3:latest", "win": 8192, "marker": False},      # tries the tool, gets refused, uses the marker
+    "qwen-router": {"model": "qwen3:8b", "win": 16384, "marker": False},  # every message decided by the router
 }
 BASE = "http://localhost:11434/v1"
 HERE = Path(__file__).parent
@@ -92,12 +95,11 @@ async def main(name, runs):
             t = time.time()
             base = {"cfg": name, "run": run, "group": c["group"], "expect": c["expect"], "text": c["text"]}
             try:
-                s = await chat_flow.ainvoke({"ctx": req, "text": c["text"], "route": ""})
+                s = await chat_flow.ainvoke({"ctx": req, "text": c["text"]})
                 kind = s["result"]["kind"]
                 w = where(kind, s["reply"])
                 ok = None if c["expect"] == "x" else (w == "draft" if c["expect"] == "e" else w == "chat answer")
-                row = {**base, "draftOpen": c["draftOpen"], "words": routing.wants_draft(c["text"], c["draftOpen"]), "kind": kind,
-                       "route": s["route"] or "words", "where": w, "ok": ok, "calls": len(calls), "ms": round((time.time() - t) * 1000),
+                row = {**base, "draftOpen": c["draftOpen"], "kind": kind, "route": s["route"], "where": w, "ok": ok, "calls": len(calls), "ms": round((time.time() - t) * 1000),
                        "reply": s["reply"]}
             except llm.LlmError as e:
                 row = {**base, "error": str(e) + (" " + e.body[:200] if e.body else ""), "ok": False, "calls": len(calls),

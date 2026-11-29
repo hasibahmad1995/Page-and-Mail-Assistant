@@ -9,8 +9,7 @@ export const state = {
   convo: null,           // see newConvo()
   convos: new Map(),     // page key -> convo
   busy: false,
-  loadToken: 0,
-  noTools: new Set()     // "baseUrl|model" of models whose server refused the write_email tool
+  loadToken: 0
 };
 
 export const $ = (id) => document.getElementById(id);
