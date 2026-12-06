@@ -62,8 +62,9 @@ def _http_client():
     return _http
 
 
-def chat_model(settings, tools=None):
-    """The LangChain chat model for the user's settings; with tools, the model may call them instead of answering."""
+def chat_model(settings, tools=None, **options):
+    """The LangChain chat model for the user's settings; with tools, the model may call them instead of answering.
+    options: more ChatOpenAI settings, for example max_tokens and extra_body (used by the web research)."""
     temperature = sent_temperature(settings)
     model = ChatOpenAI(
         model=settings.model,
@@ -73,6 +74,7 @@ def chat_model(settings, tools=None):
         max_retries=0,
         http_async_client=_http_client(),
         **({"temperature": temperature} if temperature is not None else {}),
+        **options,
     )
     return model.bind_tools(tools) if tools else model
 

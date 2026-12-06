@@ -11,6 +11,10 @@ httpx==0.28.1
 regex==2026.9.29
 pypdf==7.1.1
 python-docx==1.2.0
+# Web research (added 2 Dec 2026, same versions as research/)
+langchain==1.5.2
+trafilatura==2.4.0
+python-dotenv==1.2.4
 # Tests and statistics
 pytest==9.2.0
 pytest-asyncio==1.5.0

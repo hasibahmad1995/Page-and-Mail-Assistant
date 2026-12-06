@@ -2,6 +2,21 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 6 Dec 2026
+
+Paid mode, built 2 to 6 Dec. Free mode works as before.
+
+- **Paid mode switch** in Settings, off by default, with usage terms and an "I agree" box (the server refuses paid requests without the current terms). On: the app's own models via OpenRouter (keys in `server/.env`, never in git); the user's key is not sent.
+- **Web advice** (`server/research/`): the AI names the kind of email and looks it up in a saved guide (SQLite on this computer, reused for 90 days). A new kind is researched on the web: questions, a search loop the model controls, advice per page, merge, duplicates removed. Safe fetching: https and public addresses only, Google Safe Browsing, robots.txt, size and time limits. Thinking off on OpenRouter took a research run from 203-483 s to 16-17 s. The panel shows the tips and their sources.
+- **Advice on sounding like a person** is researched once, reused, and looked up at the same time as the email advice. The writer uses it only for wording, never for new offers, plans or details.
+- **Humanize is free mode only.** In paid mode the email is written to sound like a person from the start, so the button is hidden; the server refuses a paid Humanize request.
+- **Questions before writing:** one AI call lists the facts the email will use and asks up to 3 questions when facts about the user are missing, with a "Just write it" button. Facts about the user come only from the user, never from the page.
+- **Fact check after writing:** an AI lists each claim with the words that back it; code checks the words and every number against the user's words, or the page for facts about the job or company. Offers, plans and requests also need a source. Unbacked claims are rewritten once, then removed by code.
+- **Safety check** (`server/guard.py`, gpt-oss-safeguard): harmful requests are refused; hidden instructions in the page, CV and cover letters are cut out. Live: 8/8 on each of 4 small sets.
+- Both modes: the prompt no longer asks for "a concrete fact in every paragraph" or for contact details the saved info does not have (both pushed the model to invent).
+- Test of the stricter fact check plus the human-writing advice, 99 requests, written down before the run: made-up details per email 1.06 → 1.06 (failed, p = 0.46), facts kept 95.0% → 95.4%, 97/99 delivered, median 33 s → 27 s. The check removes many made-up details, but the advice makes the writer add about as many small ones.
+- Tests: 241 server checks and 27 panel checks pass.
+
 ## 29 Nov 2026
 
 - Word check removed. A fixed list of email words ("write", "draft", "make it shorter") used to send messages straight to the email step, past the AI. It turned comments like "more coffee needed before I send it" into emails. Now the AI router decides every message. Tested on the same 122 scored messages with qwen3:8b: 116 right (95%) against 112 (92%) with the word check, no comment turned into an email, McNemar p = 0.34. Cost: a clear email request now takes two AI requests instead of one (about 11 s more on the test laptop).

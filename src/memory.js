@@ -2,6 +2,7 @@
 import { $, state } from "./state.js";
 import { showPageStatus } from "./page.js";
 import { isLocal } from "./settings.js";
+import { PAID_CTX_WINDOW } from "./config.js";
 import { renderFiles } from "./files.js";
 
 /* ---------- memory meter (only when the user gave a context window) ---------- */
@@ -16,6 +17,7 @@ export function recordUsage(convo, usage, keptText) {
 // Ollama's own figure wins: model pages list the most a model can take (phi3: 131072), but Ollama runs it with
 // OLLAMA_CONTEXT_LENGTH or its default (16384 on the test machine), and that is where it starts forgetting.
 export function ctxWindow() {
+  if (state.settings.paid) return PAID_CTX_WINDOW;   // the app's own model
   const o = state.ollamaCtx;
   if (o && o.model === state.settings.model && isLocal(state.settings.baseUrl)) return o.size;
   return Number(state.settings.ctxWindow) || 0;
@@ -23,7 +25,7 @@ export function ctxWindow() {
 
 // The server asks Ollama after each reply (Ollama knows once the model is loaded) and sends the answer along.
 export function applyOllamaContext(o) {
-  if (!o || o.model !== state.settings.model || !isLocal(state.settings.baseUrl)) return;
+  if (!o || state.settings.paid || o.model !== state.settings.model || !isLocal(state.settings.baseUrl)) return;
   state.ollamaCtx = o;
   updateMeter();
   showPageStatus();

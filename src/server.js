@@ -21,8 +21,14 @@ const NOT_RUNNING = {
 export function requestContext(convo, draft) {
   const s = state.settings;
   const p = state.page;
+  const paid = Boolean(s.paid);
   return {
-    settings: { baseUrl: s.baseUrl, apiKey: s.apiKey, model: s.model, temperature: s.temperature, maxPage: s.maxPage, profile: s.profile },
+    // paid mode: the server uses the app's own model, so the user's key is not sent at all
+    settings: paid ? { maxPage: s.maxPage, profile: s.profile }
+      : { baseUrl: s.baseUrl, apiKey: s.apiKey, model: s.model, temperature: s.temperature, maxPage: s.maxPage, profile: s.profile },
+    paid,
+    termsVersion: s.paidTerms || "",   // paid mode works only with the current usage terms accepted
+    askRounds: (convo.ask && convo.ask.rounds) || 0,   // how often the questions were asked for this email
     ctxWindow: ctxWindow(),
     page: { title: p.title, url: p.url, text: p.text, emails: p.emails },
     messages: convo.messages.map((m) => ({ role: m.role, content: m.content })),

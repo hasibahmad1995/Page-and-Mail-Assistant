@@ -66,6 +66,10 @@
   button:disabled { opacity: .45; cursor: default; }
   .row { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
   .small { font-size: 12px; color: var(--muted); }
+  .checkLine { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--fg); }
+  .checkLine input { width: auto; margin: 0; }
+  fieldset#ownModel { border: 0; padding: 0; margin: 0; min-width: 0; }
+  fieldset#ownModel:disabled { opacity: .45; }
   .warn { margin-top: 6px; padding: 2px 6px; font-size: 11px; border-left: 3px solid #f59e0b; background: #f59e0b26; border-radius: 4px; }
 
   /* chat */
@@ -110,6 +114,13 @@
   .fileText[hidden] { display: none; }
   .warnText { color: var(--warn); }
   #letterNote { margin-top: 4px; }
+  .adviceBox { border: none; padding: 4px 0 0; font-size: 12px; }
+  .adviceBox[hidden] { display: none; }
+  .adviceBox summary { font-weight: 400; color: var(--muted); }
+  .adviceBox h4 { margin: 8px 0 2px; font-size: 12px; }
+  .adviceBox ul, .adviceBox ol { margin: 2px 0; padding-left: 18px; }
+  .adviceBox li { margin: 2px 0; overflow-wrap: anywhere; }
+  .adviceBox .refs { color: var(--muted); }
   #letterNote:empty, #fileSize:empty, #fileStatus:empty { display: none; }
   .typing { display: flex; gap: 4px; padding: 6px 0; }
   .typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out; }
@@ -173,6 +184,20 @@
   </header>
 
   <section id="settingsView" class="view">
+    <label class="checkLine"><input type="checkbox" id="paid"> Paid mode</label>
+    <div id="termsBox" hidden>
+      <div class="small"><b>Usage terms for paid mode</b> (version of 3 Dec 2026)
+        <ul>
+          <li>You are responsible for the emails you ask for and send. The app never sends email for you.</li>
+          <li>Don't use it to deceive, scam or impersonate anyone, to threaten, harass or attack people, or for anything illegal. Such requests are refused.</li>
+          <li>Facts about you come only from what you give: the chat, your files and your saved info. The AI can still make mistakes, so check every email before you send it.</li>
+          <li>To answer, your request (the page, the chat, your files and saved info) is sent to the app's AI providers through OpenRouter and checked by safety models. The server doesn't keep it.</li>
+        </ul>
+      </div>
+      <label class="checkLine"><input type="checkbox" id="paidTerms"> I agree to these terms</label>
+    </div>
+    <div class="small">Uses the app's own model, so the fields below are not needed. Emails get advice from the web, and the assistant asks you for facts it is missing before it writes.</div>
+    <fieldset id="ownModel">
     <label>Provider preset
       <select id="preset">
         <option value="">Custom</option>
@@ -195,6 +220,7 @@
       <label>Temperature (optional, local models only)<input id="temperature" inputmode="decimal" autocomplete="off" placeholder="empty = the model's own value"></label>
       <div class="small">Low values give steadier answers, high values give more varied wording. Leave it empty unless you know you need it. <button id="helpTempBtn" class="link">What is this?</button></div>
     </div>
+    </fieldset>
     <div class="row"><button id="saveBtn" class="primary">Save</button><span id="saveStatus" class="small"></span></div>
   </section>
 
@@ -225,7 +251,8 @@
         <li>Open a job ad, PhD position or professor's page. The panel reads it by itself; press ↻ if the text looks incomplete.</li>
         <li>Ask questions in the chat, or press <b>Draft email</b>. You can also ask for an email in the chat in your own words, e.g. "Write an email to…" or, once there is a draft, "Make it shorter".</li>
         <li>Check the To address. If it's empty, pick one of the addresses shown under it.</li>
-        <li>If the email sounds stiff, press <b>Humanize</b>, or retype the phrases listed under the body.</li>
+        <li>If the email sounds stiff, press <b>Humanize</b> (free mode), or retype the phrases listed under the body.</li>
+        <li><b>Paid mode</b> (in Settings): before an email is written, the assistant looks up advice from the web for that kind of email (for example a thank-you after an interview). The first email of a new kind is researched first; later emails of that kind reuse the saved advice. Open <b>Web advice used</b> under the draft to see the advice and its web pages. If a fact only you know is missing, the assistant asks in the chat: answer there, or press <b>Just write it</b>. Facts about you come only from you (the chat, your files and saved info); the web page and the web advice are only context. After writing, every claim about you is checked against your own words, and anything you never said is rewritten or removed (the status line says what). Requests are checked for harmful content, and hidden instructions to the AI in the page, CV or cover letters are cut out. The email is written to sound like a person from the start, with advice on natural writing from the web, so paid mode has no Humanize button.</li>
         <li>Send it with <b>Open in Gmail</b>, <b>Open in mail app</b> or <b>Copy</b>. Nothing is ever sent by itself.</li>
       </ol>
       <h2>The assistant's memory</h2>
@@ -247,7 +274,8 @@
         <li>The chat is forgotten when the panel closes. Saved info, files and settings stay.</li>
         <li>Scanned PDFs are pictures, so no text can be read from them.</li>
         <li>The list of machine-sounding phrases works for English and German only.</li>
-        <li>After Humanize, only numbers, codes, links and email addresses are checked, not every sentence.</li>
+        <li>After Humanize (free mode), only numbers, codes, links and email addresses are checked, not every sentence.</li>
+        <li>Web advice (paid mode): pages are checked for safety (secure links, Google Safe Browsing, the site's robots.txt), not for how reliable they are. Read the listed pages if a tip looks wrong. The research needs a Google Safe Browsing key (and a Tavily key) in the server's .env file; without them, emails are written without web advice.</li>
         <li>Very long drafts may be cut off by Gmail; use Copy then.</li>
       </ul>
     </details>
@@ -305,9 +333,13 @@
     <div id="phraseNote" class="phraseNote" hidden></div>
     <div id="letterNote" class="small warnText"></div>
     <div id="factNote" class="factNote" hidden><span id="factText"></span><button id="undoBtn">Undo</button></div>
+    <details id="adviceBox" class="adviceBox" hidden>
+      <summary id="adviceTitle">Web advice used</summary>
+      <div id="adviceBody"></div>
+    </details>
     <div class="warn">AI draft: check it before sending.</div>
     <div class="row draftActions">
-      <button id="humanizeBtn" title="Rewrite the draft so it sounds more like you. Numbers, links and addresses are checked afterwards.">Humanize</button>
+      <button id="humanizeBtn" title="Rewrite the draft so it sounds like a person wrote it. Numbers, links and addresses are checked afterwards. Free mode only: in paid mode the email is written this way from the start.">Humanize</button>
       <button id="gmailBtn" class="primary">Open in Gmail</button>
       <button id="mailtoBtn">Open in mail app</button>
       <button id="copyBtn">Copy</button>

@@ -9,7 +9,7 @@ import {
 import { draftEmail, humanizeDraft, sendMessage } from "./send.js";
 import { notRunningNotice, serverRunning } from "./server.js";
 import {
-  deleteProfile, loadSettings, onProfileInput, profileTimer, saveProfile, saveSettings, showTempBox
+  aiReady, deleteProfile, loadSettings, onProfileInput, profileTimer, saveProfile, saveSettings, showOwnModel, showTempBox
 } from "./settings.js";
 import { addFiles } from "./files.js";
 
@@ -36,6 +36,7 @@ function bind() {
   $("deleteProfileBtn").addEventListener("click", deleteProfile);
   $("noticeClose").addEventListener("click", () => clearNotice());
   $("saveBtn").addEventListener("click", saveSettings);
+  $("paid").addEventListener("change", showOwnModel);
   $("preset").addEventListener("change", () => {
     const v = $("preset").value;
     if (v) $("baseUrl").value = v;
@@ -87,7 +88,7 @@ function bind() {
   if (!seenHelp) {
     showView("help");
     chrome.storage.local.set({ seenHelp: true }).catch((e) => console.warn("[Page and Mail Assistant]", e));
-  } else if (!state.settings.baseUrl || !state.settings.model) {
+  } else if (!aiReady(state.settings)) {
     showView("settings");
   }
   await loadPage();

@@ -1,5 +1,5 @@
 // Settings and saved info, kept in browser storage.
-import { DEFAULTS } from "./config.js";
+import { DEFAULTS, TERMS_VERSION } from "./config.js";
 import { $, state } from "./state.js";
 import { showPageStatus } from "./page.js";
 import { clearNotice, confirmClick } from "./ui.js";
@@ -12,6 +12,10 @@ export function isLocal(url) { return /\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0|\[
 export async function loadSettings() {
   const s = await chrome.storage.local.get(DEFAULTS);
   state.settings = { ...DEFAULTS, ...s };
+  $("paid").checked = Boolean(state.settings.paid);
+  $("paidTerms").checked = state.settings.paidTerms === TERMS_VERSION;
+  showOwnModel();
+  showHumanize();
   $("baseUrl").value = state.settings.baseUrl;
   $("apiKey").value = state.settings.apiKey;
   $("model").value = state.settings.model;
@@ -25,6 +29,24 @@ export async function loadSettings() {
   state.files = Array.isArray(files) ? files.filter((f) => f && typeof f.text === "string") : [];
   renderFiles();
   showCtxHint();
+}
+
+// paid mode uses the app's own model, so the user's model fields are greyed out (and kept for free mode);
+// its usage terms are shown while the box is ticked
+export function showOwnModel() {
+  $("ownModel").disabled = $("paid").checked;
+  $("termsBox").hidden = !$("paid").checked;
+}
+
+// Humanize is free mode only: in paid mode the writer already uses the web advice on natural writing
+// (follows the saved setting, not the unsaved tick box)
+export function showHumanize() {
+  $("humanizeBtn").hidden = Boolean(state.settings.paid);
+}
+
+// the AI is set up: paid mode with the current usage terms accepted, or a Base URL and Model ID of the user's own
+export function aiReady(s) {
+  return Boolean(s.paid ? s.paidTerms === TERMS_VERSION : (s.baseUrl && s.model));
 }
 
 // the temperature box is shown only while the Base URL in the box is a local one
@@ -54,7 +76,11 @@ export async function saveSettings() {
     $("saveStatus").textContent = "The temperature must be a number, e.g. 0.7, or left empty.";
     return;
   }
-  const s = { baseUrl: baseUrl, apiKey: $("apiKey").value.trim(), model: $("model").value.trim(), ctxWindow: ctxRaw, maxPage: maxRaw, temperature: tempRaw };
+  if ($("paid").checked && !$("paidTerms").checked) {
+    $("saveStatus").textContent = "To use paid mode, read the usage terms under it and tick \"I agree\".";
+    return;
+  }
+  const s = { paid: $("paid").checked, paidTerms: $("paidTerms").checked ? TERMS_VERSION : "", baseUrl: baseUrl, apiKey: $("apiKey").value.trim(), model: $("model").value.trim(), ctxWindow: ctxRaw, maxPage: maxRaw, temperature: tempRaw };
   try {
     await chrome.storage.local.set(s);
   } catch (e) {
@@ -63,11 +89,12 @@ export async function saveSettings() {
     return;
   }
   state.settings = { ...state.settings, ...s };
+  showHumanize();
   updateMeter();
   showCtxHint();
   renderFiles();
   showPageStatus();
-  if (s.baseUrl && s.model) {
+  if (aiReady(s)) {
     clearNotice(["setup", "request"]);   // the next request shows a new notice if it still fails
     $("saveStatus").textContent = "Saved.";
     setTimeout(() => { $("saveStatus").textContent = ""; }, 2000);

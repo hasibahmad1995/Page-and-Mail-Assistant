@@ -30,3 +30,21 @@ def pytest_configure(config):
 @pytest.fixture
 def ctx():
     return make_ctx
+
+
+@pytest.fixture
+def web():
+    """A fake internet (fakeweb.py) for the web research tests."""
+    from .fakeweb import FakeWeb
+    return FakeWeb()
+
+
+@pytest.fixture(autouse=True)
+def no_real_research(monkeypatch):
+    """Tests never use the real keys in server/.env, and each test gets its own empty guide database in memory."""
+    from server.research import advice, guides
+    monkeypatch.setenv("TAVILY_API_KEY", "")
+    monkeypatch.setenv("SAFE_BROWSING_API_KEY", "")
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")      # paid mode: tests that need it set a fake key
+    monkeypatch.setattr(advice, "_db", guides.connect(":memory:"))
+    monkeypatch.setattr(advice, "_refreshing", set())

@@ -3,7 +3,7 @@ import { $, newConvo, state } from "./state.js";
 import { askConfirm } from "./ui.js";
 import { updateMeter } from "./memory.js";
 import { moveToDraft } from "./draft.js";
-import { sendMessage } from "./send.js";
+import { justWrite, sendMessage } from "./send.js";
 
 /* ---------- minimal markdown -> DOM nodes (never innerHTML: model output is untrusted) ---------- */
 const LIST_RE = /^\s*([-*+]|\d+[.)])\s+/;
@@ -86,7 +86,8 @@ const SUGGESTIONS = [
 function scrollChat() { $("chat").scrollTop = $("chat").scrollHeight; }
 
 // index: the message's place in convo.messages, for the Forget buttons
-export function addMessage(role, text, offerDraft, index) {
+// questions: the assistant's questions before an email (paid mode), shown with a "Just write it" button
+export function addMessage(role, text, offerDraft, index, questions) {
   const empty = $("chat").querySelector(".empty");
   if (empty) empty.remove();
   const el = document.createElement("div");
@@ -95,6 +96,14 @@ export function addMessage(role, text, offerDraft, index) {
     el.appendChild(renderMarkdown(text));
     const actions = document.createElement("div");
     actions.className = "msgActions";
+    if (questions) {
+      const write = document.createElement("button");
+      write.className = "move";
+      write.textContent = "Just write it";
+      write.title = "Write the email now, without answering; missing facts become [placeholders] to fill in";
+      write.addEventListener("click", justWrite);
+      actions.appendChild(write);
+    }
     if (offerDraft) {
       const move = document.createElement("button");
       move.className = "move";
@@ -186,7 +195,7 @@ export function renderChat() {
   const c = state.convo;
   const msgs = c ? c.messages.slice(c.shownFrom) : [];
   if (!msgs.length) showEmpty(c);
-  msgs.forEach((m, i) => addMessage(m.role, m.content, m.offerDraft, c.shownFrom + i));
+  msgs.forEach((m, i) => addMessage(m.role, m.content, m.offerDraft, c.shownFrom + i, m.questions));
   updateMeter();
 }
 
@@ -198,6 +207,7 @@ function pairStart(c, j) {
 
 function removeMessages(c, from, to) {
   const gone = c.messages.splice(from, to - from);
+  if (gone.some((m) => m.questions)) c.ask = null;   // the questions are forgotten, so nothing waits for answers
   if (c.shownFrom > from) c.shownFrom = Math.max(from, c.shownFrom - gone.length);
   // take the forgotten text off the meter right away (~4 chars per token); the next reply brings the exact count
   const est = Math.ceil(gone.reduce((n, m) => n + m.content.length, 0) / 4);

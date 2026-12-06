@@ -1,4 +1,10 @@
+# Secrets (API keys)
+.env
+
 # Python
 server/.venv/
+research/.venv/
+research/data/
+server/data/
 __pycache__/
 .pytest_cache/

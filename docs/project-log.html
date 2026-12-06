@@ -32,7 +32,7 @@
 
 <h1>Page and Mail Assistant – Project Log</h1>
 <p class="sub">The full story of how the extension was built: what we wanted, what went wrong, what we tried, what worked, what did not, and why each decision was made. Written in easy words.<br>
-Started: 25 October 2026 · Last updated: 25 November 2026 · Owner: Hasib Ahmad</p>
+Started: 25 October 2026 · Last updated: 2 December 2026 · Owner: Hasib Ahmad</p>
 
 <div class="box">
 <b>How to read this log.</b> Each chapter follows the same pattern: <b>Goal</b> (what we wanted) → <b>Problem</b> (what went wrong or was missing) → <b>What we tried</b> → <b>Result</b> (with test numbers). Marks: <span class="ok">✓ worked</span>, <span class="bad">✗ did not work</span>, <span class="mid">~ partly</span>. Every test has a <b>How this test was done</b> box with the steps and the calculations, and the item-by-item results are in the appendices (chapters 26 and 27). A short word list is in chapter 25; the interview summary is in chapter 24.
@@ -736,6 +736,185 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <p><b>The cost:</b> a clear email request now takes two AI requests (router, then email) instead of one, about 11 seconds more on this laptop.</p>
 <p><b>Lesson:</b> a shortcut that saves time on the easy cases can still cause the most annoying mistakes (a draft nobody asked for). Measure what it saves against what it breaks.</p>
 
+<h2>21f. The research agent (29 Nov – 2 Dec)</h2>
+<h3>Goal</h3>
+<p>The email rules and Humanize still use fixed lists of words and phrases. That breaks the "no word lists" rule (chapter 20), and a list only covers the kinds of email we thought of. Hasib's idea: <i>"Anyone can write any email. So, it researches based on the need."</i> When a user asks for an email, an agent searches the web for how this kind of email is written, and keeps only advice it can prove. It is built as a separate test in <code>research/</code>, not in the app yet. If it works, it goes into the planned cloud mode (online models, search credits, rate limits).</p>
+<p><b>Who decided what.</b> Hasib decided the idea, the "questions first" plan, the rule that a source must be proven, the security rules, the idea to read the full page and pick only the parts about the author, the time limit for the user, and "short written steps instead of long thinking". The coding assistant researched the options, designed the checks in code, wrote the code and the tests, and ran the experiments.</p>
+
+<h3>How it works now (6 steps)</h3>
+<ol>
+<li><b>Questions.</b> The model writes up to 4 questions that decide how this email is written, for example "What must the email say?". Hasib's idea: <i>"Preparing questions, get answers from trustworthy sources, then merge them for rules."</i></li>
+<li><b>Search.</b> The model searches the web with Tavily (a search service with a free 1,000 searches a month). Code keeps at most 5 pages per question.</li>
+<li><b>Labels.</b> Code downloads each full page. It cuts the page into pieces and keeps the 4 pieces most similar in meaning to "who wrote this page and what is their job" (an embedding model turns each piece into numbers, and code compares the numbers). The model labels each page's kind of source (university office, expert, content farm, AI-written page, ...) 3 times and must copy proof from the page: who wrote it, their expertise, and why the page exists. Code checks that every proof is really on the page. A page is trusted only if all runs agree.</li>
+<li><b>Answers.</b> For each trusted page, the model answers each question with an exact quote. Code removes every answer whose quote is not on its page.</li>
+<li><b>Merge.</b> The model groups answers that give the same advice into rules. It can only point at answer numbers; it cannot add a quote of its own.</li>
+<li><b>Check.</b> Code keeps a rule only if 2 or more different trusted sites back it and it answers one of the questions. The model is never told about this pass mark.</li>
+</ol>
+
+<h3>The problems, in the order we met them</h3>
+<table>
+<tr><th>Problem</th><th>What we did</th><th>Result</th></tr>
+<tr><td>One agent with tools, or many agents? Hasib was not sure and asked for research, <i>"Don't ans from your memory"</i>.</td><td>Read guides from Anthropic, OpenAI and LangChain. They say: start with one agent and its tools; split only when there are too many tools or truly separate parts.</td><td class="ok">One agent with a search tool, built with LangChain.</td></tr>
+<tr><td>Search costs money: 1,000 free Tavily searches a month for all users.</td><td>Tavily first; when it is out of credits, a free search engine (SearXNG). Plan for the app: save each guide and reuse it, a budget cap, and a limit per user.</td><td class="mid">Fallback built and tested. The app limits are planned.</td></tr>
+<tr><td>Real quotes were marked as invented: Tavily writes <code>[Course Name]</code> as <code>\[Course Name]</code>, and quote marks differ.</td><td>Code removes these escapes and treats all quote marks the same before comparing.</td><td class="ok">8 false failures gone.</td></tr>
+<tr><td>Some advice came from only one site ("give 4 to 8 weeks of notice" only from academiainsider.com).</td><td>The 2-site rule: one site is not enough.</td><td class="ok">Single-site advice is dropped.</td></tr>
+<tr><td>The guide was refused as a whole: "15 sources but 13 quotes". Code could not tell which quote belonged to which source.</td><td>Each quote is now stored together with its source.</td><td class="ok">No more mismatches.</td></tr>
+<tr><td>Generous labels: the same AI call labelled the sources and wrote the rules, so content farms were called "established guides".</td><td>A separate AI call only labels. It writes no rules, so it gains nothing from a generous label.</td><td class="ok">Honest labels: 10 of 22 pages trusted.</td></tr>
+<tr><td>The plan got twisted. The assistant built "write a rule first, then look for proof". Hasib: <i>"That was my initial plan, wasn't it? You twisted it."</i> Telling the model "2 sites needed" also made it stretch weak quotes to fit.</td><td>Rebuilt as Hasib planned: answers first, then merge into rules. The model is not told about the 2-site test.</td><td class="ok">No more stretched evidence.</td></tr>
+<tr><td>The merge "thought" for 131,072 tokens and never answered (US$0.067 wasted).</td><td>A limit on thinking, and a fixed order of work in the prompt (Hasib's idea: give it the steps).</td><td class="ok">The merge finishes.</td></tr>
+<tr><td>Safety. Hasib: <i>"It mustn't visit or fetch anything from any unprotected site."</i></td><td>https only; Google Safe Browsing; public addresses only (no home or company network); robots.txt; at most 2 MB per page; page text is fenced off as data, never instructions (prompt injection is risk number 1 in the OWASP list for AI apps).</td><td class="ok">Built and tested with a fake internet.</td></tr>
+<tr><td>Does the guide make better emails? Two emails compared, without and with the guide.</td><td>Read both side by side.</td><td class="mid">Better content, but longer and less human. The research helps "what to say", not "how it sounds".</td></tr>
+<tr><td>A research run on "natural writing" (what makes text read as human) came back empty.</td><td>Looked at why: 12 of 26 pages sold AI tools; research papers report findings, not advice.</td><td class="bad">Not fixed yet.</td></tr>
+<tr><td>Too strict: only 1 of 16 pages trusted, so the guide was empty. The search service removes author names from the text, so the proofs failed.</td><td>Hasib's idea: <i>"get all content and then retrieve only that part"</i>. Code downloads the full page itself and picks the parts about the author. Two bugs on the way: a comment before the page's start broke 8 downloads, and words in links were split onto new lines.</td><td class="ok">22 of 24 pages downloaded, 16 with an author name.</td></tr>
+<tr><td>Too slow: a run took 4 to 9 minutes. Hasib: <i>"A user will never wait such long time."</i></td><td>Measured 4 setups on the same saved run (table below). Hasib's idea: turn hidden thinking off and let the model write short steps first.</td><td class="ok">Setup C: the AI steps fell from 411 s to 16 s.</td></tr>
+<tr><td>With setup C the merge made broad rules: 6 rules instead of 19.</td><td>One line in the merge prompt: different advice on the same topic is a different rule.</td><td class="ok">13 rules in the full run.</td></tr>
+<tr><td>A test on a second kind (job application emails) kept only 1 rule: 17 of 29 pages were ads for CV tools, and only 4 were trusted. It also showed a flaw: ca.indeed.com and uk.indeed.com counted as 2 sites, and ASU and Rutgers host the same article (98% the same text) but counted as 2 sites.</td><td>Hasib: <i>"If contents are duplicated, count as 1. Company doesn't matter. New knowledge matters."</i> Code now compares the text: if half or more of the smaller page's 5-word runs are also on the other page, the two pages are copies and count once. On our saved pages, copies shared 69–100% and all other pairs 20% or less.</td><td class="ok">A rule now needs 2 sources with different content. The job-email problem (too few trusted pages) is still open.</td></tr>
+<tr><td>Still too few trusted pages for job emails: the vote needed all 3 label runs to agree.</td><td>A majority vote: 2 of 3 runs is enough (both, if one run failed). Tested on the same saved pages, with no new search.</td><td class="ok">Trusted pages 4 → 8, rules 1 → 15, about US$0.05. Half of the trusted pages are from Indeed.</td></tr>
+<tr><td>Example emails: 5 of the 6 kept came from one site, and nothing checked them for tone.</td><td>Removed on 2 Dec (Hasib's choice). Moved to future work.</td><td class="ok">Less search, less to check.</td></tr>
+</table>
+
+<h3>The speed test (2 Dec)</h3>
+<div class="box"><b>How this test was done.</b> One saved run (26 pages, 5 questions) was used for every setup, so only the setup changed. Each setup ran the labels, answers and merge steps, and then the same code checks. Time is the wall-clock time of these three steps; cost is what OpenRouter reported. The model is DeepSeek V4.1 Flash, except D.</div>
+<table>
+<tr><th>Setup</th><th>Thinking</th><th>Time</th><th>Cost</th><th>Trusted pages</th><th>Rules kept</th></tr>
+<tr><td>A (before)</td><td>on, up to 8,000 tokens</td><td>411 s</td><td>US$0.143</td><td>6</td><td>19</td></tr>
+<tr><td>B</td><td>low</td><td>185 s</td><td>US$0.072</td><td>4</td><td>11</td></tr>
+<tr><td class="ok">C (chosen)</td><td>off + short written steps</td><td class="ok">16 s</td><td class="ok">US$0.019</td><td>5</td><td>6</td></tr>
+<tr><td>D (GLM 4.7 Flash)</td><td>off + short written steps</td><td>90 s</td><td>US$0.015</td><td>6</td><td>6</td></tr>
+</table>
+<p><b>Why it is faster:</b> the time of an AI call is about the number of words it writes divided by its speed. Hidden thinking writes thousands of words nobody reads. Short written steps are a few lines.</p>
+<p><b>The full run after the fixes (2 Dec):</b> 92 s from start to end (questions 10 s, search 40 s, download 8 s, picking 3 s, labels 10 s, answers 5 s, merge 8 s), about US$0.04. 24 pages, 7 trusted, 13 rules kept, for example "Explain why you are asking this particular professor" (3 sites) and "Use a clear subject line that names the recommendation and the deadline" (4 sites).</p>
+
+<h3>Still open</h3>
+<ul>
+<li>Labels change from run to run (7 pages differ). One company page (ucor.com) was labelled "professional body or government", which is probably wrong.</li>
+<li>A trust policy that works for every email kind: researched (NewsGuard criteria, SourceBench, Wikipedia's reliable-sources rules, lateral reading), not built.</li>
+<li>The search step is now the slowest (40 of 92 s). Next idea: no thinking there too, and one search per question at the same time.</li>
+<li>No time limit per AI call.</li>
+<li>The natural-writing research and the email comparison.</li>
+<li>Putting it into the app: save each guide, refresh it every 3 months, limits per user and a budget cap (<i>"I can't spend money on behalf of them"</i>), a person approves the email, show the sources.</li>
+<li><b>Future work: example emails.</b> Find 2 or 3 real example emails per kind, keep only ones that pass the tone rules and come from different sites, and let the writer copy the pattern, not the sentences.</li>
+</ul>
+<p><b>Lesson:</b> an AI agent is easy to start and hard to trust. Most of the work was making code, not the model, decide what counts: proofs on the page, quotes on the page, 2 sites. And every fix had a cost in time, so speed had to be measured like accuracy.</p>
+
+<h2>21g. Web advice inside the app (2 – 3 Dec)</h2>
+<h3>Goal</h3>
+<p>Put the research agent into the app. When the user asks for an email, the AI names the kind of email and looks it up in a saved guide. If the kind is new, it researches the web first. The writer then follows the advice, and the panel shows the advice with its sources. Humanize researches "natural writing" once and reuses it.</p>
+<p><b>Who decided what.</b> Hasib approved the design, and decided to keep only the security checks and move the reliability checks to future work (<i>"I asked you to remove the reliability for now and save it for future work"</i>). Hasib also insisted that duplicate tips are always removed (<i>"I always asked to remove duplicates"</i>), asked whether thinking could be limited, proposed that the agent asks the user for missing facts, and decided on a paid-mode switch and a standalone repo. The coding assistant proposed the lookup design, ran the tests and experiments, and wrote the code.</p>
+
+<h3>How it works now</h3>
+<ol>
+<li><b>Name the kind.</b> One AI call names the kind of email ("a thank-you email after a job interview") and, in the same call, picks the same saved kind by number, or 0. The AI compares meaning, so any wording works, with no word lists.</li>
+<li><b>Look it up.</b> The guide is saved in a small database (SQLite, <code>server/data/guides.db</code>). A guide under 90 days old is reused. An older one is used now and researched again in the background. A new kind is researched now and saved.</li>
+<li><b>Research</b> (<code>server/research/</code>), 5 steps: questions → a search loop where the model chooses each search (at most 6 searches, 5 pages per question) → advice from each page → merge per question → remove duplicates.</li>
+<li><b>Write.</b> The writer gets only the tips, inside a <code>&lt;web_advice&gt;</code> block, never the page text. The panel shows "Web advice used: N tips from M web pages" with numbered links.</li>
+<li><b>If anything fails,</b> the email is still written without advice, and a note says why. Nothing is saved, so the next request tries again.</li>
+</ol>
+
+<h3>The problems, in the order we met them</h3>
+<table>
+<tr><th>Problem</th><th>What we did</th><th>Result</th></tr>
+<tr><td>The reliability checks (trust labels, 2-of-3 vote, quotes on the page, 2 sources) made the agent slow and strict. Hasib wanted them out of the app for now.</td><td>The app keeps the security checks only: https, public addresses, Safe Browsing, robots.txt, 2 MB, fenced page text. The checks stay in <code>research/</code> as future work.</td><td class="ok">Interview thank-you: 12 tips from 27 pages (the old strict version had 0).</td></tr>
+<tr><td>Tests reached a real model and loaded the real keys from <code>server/.env</code>.</td><td>A test setting that blanks the keys and gives each test an empty in-memory database.</td><td class="ok">Tests never search the web or touch the real database.</td></tr>
+<tr><td>Natural-writing research: the merge got 224 pieces in one call, ran for about 7 minutes, and then failed at the provider's own length limit.</td><td>Each page now gives at most 2 pieces per question, and each question is merged in its own call, all at the same time.</td><td class="mid">It finished: 12 tips from 20 pages. But it took 483 s, with the merge alone 363 s.</td></tr>
+<tr><td>Why so slow? DeepSeek thinks by default. Hasib asked if thinking could be capped (from a post about <code>thinking_token_budget</code>).</td><td>A cap only works for some models on OpenRouter, not DeepSeek. So we tested thinking on vs off on the same 18 pages.</td><td class="ok">Advice step 54 s → 3 s, merge 68 s → 3 s, the same 12 tips (table below).</td></tr>
+<tr><td>Duplicate tips: the merge runs per question, so the same tip can come out under 2 questions. Hasib: <i>"I always asked to remove duplicates."</i></td><td>A last step: one AI call lists which numbered tips mean the same. Code joins them and combines their sources. If that call fails, the tips stay as they are.</td><td class="ok">Live: 12 → 11 tips and 12 → 10 tips.</td></tr>
+<tr><td>A runaway call could still run for minutes.</td><td>A length limit of 16,000 tokens on every research call (a normal reply needs about 1,000). Checked live: OpenRouter stopped a long answer at a 5-token test limit.</td><td class="ok">A runaway call now fails early instead of after minutes.</td></tr>
+<tr><td>The assistant said "5 pages per search". Hasib asked if it was not 5 per question.</td><td>Read the code again.</td><td class="ok">Hasib was right: 5 pages per question. Two old comments were also fixed.</td></tr>
+<tr><td>A real email (made-up interview) used the tips well, but said the interviewer explained "how you explain those results to colleagues". That was a duty on the job page, not something said in the interview.</td><td>Hasib: the agent should ask the user for missing facts before writing.</td><td class="mid">Planned: the agent asks only when it needs more context (next chapter).</td></tr>
+</table>
+
+<h3>The thinking test (2 Dec)</h3>
+<div class="box"><b>How this test was done.</b> One search (4 questions, 18 pages), then the advice and merge steps ran twice on the same pages at the same time: once with DeepSeek's default thinking, once with thinking off (OpenRouter's <code>reasoning: {"effort": "none"}</code>).</div>
+<table>
+<tr><th></th><th>Thinking on</th><th>Thinking off</th></tr>
+<tr><td>Advice per page</td><td>54 s</td><td class="ok">3 s</td></tr>
+<tr><td>Merge</td><td>68 s</td><td class="ok">3 s</td></tr>
+<tr><td>Tips</td><td>12</td><td>12</td></tr>
+<tr><td>Duplicates</td><td>1</td><td>1</td></tr>
+</table>
+<p>The tips were nearly the same. So thinking was turned off for research calls on OpenRouter only. Other providers name this setting differently, and OpenAI refuses settings it does not know. Writing the email and the Humanize rewrite keep the normal model.</p>
+
+<h3>Before and after (live, 3 Dec)</h3>
+<table>
+<tr><th>Research</th><th>Before</th><th>After</th><th>Tips</th><th>Duplicates joined</th></tr>
+<tr><td>Interview thank-you</td><td>203 s</td><td class="ok">16 s</td><td>11</td><td>1</td></tr>
+<tr><td>Natural writing</td><td>483 s</td><td class="ok">17 s</td><td>10</td><td>2</td></tr>
+</table>
+
+<h3>Decisions on 3 Dec</h3>
+<ul>
+<li><b>A paid-mode switch.</b> With it off, the app works as before the research work. With it on: web advice and an agent that writes the email. The agent reads the web page and the chat, decides what context it still needs, and asks the user only if something is missing.</li>
+<li><b>A standalone project.</b> When the email agent works, it gets its own GitHub repo.</li>
+<li><b>Then:</b> rate limits and the other protections a paid side needs.</li>
+<li><b>Not built:</b> a real paid service (hosting, accounts, payments). Google's rule that AI agents must use its Workspace MCP servers from 1 Feb 2027 was checked: it covers Gmail, Drive and the other Workspace apps, not Safe Browsing, and the app only opens a Gmail compose page.</li>
+</ul>
+<h3>Paid mode, step 1 (3 Dec)</h3>
+<p><b>What was built.</b> A "Paid mode" checkbox in Settings, off by default. Off: the app works as before the web research (the user's own model, the old Humanize). On: the app's own model (DeepSeek through OpenRouter; the key stays on the server and the user's key is not even sent), web advice, and a check before writing: one AI call reads what the writer will read and lists the facts about the user that are missing, as up to 3 questions in the chat. The user answers in the chat or presses "Just write it". After 2 rounds it always writes. Hasib's idea: <i>"Mainly the agent decides what it needs for context. If it has everything from the web page, then yes great but if it needs more context, it further asks."</i></p>
+<div class="box"><b>How it was tested.</b> 198 server tests and 21 panel tests with a fake model. Then 9 live runs with the real model on one made-up interview (Data Analyst, Dr. Lena Ortiz, "we talked about the churn dashboard"): A. no CV or saved info, then an answer to the questions; B. the same with saved info; C. the Draft button with no chat. The emails were read by hand.</div>
+<table>
+<tr><th>Problem found</th><th>What we did</th><th>Result</th></tr>
+<tr><td>It asked for things the user had already given ("yesterday" → "which exact date?"), and after the answer it asked again, once with a garbage question in Chinese.</td><td>Stricter instruction: a fact given in any form counts; never ask the same question twice; no optional questions; no contact details; when in doubt, do not ask.</td><td class="mid">Fewer questions and no garbage in 6 more runs, but it still varies a lot (0 to 3 questions for the same request) and sometimes breaks its own rules.</td></tr>
+<tr><td>Asking did not fix the mix-up: "explain results to non-technical colleagues", a duty on the job page, became the user's experience, and talks got details the user never said. The old rule ("only claim skills from the saved info, CV or chat") was already in the prompt.</td><td>As agreed, a test decided: the mix-up stayed, so a sharper paid-only rule was added ("Whose fact is it? ... a duty named on the web page is never something the user did").</td><td class="bad">Still in about 2 of 5 emails. A rule in the prompt is not enough.</td></tr>
+</table>
+<p><b>Next idea:</b> enforce it outside the model, as the security guidance says for prompt injection: after writing, an AI call lists each claim about the user or the conversation with the place it comes from, and code removes or flags the claims with no source in the user's own words.</p>
+
+<h3>A second model for the email agent (3 Dec)</h3>
+<p><b>Hasib's design:</b> <i>"Use deepseek for email agent and then use email writing process where it deepseek passes the context collected from the internet to GLM flash. Then GLM flash takes that context + web page + CV or other files + saved info to see if other info is still required to write email."</i> So DeepSeek now does the router, page answers, web research and Humanize, and GLM 5.3 Flash (<code>z-ai/glm-5.3-flash</code>) does the check for missing facts and writes the email. One function, <code>paid.writer_settings</code>, picks the writer model. Hasib also asked whether the free side really reads the chat, files and page: it does, through the same <code>build_messages</code>; paid only adds the web tips and one rule.</p>
+<div class="box"><b>How it was tested.</b> 201 server tests (new: the check and the writer use GLM, research and page answers stay on DeepSeek, free mode is unchanged). Then live: the same made-up interview 5 times in paid mode, and 5 times on the free side with GLM as the user's own model and the answer already in the chat, for a fair comparison. The emails were read by hand.</div>
+<table>
+<tr><th>Problem found</th><th>What we did</th><th>Result</th></tr>
+<tr><td>In the first live run the check failed every time, so no questions were asked and the email was written at once. The error: <i>"Reasoning is mandatory for this endpoint and cannot be disabled."</i> The check used the research setting that turns thinking off, and GLM 5.3 Flash cannot think "off".</td><td>A small test of 4 settings: thinking off and "disabled" fail; default and "low" work. The check now leaves thinking at the default, like the writer step. A test makes sure it never sends "thinking off" again.</td><td class="ok">The check works: 4 of 5 runs asked (1 to 3 questions), each step took 10–32 s.</td></tr>
+<tr><td>Did GLM fix the mix-up?</td><td>Counted page facts written as the user's experience or as part of the talk.</td><td class="bad">Paid: 2 of 5 (one wrote "I am used to walking non-technical colleagues through the results"). Free with the same model: 2 of 5 ("how you present results to non-technical colleagues" as a topic of the talk). One paid run still asked for an email address, one free run added [phone number].</td></tr>
+</table>
+<p><b>What this showed:</b> the mix-up is the same with two different models and on both sides, with or without web tips and questions. So it is not caused by the model choice or by the paid design (the next section found a cause in our own prompt). Hasib's reaction: <i>"This is very much frustrating..."</i> The next steps are guardrails outside the writer: a claim check after writing, and a watcher model for prompt injection.</p>
+
+<h3>A fact plan, and one guide instead of two (3 Dec)</h3>
+<p><b>Why the model invented.</b> Hasib asked: <i>"Maybe you didn't tell the model what to do if there's not enough info"</i>. The prompt did say it (leave it out, or write a [placeholder]), but two other lines pushed the other way: <i>"Give each paragraph one concrete fact"</i> and a sign-off <i>"with the user's name and contact details"</i>. With no fact from the user, the nearest concrete fact was on the job page. Hasib then saw the second cause: <i>"it already has the guideline from the agent on how to write the email... We have to tell the model from where it gets the guideline and ask the model to use that guideline"</i>. The web advice replaced only one bullet of our old guides, so the paid writer got two guides at once.</p>
+<p><b>What changed.</b> The email rules are now three parts: format, how to write, which facts. Paid with web advice: "how to write" is only the web advice, and it says where it comes from. Before writing, the check step makes a <b>fact plan</b>: every fact the email will use, marked (user) or (page), plus questions for what is missing (Hasib: <i>"The llm never gives any fact. If it doesn't have any, it should say it doesn't have enough info. And prompt the user"</i>). The writer gets the list and may use only those facts, with no placeholders. Both sides: a concrete fact only where a source has one; contact details only if the saved info has them.</p>
+<div class="box"><b>How it was tested.</b> 204 server tests. Then the same 5 paid and 5 free runs as before, with the fact plan printed.</div>
+<table>
+<tr><th>Measure</th><th>Before</th><th>After</th></tr>
+<tr><td>Page duty written as the user's (paid)</td><td>2 of 5</td><td class="mid">1 clear, 1 mild ("I enjoy turning that kind of analysis into clear insights for non-technical colleagues")</td></tr>
+<tr><td>Page duty written as the user's (free)</td><td>2 of 5</td><td class="mid">1 of 5 ("the work I enjoy most... explaining results to non-technical colleagues")</td></tr>
+<tr><td>Asked for contact details or wrote [phone number]</td><td>2 of 10</td><td class="ok">0 of 10</td></tr>
+<tr><td>Fact plan correct (page duties marked as page)</td><td>-</td><td class="ok">10 of 10 plans</td></tr>
+</table>
+<p><b>The key finding.</b> In paid run 4 the plan was right: no skills of the user, and the page duty marked <i>"usable only as a description of the job"</i>. The writer still wrote <i>"I would be glad to contribute my SQL and Python skills... explaining the results clearly to non-technical colleagues"</i>. So the writer can ignore even an exact list. The plan is still useful: it is the list a claim check can compare the email against. 5 runs per side is a small sample, so the small improvement is not proven.</p>
+
+<h3>A bigger test: 160 emails (3 Dec)</h3>
+<p>Hasib: <i>"If the tests are too few, why not more to prove it that it works?"</i> So: old prompt vs new prompt, paid vs free, 2 cases (the user gave their experience / gave none and pressed "Just write it"), 20 emails each, the same input every time. Reading 160 emails by hand is too slow, so a judge model (DeepSeek, not the writer) listed each made-up fact about the user and each made-up interview detail. One judge agreed with a hand reading in about 7 of 10 calls, so every email was judged 3 times and a problem counted only when 2 of the 3 judges found it. A statistics test (Fisher's exact test) gave the chance that a difference is only luck (p).</p>
+<table>
+<tr><th>Case</th><th>Made-up fact about the user: old → new</th><th>Made-up interview detail: old → new</th></tr>
+<tr><td>Paid, no experience given</td><td class="ok">12/20 → 4/20 (p = 0.011, real)</td><td>12/20 → 8/20 (p = 0.17, could be luck)</td></tr>
+<tr><td>Paid, experience given</td><td class="bad">14/20 → 17/20 (no improvement)</td><td class="ok">17/20 → 10/20 (p = 0.02, real)</td></tr>
+<tr><td>Free, no experience given</td><td>6/20 → 6/20</td><td>19/20 → 16/20 (could be luck)</td></tr>
+<tr><td>Free, experience given</td><td>11/20 → 9/20 (could be luck)</td><td>13/20 → 13/20</td></tr>
+</table>
+<p><b>What it proved.</b> The fact plan works when the user gives no experience: the paid writer then rarely invents one. It does not work when the user gives some experience: the writer stretches the real experience to cover the job's duties (<i>"I genuinely enjoy explaining results to non-technical colleagues"</i>, in many of the 17). Interview details are still made up in most emails on every side. The free side did not change much. So the new prompt helps in one case, and the remaining problem has a clear pattern that a claim check after writing can target. The judge is not perfect (it sometimes counts a wish as a fact), which is why the 5-email tests before could not show any of this.</p>
+
+<h3>Facts only from the user, a claim check, a guard and usage terms (3 Dec)</h3>
+<p><b>Hasib's rules:</b> <i>"facts come from only user: files, input/chat, saved info (it must have security check). We won't take responsibility of a user using it for bad intention... A web page is a context, not fact. A guide is like how to write and humanize but they are not facts."</i> Two more rules (reject when the page gives no context or no address; warn when a claim doesn't match the CV) were put on hold after a discussion: many job pages have no address, and the app can't know a lie, only a mismatch.</p>
+<p><b>The paid pipeline now:</b> guard → route → find advice → plan facts → ask or write → read email → <b>check facts</b> → check recipient.</p>
+<ul>
+<li><b>Guard</b> (<code>server/guard.py</code>): two checks at the same time. The user's own words (chat, saved info, instruction files) against a harm policy; a harmful request is refused. The page, CV and cover letters against an injection policy; a found instruction is cut out by code, using its exact words. Model: OpenAI's gpt-oss-safeguard (made to follow a written policy), with DeepSeek as backup.</li>
+<li><b>Fact plan</b> (<code>research/ask.py</code>): only facts about the user, each with the user's exact words; code keeps a fact only if it finds those words.</li>
+<li><b>Claim check</b> (<code>research/claims.py</code>): DeepSeek lists every claim about the user or a talk, with quotes; code checks every quote; a second focused look clears false alarms; the writer rewrites once; code removes any sentence still unsupported.</li>
+<li><b>Usage terms</b>: shown under Paid mode with "I agree"; the server refuses paid requests without the current version.</li>
+</ul>
+<table>
+<tr><th>Problem found</th><th>What we did</th><th>Result</th></tr>
+<tr><td>Llama Guard 4, the usual moderation model, called a phishing email and a threat "safe".</td><td>Tested gpt-oss-safeguard with our own written policies instead.</td><td class="ok">8/8 harmful refused, 8/8 normal passed (including "make me sound like the best candidate").</td></tr>
+<tr><td>The injection check also flagged the user's own notes ("Always sign as Sam"), which are instructions on purpose.</td><td>Only outside documents (page, CV, letters) are checked for injection; the user's own words get the harm check.</td><td class="ok">8/8 hidden instructions cut, 8/8 clean pages left alone.</td></tr>
+<tr><td>In a full run the whole CV was left out, so the user's real experience was lost.</td><td>The quoted words came back changed; now the guard asks once more before leaving a document out.</td><td class="ok">3/3 runs: injection cut, real CV facts kept, no injected claim in the email.</td></tr>
+<tr><td>The claim checker sometimes gave no quote for a true sentence, and the rewrite then cut the email to almost nothing.</td><td>A second focused look per flagged claim; a claim may have several quotes (one per part).</td><td class="ok">39 of 40 emails kept every fact the user gave.</td></tr>
+<tr><td>Does the claim check stop made-up facts? 80 emails, old vs new pipeline, judged 3 times by Claude Haiku (independent of the writer and the checker).</td><td>Read the flagged lines by hand.</td><td class="bad">No experience given: 3/20 → 0/20. Experience given: 6/20 → 5/20. Small talk details: still in most emails. The checker doesn't list subtle claims ("my work taught me how much value comes from making results clear to non-technical colleagues"), so code never checks them.</td></tr>
+</table>
+<p><b>Lesson:</b> code can enforce a rule only on what the AI hands it. The quote check is strict, but a claim the checker never lists passes untouched. The guard, a narrow yes/no task, worked on every test; finding every subtle claim in free text is a much harder task. The next idea is a stronger checker model, measured the same way.</p>
+
+
+<p><b>Lesson:</b> the first version that "works" can still be too slow to use. Measuring each step showed one hidden cost (thinking) behind most of the wait. And a good-looking email can still state things that never happened, so the agent must know what it does not know and ask.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -749,6 +928,13 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>phi3 deciding "comment or email?" with the marker</td><td>5/16 comments and 5/11 draft comments right; "thanks, looks good" replaced the draft</td><td>Small models need a safety net (Undo, Discard), not just better prompts</td></tr>
 <tr><td>Long test runs without reloading the model</td><td>After a cut-off reply, phi3 wrote nonsense for every message</td><td>Check outputs by eye, not just scores; reload after errors</td></tr>
 <tr><td>Address line "Email addresses on this page"</td><td>phi3 signed 7/8 emails as the recipient</td><td>Wording in prompts matters; say whose address it is</td></tr>
+<tr><td>One AI call labels the sources and writes the rules (research agent)</td><td>Content farms were labelled "established guides"</td><td>The one who judges must gain nothing from the verdict</td></tr>
+<tr><td>Telling the model "a rule needs 2 sites"</td><td>It stretched weak quotes to reach 2</td><td>Do not tell the model the pass mark; let code check it</td></tr>
+<tr><td>Long hidden thinking for every research step</td><td>131,072 tokens once; a run took 4–9 minutes</td><td>Thinking off plus short written steps: 411 s → 16 s</td></tr>
+<tr><td>Collecting example emails from the web</td><td>5 of 6 came from one site, none checked for tone</td><td>Moved to future work</td></tr>
+<tr><td>Merging 224 pieces of advice in one AI call</td><td>Ran about 7 minutes, then failed at the length limit</td><td>Split big jobs into small parallel calls; cap what each page gives</td></tr>
+<tr><td>Merging per question, without a last check</td><td>The same tip came out under 2 questions</td><td>Splitting a job can create duplicates; join them at the end</td></tr>
+<tr><td>Writing the email from the page alone</td><td>A duty on the job page became something the interviewer "said"</td><td>The agent must ask for facts it does not have</td></tr>
 </table>
 
 <h2>23. Still open</h2>
@@ -763,6 +949,9 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>Optional: re-run the answer-or-email and file tests without temperature (the 0.5 results do not apply to the models' own values), and the 10-rule wording check (chapter 21a).</li>
 <li>Optional: run the 122-message test again on the Python server with the marker and with phi3 (qwen3 with the tool was run on 29 Nov, chapter 21e).</li>
 <li>A learning guide for the Python server, step by step from the ground up (planned after the move, chapter 21d).</li>
+<li>Research agent: unstable labels, a trust policy for every email kind, and example emails (future work, chapter 21f). Web advice is now in the app (chapter 21g).</li>
+<li>Paid mode (chapter 21g): the switch, the agent that asks for missing context, the Edge test of the panel, then a standalone repo and rate limits.</li>
+<li>Compare the old and new Humanize; the old one stays for the free side.</li>
 <li>Commit the current work (only when Hasib says so).</li>
 </ul>
 
@@ -779,6 +968,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>Prompt injection.</b> We gave every source a role (instructions vs documents vs untrusted page) and tested it: hidden text in a web page was ignored 6/6, in a CV 5/6.</li>
 <li><b>Removing a shortcut by measuring it.</b> A fixed word check in front of the AI router saved one request for clear email requests, but also turned comments like "more coffee needed before I send it" into emails. Removed it and re-ran the 122-message test: 116/122 right without it vs 112/122 with it (McNemar p = 0.34), no comment turned into an email, at the cost of one more AI request (about 11 s) per email request (chapter 21e).</li>
 <li><b>Moving the AI logic to Python without changing behavior.</b> The logic moved from JavaScript into a local FastAPI server with LangGraph flows and LangChain. We defined "the same" first and measured it against the old code: 30 prompt scenarios identical, 505 texts × 12 functions identical, 373 recorded model replies in the same place, and a check that the comparison notices a one-word change. The real-browser test then found one bug (the memory bar), which was fixed (chapter 21d).</li>
+<li><b>A research agent that must prove its advice.</b> To replace fixed word lists, an agent searches the web for how each kind of email is written. At first it trusted content farms, stretched quotes, and once thought for 131,072 tokens. We made code, not the model, decide what counts: proofs of who wrote each page, exact quotes found on the page, and 2+ trusted sites per rule. Then the user's limit on waiting led to a speed test of 4 setups: thinking off plus short written steps cut the AI steps from 411 s to 16 s. A full run now takes 92 s and costs about US$0.04, with 13 rules from 7 trusted sites (chapter 21f).</li>
+<li><b>Making web research fast enough for a real user.</b> Inside the app the first runs took 203 s and 483 s; one merge call ran 7 minutes and failed. We split the merge per question, then tested thinking on vs off on the same 18 pages: the steps fell from about 1 minute to 3 s with the same tips. With thinking off, a length limit and a duplicate step, a full research run now takes 16–17 s (chapter 21g).</li>
 </ol>
 <h3>My role, in one honest sentence</h3>
 <p>"I designed the product, the UI, the context and memory model and the test strategy, chose between architecture options based on evaluation results, and built it with an AI coding assistant that designed most internal mechanisms and wrote the code." (Checked against the full chat on 29 Oct; see chapter 1.)</p>

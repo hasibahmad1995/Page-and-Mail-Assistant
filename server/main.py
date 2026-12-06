@@ -9,14 +9,14 @@ from fastapi import FastAPI, File, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from . import llm
+from . import guard, llm, paid
 from .checks import letter_leaks
 from .email_parse import checked_draft, extract_email, plain_email
 from .files import FileError, file_error, read_file_text
-from .graph import chat_flow, draft_flow, humanize_flow, humanize_start
+from .graph import chat_flow, draft_flow, humanize_old_flow, humanize_start
 from .humanize import machine_phrases
 from .models import (ChatReply, ChatRequest, CheckReply, CheckRequest, Context, Draft, DraftReply, ErrorInfo, FileText,
-                     FromTextRequest, HumanizeReply, HumanizeRequest, PagePlan, Settings)
+                     FromTextRequest, HumanizeReply, HumanizeRequest, PagePlan, Settings, advice_fields)
 from .ollama import detect_context
 from .prompts import page_plan
 
@@ -38,8 +38,36 @@ async def only_the_extension(request: Request, call_next):
 @app.exception_handler(llm.LlmError)
 async def llm_failed(request: Request, e: llm.LlmError):
     # the endpoint keeps the request's settings on the request, for the wording of the message
-    info = ErrorInfo(**llm.friendly_error(e, getattr(request.state, "settings", None) or Settings()))
+    if getattr(request.state, "paid", False):
+        info = ErrorInfo(**paid_error(e))
+    else:
+        info = ErrorInfo(**llm.friendly_error(e, getattr(request.state, "settings", None) or Settings()))
     return JSONResponse({"error": info.model_dump(by_alias=True)}, status_code=400 if e.code == "no_settings" else 502)
+
+
+def paid_error(e):
+    """In paid mode the model is the app's, so the user's Settings are never the cause."""
+    if e.code == "paid_not_set_up":
+        return {"kind": "request", "text": "Paid mode isn't set up on this server yet: the server's model key is "
+                                           "missing from server/.env."}
+    if e.code == "terms_not_accepted":
+        return {"kind": "setup", "text": "Paid mode needs the usage terms accepted. Open Settings, read them under "
+                                         "Paid mode, and tick \"I agree\".", "open_settings": True}
+    why = e.code or ("HTTP " + str(e.status))
+    print("[Page and Mail Assistant] paid model failed:", why)
+    return {"kind": "request", "text": "The paid model couldn't answer right now (" + why + "). Try again in a moment."}
+
+
+def start(req, request):
+    """Paid mode swaps in the app's model; the request remembers it for the wording of errors."""
+    request.state.paid = req.paid
+    req = paid.prepare(req)
+    request.state.settings = req.settings
+    return req
+
+
+def safety_note(s):
+    return " ".join(s.get("notes") or []) or None
 
 
 async def ollama_context(ctx):
@@ -54,24 +82,39 @@ async def health():
 
 @app.post("/chat", response_model=ChatReply, response_model_exclude_none=True)
 async def chat(req: ChatRequest, request: Request):
-    request.state.settings = req.settings
+    req = start(req, request)
     s = await chat_flow.ainvoke({"ctx": req, "text": req.text})
     r = s["result"]
-    return ChatReply(kind=r["kind"], route=s["route"], text=r.get("text", ""), offer_draft=r.get("offer_draft", False),
-                     draft=r.get("draft"), note=r.get("note", ""), usage=s.get("usage"), ollama_ctx=await ollama_context(req))
+    note = safety_note(s)
+    text = r.get("text", "") + ("\n\n(" + note + ")" if note and r["kind"] == "answer" else "")
+    return ChatReply(kind=r["kind"], route=s.get("route", "answering"), text=text, safety_note=note,
+                     offer_draft=r.get("offer_draft", False), draft=r.get("draft"), note=r.get("note", ""),
+                     questions=r.get("questions", []), usage=s.get("usage"), ollama_ctx=await ollama_context(req),
+                     **advice_fields(s.get("advice"), s.get("natural")))
 
 
 @app.post("/draft", response_model=DraftReply, response_model_exclude_none=True)
 async def draft(req: Context, request: Request):
-    request.state.settings = req.settings
+    req = start(req, request)
     s = await draft_flow.ainvoke({"ctx": req})
-    return DraftReply(draft=s["draft"], layout=s["layout"], usage=s.get("usage"), ollama_ctx=await ollama_context(req))
+    if s.get("refused"):
+        return JSONResponse({"error": {"kind": "request", "text": guard.REFUSAL}}, status_code=400)
+    return DraftReply(draft=s.get("draft"), layout=s.get("layout"), questions=s.get("questions") or [],
+                      safety_note=safety_note(s),
+                      usage=s.get("usage"), ollama_ctx=await ollama_context(req),
+                      **advice_fields(s.get("advice"), s.get("natural")))
+
+
+HUMANIZE_PAID = ("Humanize is only in free mode. In paid mode the email is written to sound like a person from the "
+                 "start, with web advice on natural writing.")
 
 
 @app.post("/humanize", response_model=HumanizeReply, response_model_exclude_none=True)
 async def humanize(req: HumanizeRequest, request: Request):
-    request.state.settings = req.settings
-    s = await humanize_flow.ainvoke(humanize_start(req))
+    if req.paid:    # the panel hides the button in paid mode; this answers an old panel
+        return JSONResponse({"error": {"kind": "request", "text": HUMANIZE_PAID}}, status_code=400)
+    req = start(req, request)
+    s = await humanize_old_flow.ainvoke(humanize_start(req))
     return HumanizeReply(**s["result"], ollama_ctx=await ollama_context(req))
 
 
@@ -91,6 +134,8 @@ async def email_from_text(req: FromTextRequest):
 
 @app.post("/page-plan", response_model=PagePlan)
 async def plan(req: Context):
+    if req.paid:   # the page limit follows the paid model's window; no key is needed for this
+        req = req.model_copy(update={"ctx_window": paid.PAID_CTX_WINDOW})
     p = page_plan(req, "chat")
     return PagePlan(limit=p["limit"], by_window=p["by_window"])
 

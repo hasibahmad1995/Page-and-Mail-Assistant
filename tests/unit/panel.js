@@ -1,5 +1,5 @@
 // The panel's own logic, no server or AI needed: Forget, and what a request to the server carries.
-const { T, ctx } = require("../harness")(process.argv[2], { noInit: true });
+const { T, ctx, $ } = require("../harness")(process.argv[2], { noInit: true });
 let pass = 0, fail = 0;
 const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); ok ? pass++ : fail++; if (!ok) console.log("FAIL", name, "\n  got ", JSON.stringify(got), "\n  want", JSON.stringify(want)); };
 
@@ -29,6 +29,48 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   eq("request: the conversation's draft", r.draft.subject, "S");
   eq("request: Humanize sends the text boxes", T.requestContext(c, { to: "", subject: "X", body: "Y" }).draft.subject, "X");
   eq("request: settings sent, Context window left to ctxWindow", Object.keys(r.settings).sort(), ["apiKey", "baseUrl", "maxPage", "model", "profile", "temperature"]);
+
+  eq("request: free mode", [r.paid, r.askRounds], [false, 0]);
+
+  // paid mode: the app's own model, so the user's key and model are never sent; the window is the paid one
+  T.state.settings = { ...T.state.settings, paid: true, apiKey: "secret" };
+  const p = T.requestContext(c);
+  eq("paid request: no key or model sent", [p.paid, Object.keys(p.settings).sort(), p.ctxWindow], [true, ["maxPage", "profile"], 128000]);
+  eq("ai ready: paid with the current terms, or own model",
+    [T.aiReady({ paid: true, paidTerms: T.TERMS_VERSION }), T.aiReady({ paid: true }), T.aiReady({ paid: true, paidTerms: "2020-01-01" }),
+     T.aiReady({ baseUrl: "x", model: "m" }), T.aiReady({ baseUrl: "x" })], [true, false, false, true, false]);
+  T.state.settings = { ...T.state.settings, paidTerms: T.TERMS_VERSION };
+  eq("paid request: carries the accepted terms", T.requestContext(c).termsVersion, T.TERMS_VERSION);
+
+  // paid mode can't be saved without ticking "I agree" under the usage terms
+  $("paid").checked = true; $("paidTerms").checked = false; $("saveStatus").textContent = "";
+  for (const id of ["baseUrl", "ctxWindow", "maxPage", "temperature", "apiKey", "model"]) $(id).value = "";
+  await T.saveSettings();
+  eq("save: paid without the terms is refused", [/usage terms/.test($("saveStatus").textContent), T.state.settings.paid], [true, true]);
+
+  // Humanize is free mode only: the button follows the saved setting
+  $("paidTerms").checked = true; await T.saveSettings();
+  eq("save paid: Humanize hidden", $("humanizeBtn").hidden, true);
+  $("paid").checked = false; $("baseUrl").value = "http://localhost:11434/v1"; $("model").value = "m"; await T.saveSettings();
+  eq("save free: Humanize shown", $("humanizeBtn").hidden, false);
+  T.state.settings = { ...T.state.settings, paid: true };
+
+  // the advice a paid email used: both kinds kept, and a reply without advice clears them
+  const k = T.newConvo();
+  T.keepAdvice(k, { advice: { items: [] }, naturalAdvice: { items: [] } });
+  eq("advice: email and natural kept", Object.keys(k.advice), ["email", "natural"]);
+  T.keepAdvice(k, {});
+  eq("advice: cleared", k.advice, { email: null, natural: null });
+
+  // paid mode: the questions go into the chat and the conversation, and count as one round
+  const q = T.newConvo(); T.state.convo = q;
+  q.messages.push({ role: "user", content: "Write a thank-you email" });
+  T.showQuestions(q, ["Which skill fits best?", "When was the interview?"], {});
+  eq("questions: in the conversation", [q.messages[1].questions, q.messages[1].content.includes("1. Which skill fits best?\n2. When was the interview?"), q.ask], [true, true, { rounds: 1, waiting: true }]);
+  eq("questions: the next request carries the round", T.requestContext(q).askRounds, 1);
+  T.forgetPair(1);
+  eq("forgetting the questions stops the waiting", [q.messages.length, q.ask], [0, null]);
+  T.state.settings = { ...T.state.settings, paid: false };
 
   // server answers
   ctx.fetch = async () => { throw new TypeError("fetch failed"); };

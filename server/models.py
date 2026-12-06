@@ -14,6 +14,24 @@ class Model(BaseModel):
     model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True)
 
 
+def _advice(found: Optional[dict]):
+    g = (found or {}).get("guide")
+    return Advice(kind=g["kind"], made=g["made"], researched=found["researched"], items=g["advice"],
+                  sources=g["sources"]) if g else None
+
+
+def advice_fields(found: Optional[dict], natural: Optional[dict] = None) -> dict:
+    """The advice, natural_advice and advice_note fields of a reply, from research/advice.py's
+    {"guide", "researched", "note"} for the email's kind and for natural writing. A note both share is said once."""
+    if not found and not natural:
+        return {}
+    notes = []
+    for n in ((found or {}).get("note"), (natural or {}).get("note")):
+        if n and n not in notes:
+            notes.append(n)
+    return {"advice": _advice(found), "natural_advice": _advice(natural), "advice_note": " ".join(notes) or None}
+
+
 class Settings(Model):
     base_url: str = ""
     api_key: str = ""           # used for this request only, never stored
@@ -54,6 +72,12 @@ class Context(Model):
     messages: list[Message] = []
     draft: Draft = Draft()
     files: list[FileItem] = []
+    # paid mode (server/paid.py): the app's own model, web advice, and questions to the user when facts are missing
+    paid: bool = False
+    ask_rounds: int = 0         # how many times the questions were asked for this email so far
+    just_write: bool = False    # the user pressed "Just write it": write now, ask nothing
+    answering: bool = False     # this chat message answers the questions
+    terms_version: str = ""     # the version of the paid-mode usage terms the user accepted (paid.TERMS_VERSION)
 
 
 class ChatRequest(Context):
@@ -82,14 +106,39 @@ class OllamaCtx(Model):
     size: int
 
 
+class AdviceItem(Model):
+    section: Literal["content", "tone"]
+    text: str
+    sources: list[str]          # the addresses of the pages that gave this advice
+
+
+class Source(Model):
+    url: str
+    title: str = ""
+
+
+class Advice(Model):
+    """The web advice the writer used (research/advice.py), shown in the panel with its sources."""
+    kind: str
+    made: str                   # the date the research ran
+    researched: bool            # True: researched for this request; False: reused from the saved guides
+    items: list[AdviceItem]
+    sources: list[Source]
+
+
 class Reply(Model):
     usage: Optional[Usage] = None
     ollama_ctx: Optional[OllamaCtx] = None
+    advice: Optional[Advice] = None
+    natural_advice: Optional[Advice] = None   # paid mode: the web advice on natural writing the writer used
+    advice_note: Optional[str] = None   # why there is no web advice (not set up, or research failed)
+    safety_note: Optional[str] = None   # paid mode: what the guard or the claim check changed or could not do
 
 
 class ChatReply(Reply):
-    kind: Literal["answer", "email"]
-    route: str                  # how the router was asked: "tool" or "marker"
+    kind: Literal["answer", "email", "questions"]
+    route: str                  # how the router was asked: "tool" or "marker"; "answering" when it was skipped
+    questions: list[str] = []   # questions: what the user is asked before the email is written (paid mode)
     text: str = ""              # answer: the text for the chat
     offer_draft: bool = False   # answer: it looks like an email (Move to draft box / Discard)
     draft: Optional[Draft] = None   # email: the checked draft
@@ -97,8 +146,9 @@ class ChatReply(Reply):
 
 
 class DraftReply(Reply):
-    draft: Draft
-    layout: Literal["email", "unexpected"]
+    draft: Optional[Draft] = None   # None when questions come back instead (paid mode)
+    layout: Optional[Literal["email", "unexpected"]] = None
+    questions: list[str] = []
 
 
 class FactReport(Model):

@@ -285,6 +285,7 @@ _EMAIL_TAGS = js_re(r"<\/?email>", "gi")
 
 
 def humanize_messages(ctx, draft):
+    """Free mode's Humanize: the rules, the user's cover letters, and the word-list phrases found in the draft."""
     lines = [HUMANIZE_RULES, *user_writing(ctx)]
     flagged = ["\"" + f["text"] + "\"" for f in machine_phrases(draft["body"])]
     if flagged:

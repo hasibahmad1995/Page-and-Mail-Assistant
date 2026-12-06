@@ -17,5 +17,6 @@ export const $ = (id) => document.getElementById(id);
 // messages = what the model remembers; shownFrom = index of the first message still shown on screen;
 // undo = the draft from before Humanize, while the humanized draft is still the current one
 export function newConvo(draft) {
-  return { messages: [], shownFrom: 0, draft: draft || { to: "", subject: "", body: "" }, promptTokens: null, usedTokens: null, undo: null };
+  return { messages: [], shownFrom: 0, draft: draft || { to: "", subject: "", body: "" }, promptTokens: null, usedTokens: null, undo: null,
+    ask: null };   // ask: paid mode, { rounds, waiting } while the assistant waits for answers to its questions
 }

@@ -36,6 +36,7 @@ export function showDraft() {
   setDraftStatus("");
   renderToPick();
   renderChecks();
+  showAdvice();
   // the Humanize result (or a replaced draft) and its Undo stay until another draft replaces it (edits by hand keep them)
   const u = state.convo && state.convo.undo;
   if (u && u.report) showFactNote(u.report);
@@ -111,12 +112,72 @@ function showFactNote(report) {
   if (report.dropped.length) parts.push("⚠ Dropped: " + report.dropped.join(", ") + ".");
   if (report.added.length) parts.push("⚠ Added (not in the old draft, the page or your saved info): " + report.added.join(", ") + ".");
   const p = report.phrases;
-  const count = p ? " Machine-sounding phrases: " + p[0] + " → " + p[1] + "." : "";
+  const count = p && p.length ? " Machine-sounding phrases: " + p[0] + " → " + p[1] + "." : "";
   $("factText").textContent = parts.length
     ? parts.join(" ") + count + " Check the body, or press Undo."
     : "Humanized." + count + " All numbers, links and addresses are kept.";
   $("factNote").classList.toggle("bad", parts.length > 0);
   $("factNote").hidden = false;
+}
+
+/* ---------- the web advice used (server/research/advice.py) ---------- */
+// convo.advice = { email, natural }: the advice the last email used (paid mode), each with its sources.
+// Each tip shows the numbers of the pages it came from; the pages are listed below as links.
+export function showAdvice() {
+  const a = (state.convo && state.convo.advice) || {};
+  const parts = [["How to write this kind of email", a.email], ["How to sound like a person", a.natural]]
+    .filter(([, adv]) => adv && adv.items.length);
+  const box = $("adviceBox");
+  const body = $("adviceBody");
+  body.replaceChildren();
+  box.hidden = !parts.length;
+  if (!parts.length) return;
+  const sources = [];               // every page once, numbered in the order it is first used
+  const ref = (url) => (sources.includes(url) ? sources.indexOf(url) : sources.push(url) - 1) + 1;
+  const titles = {};
+  let tips = 0;
+  for (const [heading, adv] of parts) {
+    adv.sources.forEach((s) => { titles[s.url] = s.title; });
+    const h = document.createElement("h4");
+    h.textContent = heading + " (" + (adv.researched ? "researched just now" : "saved " + adv.made) + ")";
+    const ul = document.createElement("ul");
+    for (const item of adv.items) {
+      const li = document.createElement("li");
+      li.textContent = item.text + " ";
+      const refs = document.createElement("span");
+      refs.className = "refs";
+      refs.textContent = "[" + item.sources.map(ref).join(", ") + "]";
+      li.appendChild(refs);
+      ul.appendChild(li);
+      tips++;
+    }
+    body.append(h, ul);
+  }
+  const h = document.createElement("h4");
+  h.textContent = "Web pages";
+  const ol = document.createElement("ol");
+  for (const url of sources) {
+    const li = document.createElement("li");
+    if (/^https:\/\//.test(url)) {        // the server only keeps https pages; anything else is shown as text
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = titles[url] || url;
+      li.appendChild(link);
+    } else {
+      li.textContent = url;
+    }
+    ol.appendChild(li);
+  }
+  body.append(h, ol);
+  $("adviceTitle").textContent = "Web advice used: " + tips + " tips from " + sources.length + " web pages";
+}
+
+// the advice a reply used, kept with the conversation; a reply without advice clears it
+export function keepAdvice(convo, r) {
+  convo.advice = { email: r.advice || null, natural: r.naturalAdvice || null };
+  if (state.convo === convo) showAdvice();
 }
 
 function showReplacedNote() {
