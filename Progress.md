@@ -1,7 +1,7 @@
 # Progress
 
 What is done and what is not, in short. The full story (problems, fixes, numbers) is in `docs/project-log.html`.
-Last updated: 15 Dec 2026.
+Last updated: 16 Dec 2026.
 
 ## Done
 
@@ -63,8 +63,10 @@ Last updated: 15 Dec 2026.
 - Fixed: in paid mode, a Draft button run with no email put the agent's text in the draft box as an "unexpected
   layout" (free mode's path). Now the draft stays and the text is shown as a notice. Free mode is unchanged.
 - 259 server tests and 30 panel tests pass (1 more needs phi3 loaded in Ollama).
+- Free check of 148 subjects from earlier tests (16 Dec, no AI calls): no made-up number found. Not yet checked
+  with web advice, where the agent may get no subject advice at all.
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
-- Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (87 pages); CHANGELOG entry for 15 Dec.
+- Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (88 pages); CHANGELOG entry for 15 Dec.
 
 ## Not done (in order)
 
