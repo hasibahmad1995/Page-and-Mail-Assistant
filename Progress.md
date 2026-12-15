@@ -59,15 +59,17 @@ Last updated: 15 Dec 2026.
 
 **Review of the email agent (15 Dec)**
 - A code review (reading only) found 10 problems: 5 important, 5 small. List and status: project log chapter 21l.
-- Fixed: the Draft button lost the "Not asked..." note next to its questions. A new test covers it. 259 server
-  tests and 30 panel tests pass (1 more needs phi3 loaded in Ollama).
+- Fixed: the Draft button lost the "Not asked..." note next to its questions. A new test covers it.
+- Fixed: in paid mode, a Draft button run with no email put the agent's text in the draft box as an "unexpected
+  layout" (free mode's path). Now the draft stays and the text is shown as a notice. Free mode is unchanged.
+- 259 server tests and 30 panel tests pass (1 more needs phi3 loaded in Ollama).
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
 - Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (87 pages); CHANGELOG entry for 15 Dec.
 
 ## Not done (in order)
 
-0. **Finish the branch `paid-email-agent`:** fix the 4 important review findings that are left (the Draft button
-   can erase the draft; the subject is not checked; form answers lose their question; text typed in the draft box
+0. **Finish the branch `paid-email-agent`:** fix the 3 important review findings that are left (the subject is
+   not checked; form answers lose their question; text typed in the draft box
    is not counted as the user's words), then the 5 small ones. Then merge into `main` and add CI (the tests run
    on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.
 1. **Paid mode, open problems from the live test:**

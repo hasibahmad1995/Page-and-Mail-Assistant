@@ -9,6 +9,7 @@ On the branch `paid-email-agent`, not merged into `main` yet.
 - **The email agent** (paid mode, built 6 to 11 Dec, `server/research/email_agent.py`): one agent asks only for missing facts (in a form with Skip), writes the email, and proves each sentence with the user's exact words. Code checks the words, and a second model (Claude Haiku, `server/research/proof_judge.py`) judges the meaning. It replaces the old ask step (`server/research/ask.py`, removed). Project log chapters 21h to 21k.
 - **Code review** of the branch: 10 problems found (5 important, 5 small), listed in project log chapter 21l.
 - **Fixed:** with the Draft button, the note "Not asked, because the email can do without it: ..." was lost, so the user never learned that a fact was skipped. The chat already showed it. New test in `server/tests/test_api.py`.
+- **Fixed:** in paid mode, when the agent wrote no email, the Draft button put its text ("I could not finish the email this time...") in the draft box as an "unexpected layout", replacing the user's draft. The paid Draft button now has its own path: the draft stays and the text is shown as a notice. Free mode's "unexpected layout" is unchanged.
 - `docs/design-notes.html` and its PDF stay out of git (decided 3 Nov), now also in `.gitignore`.
 - Tests: 259 server checks and 30 panel checks pass (1 more needs phi3 loaded in Ollama).
 

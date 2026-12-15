@@ -99,6 +99,8 @@ async def draft(req: Context, request: Request):
     s = await draft_flow.ainvoke({"ctx": req})
     if s.get("refused"):
         return JSONResponse({"error": {"kind": "request", "text": guard.REFUSAL}}, status_code=400)
+    if s.get("failed"):     # paid mode: no email; the panel shows the text as a notice and keeps the draft
+        return JSONResponse({"error": {"kind": "request", "text": s["failed"]}}, status_code=502)
     return DraftReply(draft=s.get("draft"), layout=s.get("layout"), questions=s.get("questions") or [],
                       safety_note=safety_note(s),
                       usage=s.get("usage"), ollama_ctx=await ollama_context(req),

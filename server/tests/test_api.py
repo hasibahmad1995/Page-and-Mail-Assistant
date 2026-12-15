@@ -354,10 +354,13 @@ async def test_paid_draft_button_asks_too(client, model, paid_mode):
     assert "draft" not in r
 
 
-async def test_a_plain_reply_to_the_draft_button_goes_into_the_body(client, model, paid_mode):
-    paid_mode["agent"] = [{"kind": "answer", "text": "I could not finish the email this time. Please try again."}]
-    r = (await client.post("/draft", json=body(paid=True))).json()
-    assert r["layout"] == "unexpected" and r["draft"]["body"].startswith("I could not finish")
+async def test_paid_draft_button_without_an_email_keeps_the_draft_and_shows_a_notice(client, model, paid_mode):
+    # before 15 Dec the agent's text went into the body as an "unexpected layout" (free mode's path), replacing
+    # the user's draft; now it is an error, which the panel shows as a notice and leaves the draft alone
+    for text in ["I could not finish the email this time. Please try again.", "Who should this email go to?"]:
+        paid_mode["agent"] = [{"kind": "answer", "text": text}]
+        r = await client.post("/draft", json=body(paid=True))
+        assert r.status_code == 502 and r.json() == {"error": {"kind": "request", "text": text}}
 
 
 async def test_free_draft_button_writes_at_once(client, model, paid_mode):

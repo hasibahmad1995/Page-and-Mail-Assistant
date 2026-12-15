@@ -194,6 +194,7 @@ class DraftState(TypedDict, total=False):
     advice: dict
     natural: dict
     questions: list         # paid mode: the agent's questions; no draft yet
+    failed: str             # paid mode: the agent wrote no email; the user's draft stays as it was
     refused: bool
     notes: list
     reply: str
@@ -207,14 +208,16 @@ _DRAFT_ASK = [{"role": "user", "content": DRAFT_INSTRUCTION}]
 
 
 async def draft_agent(state: DraftState):
-    """Paid mode: the email agent, told to write now (its plain-text reply goes into the body, as for an
-    unexpected layout)."""
+    """Paid mode: the email agent, told to write now. If it writes no email (it failed, or it replied in plain
+    text), the user's draft stays as it was and the user gets the agent's text as a notice. Free mode's
+    "unexpected layout" (the whole reply in the body) is for a model that ignored the email format, which the
+    agent cannot do: it hands in the email through a tool."""
     r = await run_agent(state["ctx"], guide_of(state), natural_of(state), draft_button=True)
     if r["kind"] == "email":
         return {"email": r["email"], "layout": "email", "notes": (state.get("notes") or []) + r["notes"]}
     if r["kind"] == "questions":
         return {"questions": r["questions"], "notes": (state.get("notes") or []) + r["notes"]}
-    return {"email": {"to": "", "subject": "", "body": r["text"]}, "layout": "unexpected"}
+    return {"failed": r["text"]}
 
 
 async def draft_write(state: DraftState):
@@ -248,7 +251,7 @@ def _draft_graph():
     g.add_conditional_edges(START, lambda s: "guard" if s["ctx"].paid else "write_email", ["guard", "write_email"])
     g.add_conditional_edges("guard", lambda s: END if s.get("refused") else "find_advice", ["find_advice", END])
     g.add_edge("find_advice", "email_agent")
-    g.add_conditional_edges("email_agent", lambda s: END if s.get("questions") else "check_recipient",
+    g.add_conditional_edges("email_agent", lambda s: END if s.get("questions") or s.get("failed") else "check_recipient",
                             ["check_recipient", END])
     g.add_edge("write_email", "read_email")
     g.add_edge("read_email", "check_recipient")
