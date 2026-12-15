@@ -1,7 +1,7 @@
 # Progress
 
 What is done and what is not, in short. The full story (problems, fixes, numbers) is in `docs/project-log.html`.
-Last updated: 11 Dec 2026.
+Last updated: 15 Dec 2026.
 
 ## Done
 
@@ -51,14 +51,25 @@ Last updated: 11 Dec 2026.
 **Records**
 - Project log chapter 21g, PDF rebuilt (66 pages).
 
-**Paid mode, the email agent (built 6-11 Dec, not committed)**
+**Paid mode, the email agent (built 6-11 Dec, committed 15 Dec on the branch `paid-email-agent`, not merged)**
 - One agent asks, writes and proves each sentence with the user's exact words; code checks the words, and a second
   model (Claude Haiku) judges the meaning. It asks only for missing facts, in a form with Skip. Details, test
   results, errors and fixes: project log chapters 21h-21k, 22a, 22b and Appendix H (PDF rebuilt, 84 pages).
 - Tests: 258 server tests and 30 panel tests pass.
 
+**Review of the email agent (15 Dec)**
+- A code review (reading only) found 10 problems: 5 important, 5 small. List and status: project log chapter 21l.
+- Fixed: the Draft button lost the "Not asked..." note next to its questions. A new test covers it. 259 server
+  tests and 30 panel tests pass (1 more needs phi3 loaded in Ollama).
+- The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
+- Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (87 pages); CHANGELOG entry for 15 Dec.
+
 ## Not done (in order)
 
+0. **Finish the branch `paid-email-agent`:** fix the 4 important review findings that are left (the Draft button
+   can erase the draft; the subject is not checked; form answers lose their question; text typed in the draft box
+   is not counted as the user's words), then the 5 small ones. Then merge into `main` and add CI (the tests run
+   on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.
 1. **Paid mode, open problems from the live test:**
    - The claim check does not catch subtle claims yet. An 80-email test (old vs new pipeline, judged 3 times by
      Claude Haiku, a model independent of the writer and the checker): made-up user facts with no experience

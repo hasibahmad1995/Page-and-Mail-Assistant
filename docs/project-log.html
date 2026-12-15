@@ -1030,6 +1030,35 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <p><b>Result.</b> All setups were right on 38–40 of 42. The new "main thing" rule fixed the days-off case (a1) in every setup. The difference that matters: without thinking, the judge dropped "Which charge?" in the card dispute (a5) in both runs; with thinking it never did. Its only remaining drop is "How many guests?" for booking a venue, and its reason ("the venue can ask about capacity") shows the label itself is arguable. With 42 questions, a difference of 1 or 2 is not proof; the card dispute case is the clear one. Cost of the test: $0.020.</p>
 <p><b>Next:</b> decide the judge setup, then a re-run of the problem messages and the full step 1. Item-by-item results of the step 1 runs are in Appendix H.</p>
 
+<h2>21l. Committed on a branch, reviewed, first fix (15 Dec)</h2>
+<h3>A branch, not main</h3>
+<p>The email agent (chapters 21h–21k) was built but not committed. Hasib asked whether it should go on a different branch. It went on a new branch, <code>paid-email-agent</code>, because the agent still has open problems (subtle claims, chapter 23) and no Edge test yet. <code>main</code> stays the last version known to work. The branch is not pushed to GitHub. The plan: fix the review findings on the branch, then merge into <code>main</code>.</p>
+<p>The life cycle, as explained to Hasib: work on a branch, commit, review, merge into <code>main</code>. CI (a robot that runs the tests on every push) is for later; CD (automatic publishing) is not needed yet.</p>
+<h3>The code review</h3>
+<div class="box"><b>How this review was done.</b> Claude Code's code review (level "medium") read every change on the branch against <code>main</code>. It only read the code; it did not run anything. So each finding is a claim until a test or a run confirms it.</div>
+<table>
+<tr><th>#</th><th>Where</th><th>Problem</th><th>Level</th><th>Status</th></tr>
+<tr><td>1</td><td><code>server/graph.py</code> (draft_agent)</td><td>With the Draft button, the "Not asked, because the email can do without it" note was lost. The chat path kept it.</td><td>Important</td><td class="ok">Fixed 15 Dec (below)</td></tr>
+<tr><td>2</td><td><code>server/graph.py</code> (draft_agent)</td><td>With the Draft button, a failed agent run ("I could not finish the email this time…") replaces the user's draft.</td><td>Important</td><td class="bad">Open</td></tr>
+<tr><td>3</td><td><code>server/research/email_agent.py</code> (submit_email)</td><td>The subject is never checked. A made-up fact in it (for example "8 years of Python") reaches the user.</td><td>Important</td><td class="bad">Open</td></tr>
+<tr><td>4</td><td><code>src/send.js</code> (answersText)</td><td>Form answers are sent as "1. SQL" without their question. The judge cannot tell what "SQL" means and may remove a true sentence. The numbers 1, 2, 3 also weaken the number check.</td><td>Important</td><td class="bad">Open</td></tr>
+<tr><td>5</td><td><code>server/research/email_agent.py</code> (proof sources)</td><td>Text the user typed in the draft box does not count as the user's words. Asking to change a draft can remove the user's own sentences.</td><td>Important</td><td class="bad">Open</td></tr>
+<tr><td>6</td><td><code>src/send.js</code> (justWrite)</td><td>If "Just write it" fails, the question form does not come back.</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>7</td><td><code>src/send.js</code> (sendText)</td><td>If sending the form answers fails, the rebuilt form is empty; the answers are lost.</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>8</td><td><code>src/chat.js</code></td><td>Two open forms can share radio button groups (the name is "ask" + the time in ms).</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>9</td><td><code>server/research/email_agent.py</code> (remove_sentence)</td><td>Removing a failed sentence removes its first match, which can be an earlier, good copy. An email with every sentence removed still counts as final.</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>10</td><td><code>server/research/claims.py</code> (page_text)</td><td>The proof checks a different cut of the page than the writer saw.</td><td>Small</td><td class="bad">Open</td></tr>
+</table>
+<h3>Fix 1: the note on questions not asked</h3>
+<p><b>Example.</b> Draft email on a job ad. The agent wants to ask "Which of your projects fits this job best?" and "When can you start?". The question judge drops the second. In the chat, the user sees the form and the note <i>Not asked, because the email can do without it: "When can you start?"</i>. With the Draft button, the user saw only the form, so the email was written without the start date and the user never knew.</p>
+<p><b>Cause.</b> <code>draft_agent</code> returned only the questions, not the notes. The server already sends notes to the panel (<code>safetyNote</code>), and the panel already shows them next to the form. <b>Fix:</b> one line; <code>draft_agent</code> now returns the notes with the questions, like the chat path.</p>
+<p><b>Test.</b> A new test (<code>test_paid_draft_button_questions_keep_the_note_on_what_was_not_asked</code>) was first run without the fix: it failed because the note was missing. With the fix it passes. Two mistakes in the new test itself were caught on the way: it read <code>draft</code>, which the reply leaves out when it is empty, and <code>safety_note</code>, which the reply spells <code>safetyNote</code>. 259 server tests and 30 panel tests pass. One server test fails, <code>test_ollama_context_detected</code>: it needs phi3 loaded in Ollama, and phi3 was not loaded. It is not caused by the change.</p>
+<h3>Records cleaned up</h3>
+<ul>
+<li>The first commit included <code>docs/design-notes.html</code> and its PDF, although Hasib decided on 3 Nov that they stay on his laptop (chapter 4). They were taken out of the branch history (the branch was not pushed, so nothing left the laptop) and added to <code>.gitignore</code>. The files are still on the laptop. A copy of the branch before this change is kept as <code>backup-before-design-notes-fix</code>.</li>
+<li>Commits have no Claude co-author line. Hasib: <i>"Never do that"</i>. The repository's hook also refuses such commits.</li>
+</ul>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -1060,7 +1089,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 </table>
 
 <h2>22a. Claude Code's mistakes</h2>
-<p>The code was written with an AI coding assistant (Claude Code). These are its mistakes that were not wanted, found by searching the whole chat (25 Oct to 11 Dec) for Hasib's corrections and for the assistant's own later corrections. "Found by" says who noticed it: <b>Hasib</b> (he corrected it), <b>a test</b>, or <b>later</b> (found while checking a different problem).</p>
+<p>The code was written with an AI coding assistant (Claude Code). These are its mistakes that were not wanted, found by searching the whole chat (25 Oct to 15 Dec) for Hasib's corrections and for the assistant's own later corrections. "Found by" says who noticed it: <b>Hasib</b> (he corrected it), <b>a test</b>, or <b>later</b> (found while checking a different problem).</p>
 <table>
 <tr><th>Date</th><th>Mistake</th><th>Found by</th><th>Effect</th><th>Fix</th></tr>
 <tr><td>29 Oct</td><td>Said Ollama has a 16k window. Ollama has no window of its own; each model has one.</td><td>Hasib</td><td>A wrong limit in the plan</td><td>Chapter 15</td></tr>
@@ -1088,6 +1117,9 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>10 Dec</td><td>Explained the step limit as "went round in circles" and "a normal email takes about 10 steps", both guesses.</td><td>Later, from the saved records</td><td>A wrong cause told to Hasib</td><td>The real cause found (chapter 21k, 11 Dec)</td></tr>
 <tr><td>10 Dec</td><td>An older gap: the recipient check wiped addresses that were in saved info or files.</td><td>Later, while fixing the empty To</td><td>Such a To would have been lost in the app</td><td>Now accepted</td></tr>
 <tr><td>11 Dec</td><td>A syntax error while building the turn limit.</td><td>The tests</td><td>None (caught before any run)</td><td>Moved the line</td></tr>
+<tr><td>15 Dec</td><td>Tried to add a "Co-Authored-By: Claude" line to the commit.</td><td>The repository's hook refused it; Hasib (<i>"Never do that"</i>)</td><td>None (the commit was refused)</td><td>Saved as a standing rule: no Claude attribution in commits or pull requests</td></tr>
+<tr><td>15 Dec</td><td>Committed <code>docs/design-notes.html</code> and its PDF, against Hasib's 3 Nov decision.</td><td>Later, while writing these records</td><td>In the branch history; not pushed, so nothing left the laptop</td><td>Taken out of the history; added to <code>.gitignore</code> (chapter 21l)</td></tr>
+<tr><td>15 Dec</td><td>The new test for fix 1 read the wrong field names twice (<code>draft</code>, <code>safety_note</code>).</td><td>The tests</td><td>None</td><td>Field names corrected (chapter 21l)</td></tr>
 </table>
 
 <h2>22b. Steps that were illogical or a black box</h2>
@@ -1124,7 +1156,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>The email agent (chapter 21k): the question judge test, a re-run of the problem messages and the full step 1; then the 99-request test against the chain; the Edge test of the question form and its "Not asked" note; the step 0 judge mark (26–27 of 29 against 28).</li>
 <li>Reused web advice fits only 69% of the time (<code>pick_kind</code>, chapter 21h).</li>
 <li>Compare the old and new Humanize; the old one stays for the free side.</li>
-<li>Commit the current work (only when Hasib says so).</li>
+<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: 4 important and 5 small review findings, then merge into <code>main</code>, then CI (the tests run on every push).</li>
 </ul>
 
 <h2>24. Interview summary</h2>
