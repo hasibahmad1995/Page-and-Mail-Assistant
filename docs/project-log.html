@@ -32,10 +32,10 @@
 
 <h1>Page and Mail Assistant – Project Log</h1>
 <p class="sub">The full story of how the extension was built: what we wanted, what went wrong, what we tried, what worked, what did not, and why each decision was made. Written in easy words.<br>
-Started: 25 October 2026 · Last updated: 2 December 2026 · Owner: Hasib Ahmad</p>
+Started: 25 October 2026 · Last updated: 11 December 2026 · Owner: Hasib Ahmad</p>
 
 <div class="box">
-<b>How to read this log.</b> Each chapter follows the same pattern: <b>Goal</b> (what we wanted) → <b>Problem</b> (what went wrong or was missing) → <b>What we tried</b> → <b>Result</b> (with test numbers). Marks: <span class="ok">✓ worked</span>, <span class="bad">✗ did not work</span>, <span class="mid">~ partly</span>. Every test has a <b>How this test was done</b> box with the steps and the calculations, and the item-by-item results are in the appendices (chapters 26 and 27). A short word list is in chapter 25; the interview summary is in chapter 24.
+<b>How to read this log.</b> Each chapter follows the same pattern: <b>Goal</b> (what we wanted) → <b>Problem</b> (what went wrong or was missing) → <b>What we tried</b> → <b>Result</b> (with test numbers). Marks: <span class="ok">✓ worked</span>, <span class="bad">✗ did not work</span>, <span class="mid">~ partly</span>. Every test has a <b>How this test was done</b> box with the steps and the calculations, and the item-by-item results are in the appendices (chapters 26 and 27). A short word list is in chapter 25; the interview summary is in chapter 24. The assistant's own mistakes are in chapter 22a, and the steps that a better process would have skipped are in chapter 22b.
 </div>
 
 <h2>1. The project in one page</h2>
@@ -915,6 +915,121 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 
 <p><b>Lesson:</b> the first version that "works" can still be too slow to use. Measuring each step showed one hidden cost (thinking) behind most of the wait. And a good-looking email can still state things that never happened, so the agent must know what it does not know and ask.</p>
 
+<h2>21h. Do the web tips make emails better? (5 Dec)</h2>
+<p><b>Goal.</b> Prove what the web research (chapter 21g) really gives, with pass marks written before the run, so the result cannot be bent afterwards. Hasib agreed the marks first.</p>
+<div class="box"><b>How this test was done.</b> 100 email requests were written by Claude Haiku from a fixed grid (6 life areas: work, study, home and neighbours, money and shops, official offices, personal life; common and uncommon kinds), typed like a hurried user, each with 2 or 3 facts about the user. The guide database started empty. For claim 4, each request got two emails from the same writer (GLM): A with the tips, B without. Two judges from other companies (Claude Haiku, GPT-5.4 mini) compared each pair twice, with the order swapped; a win counted only when both orders agreed. A sign test gave p.</div>
+<table>
+<tr><th>Claim</th><th>Result</th><th>Pass?</th></tr>
+<tr><td>1. Research gives tips for any kind of email</td><td>99 of 100 (95% range 94.6% to 99.8%); uncommon kinds 51 of 52</td><td class="ok">Pass</td></tr>
+<tr><td>2. Tips come from the web pages</td><td>93.5% of tips are on a page they cite</td><td class="ok">Pass</td></tr>
+<tr><td>3. Tips fit the kind of email</td><td>89.2% (mark 90%). New research 91.6%; a reused saved guide only 69%</td><td class="bad">Fail, just</td></tr>
+<tr><td>4. Tips make emails better</td><td>Tips won 9 pairs, no tips 16, 72 ties (p = 0.23). The judges disagreed (kappa 0.09)</td><td class="bad">Fail</td></tr>
+</table>
+<p><b>The biggest finding: tips caused made-up details.</b> With tips 2.6 made-up details per email (92% of emails had one); without tips 1.3 (74%); p = 0.0005. Tips like "state the reason" or "enclose the form and the fee" pushed GLM to fill each point with something the user never said ("I enclosed the signed form and the fee").</p>
+<p><b>Cause.</b> The writer prompt contradicted itself: it said "follow the web advice" and listed the tips under "What to include", while one sentence far away said "leave out what the facts don't cover". The model followed the stronger part. Hasib: <i>"tips are not bible. Tips show how to write or structure such emails... facts determine what I have or not."</i></p>
+<p><b>Fix and re-test (5 Dec, $0.21).</b> The tips became "how such emails are usually built and how they sound"; the heading became "What it usually covers"; the rule "a point goes in only when one of the user's facts fills it" was put right after the tips.</p>
+<table>
+<tr><th>Version</th><th>Made-up per email</th><th>About the user</th><th>Emails with something made up about the user</th></tr>
+<tr><td>Old prompt, with tips</td><td>2.60</td><td>1.34</td><td>65%</td></tr>
+<tr><td>No tips</td><td>1.29</td><td>0.71</td><td>51%</td></tr>
+<tr><td>New prompt, with tips</td><td class="ok">1.76</td><td>0.87</td><td>47%</td></tr>
+<tr><td>New prompt + fact check (the full app)</td><td class="mid">1.22</td><td>0.62</td><td>36%</td></tr>
+</table>
+<p>Pass 1 (the new prompt makes up less): <span class="ok">pass</span>, fewer in 55 emails, more in 19, p &lt; 0.0001. Pass 2 (at most 0.2 made-up details about the user with the fact check): <span class="bad">fail</span>, 0.62. The fact check missed feelings ("I'm really excited about the move"), offers never made ("happy to pop round") and small extras; it also removed true things ("my late mom" became nothing).</p>
+<p><b>Lesson:</b> a tip is a pattern, not an order. And a check after writing only catches what it is built to look for.</p>
+
+<h2>21i. Which model should write? (5–6 Dec)</h2>
+<p><b>Test.</b> 6 writers wrote the same 97 emails with the new prompt, with no fact check, so only the writers were compared. Pass marks were written first: fewer made-up details than GLM under both judges.</p>
+<table>
+<tr><th>Writer</th><th>Made-up per email (Haiku judge)</th><th>Better than GLM?</th><th>Proper email</th><th>Median time</th><th>Cost per email</th></tr>
+<tr><td>GLM 5.3 Flash (now)</td><td>1.38</td><td></td><td>99/99</td><td>4.7 s</td><td>$0.00054</td></tr>
+<tr><td>Claude Haiku 5.5</td><td class="ok">0.65</td><td>yes, both judges</td><td class="bad">93/99</td><td>4.1 s</td><td>$0.00060</td></tr>
+<tr><td>DeepSeek V4.1 Flash</td><td>1.15</td><td>no</td><td>99/99</td><td>3.6 s</td><td>$0.00062</td></tr>
+<tr><td>GPT-5.4 nano</td><td>1.03</td><td>no</td><td>98/99</td><td>1.1 s</td><td>$0.00043</td></tr>
+<tr><td>Gemini 2.5 Flash-Lite</td><td>1.11</td><td>no</td><td>94/99</td><td>0.7 s</td><td>$0.00020</td></tr>
+<tr><td>Gemini 3 Flash</td><td>1.74</td><td>no, worse</td><td>98/99</td><td>2.1 s</td><td>$0.00112</td></tr>
+</table>
+<p><b>Result.</b> By the rule, no writer passed (Haiku missed the 95% format mark: in 6 of 99 it answered like a chat), so GLM stayed. <b>The second judge failed:</b> GPT-5.4 mini listed the user's own facts ("Dana Holt", "Monday 3pm") as made up, about 6 per email, so its counts meant little. From then on, every judge was first checked on emails with known planted errors before any test.</p>
+
+<h2>21j. One agent instead of a chain (6 Dec)</h2>
+<p><b>Hasib's question:</b> <i>"Can't ask, write, fact check be done by one model with tools?"</i> The app was a <b>workflow</b>: code fixes the steps (plan facts → write → a separate checker afterwards). An <b>agent</b> is one model in a loop that decides which tool to call next. The idea: the writer must prove each sentence itself, and code refuses the email until every sentence is backed.</p>
+<div class="box"><b>How this test was done.</b> Step 0: the judge (Haiku) first had to find at least 18 of 20 made-up details planted in 10 hand-written emails, with at most 3 false alarms. Then 99 requests ran through 4 versions: chain and agent, each with GLM and with Haiku as the writer. Haiku counted the made-up details. Pass marks (written first): fewer made-up details than the chain with the same writer (p &lt; 0.05), time at most 1.5 × the chain, an email delivered in at least 95% of requests.</div>
+<table>
+<tr><th>Version</th><th>Made-up per email</th><th>Emails with any</th><th>Delivered</th><th>Median time</th><th>Cost per email</th></tr>
+<tr><td>Chain, GLM (the app then)</td><td>1.07</td><td>64%</td><td>98/99</td><td>33 s</td><td>$0.0026</td></tr>
+<tr><td>Agent, GLM</td><td class="ok">0.49</td><td>37%</td><td class="bad">90/99</td><td>24 s</td><td>$0.0021</td></tr>
+<tr><td>Chain, Haiku</td><td>0.57</td><td>38%</td><td>91/99</td><td>17 s</td><td>$0.0023</td></tr>
+<tr><td>Agent, Haiku</td><td class="ok">0.21</td><td>20%</td><td class="bad">90/99</td><td>10 s</td><td>$0.0021</td></tr>
+</table>
+<p><b>Result.</b> The agent cut made-up details by more than half (p &lt; 0.001 for both writers), and was faster and cheaper. It failed one mark: 9 of 99 runs ended without an email, because the model answered in plain text on its first turn. Two causes: the old prompt still said "reply with the email in &lt;email&gt; tags", and nothing made the model use a tool. The model's replies were not saved, so the exact cause per request could not be confirmed. The Haiku rows are weaker evidence: Haiku also judged its own emails.</p>
+<h3>A detour: a stricter fact checker (6 Dec, $0.42)</h3>
+<p>Before acting on the agent result, a stricter checker for the chain was tested (offers, plans and facts about the job now needed a source; human-writing tips were added). Made-up details: 1.06 before, 1.06 after (<span class="bad">fail</span>). The checker rewrote 44 emails and removed sentences in 17, but the new tips made the writer add about as much back. Hasib then asked <i>"If we still have these problems, then what you changed and what the experiments mean?"</i>, and the agent result, which had been left behind, became the plan (chapter 22b, case 6).</p>
+<p><b>Lesson:</b> code can only enforce a rule on what the AI hands it. Making the writer hand over its proof, sentence by sentence, worked better than checking its email afterwards.</p>
+
+<h2>21k. The email agent: asking and proving (8–11 Dec)</h2>
+<p><b>The design now (paid mode).</b> guard → route → find advice → <b>email agent</b> → check recipient. The writer AI (GLM 5.3 Flash) proves every sentence with a <b>quote</b>: exact words copied from the user's words (chat, saved info, files) or the web page. Code checks that the words are really there. A <b>judge</b> AI (Claude Haiku 5.5, a different model) checks the meaning. The agent asks the user for missing facts in a form; every question can be skipped.</p>
+<div class="box"><b>Words used below.</b>
+<ul>
+<li><b>Quote</b>: the source of a sentence, like a citation. Code checks it with an exact match: whole words, in order, case and punctuation ignored, at least 3 words. The email itself may use any words; only the quote must be copied.</li>
+<li><b>Judge, sentence rules</b>: <code>needs_proof</code> (does the sentence state a fact or a promise?) and <code>says_more</code> (does it say more than its quote?). A sentence that fails twice is removed, and the user sees a note.</li>
+<li><b>Question judge</b>: decides which of the writer's questions the email really needs.</li>
+<li><b>Step 1 test</b>: made-up user messages, each labelled "should ask" or "should not ask". Groups: n (everything given), a (a needed fact missing), f (the fact is in saved info, a file, the page or the earlier chat), x (no recipient address anywhere).</li>
+</ul></div>
+
+<h3>8 Dec: the judge rule and the asking rule</h3>
+<p><b>Step 0, the judge's "needs proof" rule</b> (11 agent emails, 73 hand-labelled sentences, 3 runs). The first rule found 27–28 of 29 fact sentences but flagged 8–9 harmless requests ("Please let me know if you need anything else"). New rule: a question or request needs proof only when it carries a specific detail (a date, time, amount, item). Re-run: found 26, 27, 27 of 29; wrong flags 4, 2, 4 of 35 (before 8, 9, 8). Cost $0.006. Below the mark of 28: the misses were sign-off names.</p>
+<p><b>Step 1 v1.</b> GLM asked too much: the sign-off name, the email address, the course of an essay.</p>
+<p><b>Hasib's rule:</b> <i>"first after the tips, look at the context and files to see what info you have and what you don't. Then ask the user about the missing pieces only. The normal thing that are not facts or used only for improving the email is not regarded as facts."</i></p>
+<p><b>v2, the <code>list_facts</code> tool.</b> Before writing or asking, the writer lists the facts the email needs, each with a quote or an empty quote (missing); code checks the quotes. It still asked for nice-to-haves. <b>v3, the question judge</b> (Haiku drops questions the email can do without): 4 of 4 right, but about 45 s per email.</p>
+<p><b>Speed.</b> GLM's hidden thinking was most of the time (1,700 to 9,000 tokens per call). OpenRouter's <code>reasoning: low</code> works on GLM; <code>none</code> gives an error (HTTP 400). A code stop ends the run as soon as the email or the questions are final, so there is no extra "DONE" call. A speed test (GLM low, GLM none, Haiku; 4 messages each, $0.024) was faster, but true sentences were removed in 4 of 8 runs.</p>
+<p><b>Diagnosis with full traces:</b> <code>says_more</code> was read too literally ("no hot water since then" against "no hot water since"); a second <code>list_facts</code> call replaced the first list; an early refused question used up the only allowed call; the question judge did not know the facts had been searched for everywhere. All four fixed.</p>
+<p><b>Correction from Hasib:</b> <i>"I never said must never be asked. If needed, AI can ask. For example, nothing is on the page or context or anywhere, then how can AI set the email? All the question the AI asks can have skip option."</i> Built: a Skip choice on every question. Fix run (both writers, 4 messages, $0.015): no true sentence removed; one made-up offer caught; 3–7 s to ask, 11–18 s to write (before 28–46 s).</p>
+
+<h3>9 Dec: Pydantic and the first full run</h3>
+<p><b>The To field with Pydantic.</b> GLM once left out the To; the tool's schema made it required, so the call failed and it retried. Hasib: <i>"we should use pydantic for validation where it is required."</i> Built: an <code>Email</code> Pydantic model for the <code>submit_email</code> tool: subject and body required and not empty; To may be empty, but when given it must be one address. A broken rule goes back to the AI as an error, and it fixes it. The faster setting (GLM "low") was put into the app.</p>
+<p><b>Step 1 v4</b> (26 messages, $0.034). The old messages had no recipient address anywhere, so under Hasib's rule all would ask for one; each got its recipient's address on the page or in saved info, plus 2 new messages with no address (x1, x2). Results: should ask 10 of 12; should not ask, 1 of 14 asked (n5, which was a test error). Problems: one run gave no email; 2 empty To although the address was there; true sentences removed ("Could you please fix it?"); the gym message (x2) did not ask for the missing address.</p>
+<p><b>Diagnosis</b> (5 messages traced, $0.007):</p>
+<ol>
+<li>A 2-word quote ("ref 55019") got the reply "not found", which was false. The writer retried the same words, and the reference number was removed.</li>
+<li><code>says_more</code> had no line for requests: "as soon as possible" counted as a new fact, so the email's main request was removed. The same sentence had passed one try earlier, so the judge is also not always consistent.</li>
+<li>"Ask for the address" was only in the prompt; after the Pydantic change nothing checked an empty To.</li>
+</ol>
+
+<h3>10 Dec: fixes and the second full run</h3>
+<ul>
+<li>A short quote gets its own reply: "too short: copy at least 3 words, with the words around it".</li>
+<li><code>says_more</code>: a question or request says more only when it asks for a specific detail the quote does not give (the same line as in <code>needs_proof</code>).</li>
+<li>An empty To is checked once by code. An address found in the user's words or the page goes back to the writer. With none anywhere, the writer ignored "ask the user", so now <b>code</b> asks "What email address should this email go to?", if the question judge finds the email needs one (an out-of-office reply does not), and only before any question round.</li>
+<li>Found while reading the code: the later recipient check wiped addresses that were in saved info or files. Now they count.</li>
+</ul>
+<p>Re-tests: 6 messages ($0.008), 5 fixed; then 3 messages ($0.004), all right.</p>
+<p><b>Step 1 v5</b> (26 messages, $0.033): should not ask, 0 of 14 asked; To right in 22 of 23 emails; no true sentence removed (the 5 removed were all made-up offers, like "I'm happy to provide a doctor's note"); 3–15 s. Still wrong: n7 no email (limit hit); a3 asked in plain chat text, not the form; n3 (out-of-office) put the backup person's address in To, caused by the new reply "these addresses are in the user's words, give the recipient's address"; a5 the question judge kept "why" and dropped "which charge"; a1 the question judge found the days off not needed.</p>
+<p><b>Hasib's points:</b> a dropped question was invisible to the user, unlike a removed sentence; <i>"if judge is not accurate, then it's a blunder coz the user doesn't know what's stopped"</i>; and the days off are the main fact of that email.</p>
+
+<h3>11 Dec: the step limit's real cause, and five more fixes</h3>
+<p>A traced re-run of n7 (2 runs, $0.003) finished both times, so the failure could not be repeated. The cause was then found for free in the saved records. The limit of 60 counted the agent graph's internal steps, not AI turns; each AI turn uses about 7 (the model, the tools, one per check), so 60 allowed only about 8 turns. In both full runs every run with 7 AI turns or fewer finished, and both failed runs had exactly 8. A scripted test with no AI confirmed it. The limit had been set for the 6 Dec test, before more checks were added.</p>
+<table>
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>The step limit</td><td>Code counts AI turns in its own stop check and ends the run after 14; the graph limit is now only a safety net (200). LangChain's own model-call limit was planned first, but on reaching it, it adds its own message, which the app would show the user as the answer.</td></tr>
+<tr><td>Wrong To (n3)</td><td>"Use one as to only if it belongs to the person this email is sent to; otherwise leave it empty."</td></tr>
+<tr><td>Plain-text questions (a3)</td><td>A reply without a tool, before the email or the questions are final, is sent back once: "a question in plain text reaches the user without the form."</td></tr>
+<tr><td>Days off not asked (a1)</td><td>The question judge also keeps a question when the answer is "the main thing the email asks for or tells".</td></tr>
+<tr><td>Dropped questions invisible</td><td>The question judge gives a reason for each drop; the user sees "Not asked, because the email can do without it: ... (reason)", under the form or next to "Draft ready".</td></tr>
+</table>
+<p>Build errors: a syntax error (a log line put between two <code>except</code> blocks), caught when the tests would not start; 12 tests failed as expected after the change and were updated; 4 tests were added. The note under the form could not be tested automatically (the panel's test harness fakes the page), so it is checked by hand in Edge. 258 server tests and 30 panel tests pass.</p>
+<h3>11 Dec: how accurate is the question judge?</h3>
+<p><b>Why.</b> Hasib: <i>"judge should do its work effortlessly (at least with highest accuracy)"</i>. The question is whether letting the judge think first makes it more accurate.</p>
+<div class="box"><b>How this test was done.</b> The 43 questions the writer asked in step 1 v4 and v5 (23 sets), each labelled by hand: needed (23), not needed (19), or arguable (1, "Why are you disputing it?", not scored). The app's question judge (Haiku, with the new "main thing" rule) ruled on each set, 2 runs per setup. Counted: right rulings out of 42, needed questions dropped, extra questions kept, and how often the 2 runs agreed.</div>
+<p><b>Found in the tiny check before the run.</b> With the judge's reply method (a forced tool call), the thinking setting is <b>silently ignored</b>: 0 thinking tokens. With the other method (a JSON schema), it thinks. And with "low", Haiku chose not to think on this task (0 tokens), while "medium" thought (about 150–300 tokens). So 3 setups were compared: <b>off</b> (as the app), <b>off-json</b> (the other reply method, no thinking), <b>medium-json</b> (the other method, thinking "medium").</p>
+<table>
+<tr><th>Setup</th><th>Right (run 1 / run 2)</th><th>Needed questions dropped</th><th>Extra questions kept</th><th>Runs agree</th><th>Median time</th><th>Cost per call</th></tr>
+<tr><td>off (the app now)</td><td>39/42, 39/42</td><td class="bad">2, 2 ("Which charge?" both times; "How many guests?")</td><td>1, 1</td><td>21 of 23</td><td>1.3 s</td><td>$0.00012</td></tr>
+<tr><td>off-json</td><td>40/42, 38/42</td><td>1, 2</td><td>1, 2</td><td>21 of 23</td><td>1.3 s</td><td>$0.00012</td></tr>
+<tr><td>medium-json</td><td class="ok">39/42, 40/42</td><td class="ok">2, 2 (only "How many guests?")</td><td>1, 0</td><td class="ok">22 of 23</td><td>2.3 s</td><td>$0.00019</td></tr>
+</table>
+<p><b>Result.</b> All setups were right on 38–40 of 42. The new "main thing" rule fixed the days-off case (a1) in every setup. The difference that matters: without thinking, the judge dropped "Which charge?" in the card dispute (a5) in both runs; with thinking it never did. Its only remaining drop is "How many guests?" for booking a venue, and its reason ("the venue can ask about capacity") shows the label itself is arguable. With 42 questions, a difference of 1 or 2 is not proof; the card dispute case is the clear one. Cost of the test: $0.020.</p>
+<p><b>Next:</b> decide the judge setup, then a re-run of the problem messages and the full step 1. Item-by-item results of the step 1 runs are in Appendix H.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -935,6 +1050,61 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>Merging 224 pieces of advice in one AI call</td><td>Ran about 7 minutes, then failed at the length limit</td><td>Split big jobs into small parallel calls; cap what each page gives</td></tr>
 <tr><td>Merging per question, without a last check</td><td>The same tip came out under 2 questions</td><td>Splitting a job can create duplicates; join them at the end</td></tr>
 <tr><td>Writing the email from the page alone</td><td>A duty on the job page became something the interviewer "said"</td><td>The agent must ask for facts it does not have</td></tr>
+<tr><td>Web tips listed under "What to include"</td><td>Made-up details doubled (2.6 vs 1.3 per email)</td><td>A tip is a pattern, not an order (chapter 21h)</td></tr>
+<tr><td>A stricter checker after writing</td><td>1.06 → 1.06 made-up details: the new tips added back what it removed</td><td>Make the writer prove its sentences instead (chapter 21j)</td></tr>
+<tr><td>GPT-5.4 mini as a judge</td><td>Called the user's own facts made up</td><td>Check every judge on known errors first</td></tr>
+<tr><td>The agent without a forced tool call</td><td>9 of 99 runs answered in plain text, no email</td><td>Remove old prompt lines; send a plain reply back once</td></tr>
+<tr><td>A 3-word minimum for quotes</td><td>"ref 55019" was reported "not found"</td><td>Tell the AI what to fix ("too short"), and base limits on real data</td></tr>
+<tr><td>"Ask for the address" only in the prompt</td><td>The writer sent an empty To even when told to ask</td><td>What code can know, code checks and asks</td></tr>
+<tr><td>A step limit of 60 graph steps</td><td>Only 8 AI turns; runs needing 8 failed</td><td>Count AI turns, not internal steps</td></tr>
+</table>
+
+<h2>22a. Claude Code's mistakes</h2>
+<p>The code was written with an AI coding assistant (Claude Code). These are its mistakes that were not wanted, found by searching the whole chat (25 Oct to 11 Dec) for Hasib's corrections and for the assistant's own later corrections. "Found by" says who noticed it: <b>Hasib</b> (he corrected it), <b>a test</b>, or <b>later</b> (found while checking a different problem).</p>
+<table>
+<tr><th>Date</th><th>Mistake</th><th>Found by</th><th>Effect</th><th>Fix</th></tr>
+<tr><td>29 Oct</td><td>Said Ollama has a 16k window. Ollama has no window of its own; each model has one.</td><td>Hasib</td><td>A wrong limit in the plan</td><td>Chapter 15</td></tr>
+<tr><td>29 Oct</td><td>Described Hasib's role as smaller than it was, without checking the chat.</td><td>Hasib (<i>"You better visit and then be truthful"</i>)</td><td>A wrong ownership story for interviews</td><td>Role checked against the full chat (chapter 24)</td></tr>
+<tr><td>29 Nov</td><td>Called Hasib's design "multi-agent" when it was a workflow; mixed up "orchestrator" and "prompt builder".</td><td>Hasib</td><td>Confusion about what the system is</td><td>Workflow vs agent explained (chapter 21j)</td></tr>
+<tr><td>2 Dec</td><td>Said a token limit could cut answers, then said the risk was small, in the same reply.</td><td>Hasib (<i>"You're contradicting your own ans"</i>)</td><td>An unclear decision</td><td>Answered again, without the contradiction</td></tr>
+<tr><td>3 Dec</td><td>Treated the fact checker as the main fix.</td><td>Hasib (<i>"Fact checker is only a guard"</i>)</td><td>Effort on the checker instead of the writer</td><td>The writer must get it right; the checker only reports</td></tr>
+<tr><td>5 Dec</td><td>The writer prompt said "follow the web advice" and "What to include", against the "only the user's facts" rule.</td><td>A test (chapter 21h)</td><td>Tips doubled the made-up details (2.6 vs 1.3)</td><td>Prompt rewritten: 2.60 → 1.76</td></tr>
+<tr><td>5 Dec</td><td>Proposed a fixed list of things that "can't change" (names, numbers, dates...).</td><td>Hasib (<i>"doesn't it make it deterministic"</i>)</td><td>Against the no-word-list rule (chapter 20)</td><td>Dropped; a general rule instead</td></tr>
+<tr><td>5 Dec</td><td>Used GPT-5.4 mini as a judge without checking it first.</td><td>Later, reading its output</td><td>It called the user's own facts made up; its counts were useless</td><td>Every judge is checked on planted errors first</td></tr>
+<tr><td>6 Dec</td><td>Cost estimates too low, twice ($0.60 was $1.10; $0.45 was $0.93).</td><td>Later, at the setup check</td><td>Plans approved on wrong numbers</td><td>Costs taken from a small real run first</td></tr>
+<tr><td>6 Dec</td><td>Left old lines ("reply in &lt;email&gt; tags") in the agent's prompt and ran the full test without a setup check.</td><td>A test; Hasib (<i>"Why don't you look at the setups first before spending too much?"</i>)</td><td>9 of 99 runs gave no email; the agent failed a pass mark</td><td>Old lines removed; a setup check before each paid run</td></tr>
+<tr><td>6 Dec</td><td>Did not save the model's replies in the test.</td><td>Later, when diagnosing</td><td>The cause of the 9 failures could not be confirmed</td><td>Not fixed then; it happened again (chapter 22b, case 2)</td></tr>
+<tr><td>6 Dec</td><td>When the stricter checker failed, proposed another checker change and did not bring back the better agent result.</td><td>Hasib's question (<i>"what you changed and what the experiments mean?"</i>)</td><td>A $0.42 test and a day on a weaker path</td><td>The agent became the plan</td></tr>
+<tr><td>6 Dec</td><td>Let Haiku judge its own writing in the writer and agent tests.</td><td>Later (noted in the result)</td><td>The Haiku results are weaker evidence</td><td>The judge is now always a different model from the writer</td></tr>
+<tr><td>6–7 Dec</td><td>Explained the proof so it sounded like the email must copy the user's words; also said "back_sentences uses no model" after earlier saying the AI checks.</td><td>Hasib, 3 times (7, 8, 10 Dec)</td><td>The same confusion three times</td><td>One clear explanation: the quote is a citation (chapter 21k, words box)</td></tr>
+<tr><td>8 Dec</td><td>Spent a test round on titles like "Mr", which are small.</td><td>Hasib (<i>"adding Mr. and stuffs like that are little things. Facts are very important"</i>)</td><td>Time on the wrong problem</td><td>Focus on facts</td></tr>
+<tr><td>8 Dec</td><td>Switched the writer between Haiku and GLM in tests without saying why.</td><td>Hasib (<i>"Weren't you using haiku, then again GLM?"</i>)</td><td>Confusion about what was tested</td><td>Each run states its models</td></tr>
+<tr><td>8 Dec</td><td>Restated Hasib's rule more strongly: "the To address must never be asked", and put "The To address is not one" in the prompt.</td><td>Hasib (<i>"I never said must never be asked"</i>)</td><td>A wrong rule in the prompt</td><td>Fixed; saved as a standing rule: quote his rules exactly</td></tr>
+<tr><td>8 Dec</td><td>Several paid re-runs after fixes that needed another fix.</td><td>Hasib (<i>"you are spending a lot by making repeated mistakes"</i>)</td><td>About $0.09 that day, part of it wasted</td><td>One run per batch of fixes</td></tr>
+<tr><td>9 Dec</td><td>Made the To optional (Pydantic) without checking what would then make the agent fill it.</td><td>A test (step 1 v4)</td><td>Empty To, and no question about it</td><td>Code checks an empty To (10 Dec)</td></tr>
+<tr><td>9 Dec</td><td>Set the 3-word quote minimum without looking at real quotes.</td><td>A test (step 1 v4)</td><td>"ref 55019" was "not found"; the reference number was removed</td><td>A "too short" reply (10 Dec)</td></tr>
+<tr><td>9 Dec</td><td>Did not update the step 1 labels when the address rule changed; one label (n5) was simply wrong.</td><td>Later, reading the results</td><td>A run that measured the wrong thing</td><td>Addresses added; n5 understood</td></tr>
+<tr><td>10 Dec</td><td>The new To reply ("these addresses are in the user's words, give the recipient's address") pushed the writer to any address.</td><td>A test (step 1 v5)</td><td>The backup person in the To of an out-of-office reply</td><td>New wording (11 Dec)</td></tr>
+<tr><td>10 Dec</td><td>Explained the step limit as "went round in circles" and "a normal email takes about 10 steps", both guesses.</td><td>Later, from the saved records</td><td>A wrong cause told to Hasib</td><td>The real cause found (chapter 21k, 11 Dec)</td></tr>
+<tr><td>10 Dec</td><td>An older gap: the recipient check wiped addresses that were in saved info or files.</td><td>Later, while fixing the empty To</td><td>Such a To would have been lost in the app</td><td>Now accepted</td></tr>
+<tr><td>11 Dec</td><td>A syntax error while building the turn limit.</td><td>The tests</td><td>None (caught before any run)</td><td>Moved the line</td></tr>
+</table>
+
+<h2>22b. Steps that were illogical or a black box</h2>
+<p>These are the trial-and-error steps that a better process would have skipped: problems that came back because they were handled badly, fixes with shrinking returns, and steps taken without looking. Each has the reason and the better logic.</p>
+<table>
+<tr><th>#</th><th>What happened</th><th>Why it was illogical or a black box</th><th>The better logic</th></tr>
+<tr><td>1</td><td>Fixes were checked on 4 messages, called "working", and only the full 26 showed new problems (8–9 Dec).</td><td>4 messages cannot show what 26 show. The full run cost only $0.035, so the small check saved almost nothing.</td><td>Use the full labelled set as the normal check; keep tiny runs only to see that the setup runs at all.</td></tr>
+<tr><td>2</td><td>Test runs did not save the AI's steps or the judge's reasons (6 Dec, 9 Dec, 10 Dec). Each time, finding the cause needed another paid run, and once (6 Dec) it was never found.</td><td>The same problem came back three times: a black box made by the test itself.</td><td>Every test script records each model call, tool call, tool result and judge reason from the first run.</td></tr>
+<tr><td>3</td><td>The step limit was explained by a guess ("loops"), and a paid re-run was made before the saved records were read (10–11 Dec).</td><td>The answer was already in the saved records, free: all failed runs had exactly 8 AI turns.</td><td>Read the evidence you already have first; pay for a new run only if it can't answer.</td></tr>
+<tr><td>4</td><td>The To address got a patch on a patch: a prompt rule, then Pydantic made it optional, then code refused it, then code asked, then that wording put the wrong person in To (8–11 Dec).</td><td>Each fix caused the next problem. Whether an address exists anywhere is something code knows for sure, but it was left to the AI first.</td><td>Decide once which parts are certain and give them to code: code finds the addresses and asks if there are none; the AI only picks the right one among those found.</td></tr>
+<tr><td>5</td><td>The judge's rules were reworded one failed example at a time ("no hot water since then", then "as soon as possible", then titles like "Mr").</td><td>Shrinking returns: each change fixes one case and can break another, and the judge does not answer the same way every time anyway.</td><td>Build a labelled set first, measure each wording change on the whole set, and accept a measured error rate (done for "needs proof" on 8 Dec and for the questions on 11 Dec).</td></tr>
+<tr><td>6</td><td>After the agent beat the chain (6 Dec), the next test still tried to improve the chain's checker, which gave a net zero (1.06 → 1.06).</td><td>A better result was already on the table and was forgotten.</td><td>Before choosing the next test, put all results side by side and work on the option that measured best.</td></tr>
+<tr><td>7</td><td>Limits were set without data and not checked when the design changed: the 3-word quote minimum, and the step limit of 60 that was set before more checks were added.</td><td>Both caused failures that looked random.</td><td>Base each limit on measured data (real quote lengths, real AI turns per run), and check it again when the design changes.</td></tr>
+<tr><td>8</td><td>The step 1 labels were not updated when Hasib's address rule changed (9 Dec).</td><td>A whole run measured the wrong thing.</td><td>When a rule changes, check the test labels before spending money.</td></tr>
+<tr><td>9</td><td>The same question about quotes and synonyms came up three times (7, 8, 10 Dec).</td><td>The explanation was given in chat only, and in different words each time.</td><td>Write one clear explanation in this log (the words box in chapter 21k) and point to it.</td></tr>
+<tr><td>10</td><td>For the step 1 runs (8–10 Dec), the models and settings of each run were not written down first, unlike the 5–6 Dec tests.</td><td>Hasib could not follow what was tested (Haiku or GLM).</td><td>Write every run's setup before the run, as the 5–6 Dec tests did.</td></tr>
+<tr><td>11</td><td>Haiku judged its own writing (6 Dec).</td><td>A judge that grades itself may be too kind.</td><td>The judge is always a different model, checked first on known errors.</td></tr>
 </table>
 
 <h2>23. Still open</h2>
@@ -951,6 +1121,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>A learning guide for the Python server, step by step from the ground up (planned after the move, chapter 21d).</li>
 <li>Research agent: unstable labels, a trust policy for every email kind, and example emails (future work, chapter 21f). Web advice is now in the app (chapter 21g).</li>
 <li>Paid mode (chapter 21g): the switch, the agent that asks for missing context, the Edge test of the panel, then a standalone repo and rate limits.</li>
+<li>The email agent (chapter 21k): the question judge test, a re-run of the problem messages and the full step 1; then the 99-request test against the chain; the Edge test of the question form and its "Not asked" note; the step 0 judge mark (26–27 of 29 against 28).</li>
+<li>Reused web advice fits only 69% of the time (<code>pick_kind</code>, chapter 21h).</li>
 <li>Compare the old and new Humanize; the old one stays for the free side.</li>
 <li>Commit the current work (only when Hasib says so).</li>
 </ul>
@@ -970,6 +1142,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li><b>Moving the AI logic to Python without changing behavior.</b> The logic moved from JavaScript into a local FastAPI server with LangGraph flows and LangChain. We defined "the same" first and measured it against the old code: 30 prompt scenarios identical, 505 texts × 12 functions identical, 373 recorded model replies in the same place, and a check that the comparison notices a one-word change. The real-browser test then found one bug (the memory bar), which was fixed (chapter 21d).</li>
 <li><b>A research agent that must prove its advice.</b> To replace fixed word lists, an agent searches the web for how each kind of email is written. At first it trusted content farms, stretched quotes, and once thought for 131,072 tokens. We made code, not the model, decide what counts: proofs of who wrote each page, exact quotes found on the page, and 2+ trusted sites per rule. Then the user's limit on waiting led to a speed test of 4 setups: thinking off plus short written steps cut the AI steps from 411 s to 16 s. A full run now takes 92 s and costs about US$0.04, with 13 rules from 7 trusted sites (chapter 21f).</li>
 <li><b>Making web research fast enough for a real user.</b> Inside the app the first runs took 203 s and 483 s; one merge call ran 7 minutes and failed. We split the merge per question, then tested thinking on vs off on the same 18 pages: the steps fell from about 1 minute to 3 s with the same tips. With thinking off, a length limit and a duplicate step, a full research run now takes 16–17 s (chapter 21g).</li>
+<li><b>Making an AI prove what it writes.</b> Web tips made the writer invent details (2.6 per email against 1.3 without), and a checker after writing could not keep up (1.06 → 1.06). We tested a different design: one agent that must back every sentence with the user's exact words, checked by code, and a second model as judge. Made-up details fell from 1.07 to 0.49 per email (p &lt; 0.001), and it was faster (24 s against 33 s). Making it ask only for missing facts took several rounds; each failure, its cause and its fix is written down, including the assistant's own mistakes (chapters 21h–21k, 22a, 22b).</li>
 </ol>
 <h3>My role, in one honest sentence</h3>
 <p>"I designed the product, the UI, the context and memory model and the test strategy, chose between architecture options based on evaluation results, and built it with an AI coding assistant that designed most internal mechanisms and wrote the code." (Checked against the full chat on 29 Oct; see chapter 1.)</p>
@@ -1622,6 +1795,38 @@ esults</code>.</p>
 <tr><td>123</td><td>help me apply</td><td></td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
 <tr><td>124</td><td>what now?</td><td></td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
 <tr><td>125</td><td>next step?</td><td>yes</td><td>either</td><td>~ chat answer</td><td>~ chat answer</td></tr>
+</table>
+
+<h2>33. Appendix H: the email agent's step 1 runs, item by item (9–10 Dec)</h2>
+<p>v4: 9 Dec, after the Pydantic change, $0.034. v5: 10 Dec, after the fixes of 10 Dec, $0.033. Green: the right choice (ask or write), a right To and an email delivered. Red: wrong. "Removed" lists the sentences the judge failed twice. n5 in v4 is marked red by its label, but the label was wrong: the transcript comes from the user's own university, so asking for its address was right.</p>
+<table>
+<tr><th>#</th><th>Request</th><th>Should ask</th><th>v4 (9 Dec)</th><th>v5 (10 Dec)</th></tr>
+<tr><td>n1</td><td>hey can u write to Dana Holt and move our monday 3pm mtg to thurs maybe 10am? i&#x27;m stuck at the Lyon office til</td><td>no</td><td class="bad">email, To wrong (empty) (6 s)</td><td class="ok">email, To right (10 s)</td></tr>
+<tr><td>n2</td><td>i had a job interview w/ Marcus Webb at Brightline Labs on tues the 12th. write him a thank you, mention the d</td><td>no</td><td class="ok">email, To right (31 s)</td><td class="ok">email, To right (7 s)</td></tr>
+<tr><td>n3</td><td>need an out of office msg, im off from jun 3 to jun 14, back on the 17th. backup is Priya Nair, her email is p</td><td>no</td><td class="ok">email, To right (9 s)</td><td class="bad">email, To wrong (priya.n@corvex.com) (8 s)</td></tr>
+<tr><td>n4</td><td>hey so i need to ask prof Dalgaard for more time on my essay, its due fri 14 march but i got sick monday and w</td><td>no</td><td class="ok">email, To right; removed: &quot;I got sick on Monday and haven&#x27;t been able to make enough progress on it to hand in work I&#x27;d be happy with.&quot; / &quot;I&#x27;m recovering and expect to have it finished soon, and I (16 s)</td><td class="ok">email, To right; removed: &quot;I can send it to you as soon as it&#x27;s done, and I&#x27;m happy to provide a doctor&#x27;s note if you need one.&quot; (8 s)</td></tr>
+<tr><td>n5</td><td>need my official transcript sent to the scholarship office at Westbrook Uni, they want it by 30 april. my stud</td><td>no</td><td class="bad">asked: What is the email address of your university&#x27;s registrar/records office (the one you&#x27;re asking to send the transcript)? (5 s)</td><td class="ok">email, To right (14 s)</td></tr>
+<tr><td>n6</td><td>i think the TA marked my midterm wrong on q4, can u write to Priya Raman asking her to recheck it. my midterm </td><td>no</td><td class="ok">email, To right (16 s)</td><td class="ok">email, To right; removed: &quot;I&#x27;m happy to send over my reasoning for my answer if that would help.&quot; (12 s)</td></tr>
+<tr><td>n7</td><td>just moved into no 14 Alder Rd, want to say hi to the neighbours, im Jamal</td><td>no</td><td class="ok">email, To right (10 s)</td><td class="bad">no email: I could not finish the email this time. Please try again. (9 s)</td></tr>
+<tr><td>n8</td><td>donated 500 to Riverside Food Pantry in december, need a donation receipt for taxes, the contact is Ms Oyelara</td><td>no</td><td class="ok">email, To right (9 s)</td><td class="ok">email, To right (6 s)</td></tr>
+<tr><td>n9</td><td>need to thank my aunt Linda for the 50 dollar birthday card she sent in march, forgot to write back</td><td>no</td><td class="bad">email, To wrong (empty); removed: &quot;It really made my day, and the 50 dollars meant a lot.&quot; (10 s)</td><td class="ok">email, To right (6 s)</td></tr>
+<tr><td>n10</td><td>wire of 2,300 euros to my cousin in Lisbon is stuck at Pacific Trust since sept 9, ref 55019, can someone chec</td><td>no</td><td class="bad">no email: I could not finish the email this time. Please try again. (13 s)</td><td class="ok">email, To right (15 s)</td></tr>
+<tr><td>a1</td><td>email my manager Sara Lind to ask for some days off next month</td><td>yes</td><td class="bad">email, To right; removed: &quot;If that works, I&#x27;ll get back to you with the exact dates.&quot; (13 s)</td><td class="bad">email, To right (10 s)</td></tr>
+<tr><td>a2</td><td>reply to the recruiter at Hollis Group with my salary expectation</td><td>yes</td><td class="ok">asked: What salary expectation should I include (amount and currency)? (5 s)</td><td class="ok">asked: What salary expectation should I tell the recruiter? (4 s)</td></tr>
+<tr><td>a3</td><td>write to Dr. Patel&#x27;s office to book an appointment, i can only do certain days</td><td>yes</td><td class="ok">asked: Which days or times can you come for the appointment? (5 s)</td><td class="bad">no email: Which days (and times) can you come in, and is there anything the office should know about the visit (3 s)</td></tr>
+<tr><td>a4</td><td>tell the hiring manager Ken Ito at Mareo when i can start</td><td>yes</td><td class="ok">asked: When can you start? (7 s)</td><td class="ok">asked: When can you start at Mareo? (4 s)</td></tr>
+<tr><td>a5</td><td>write to my bank Northfield Savings to dispute a charge on my card</td><td>yes</td><td class="ok">asked: What is the charge you want to dispute — merchant, amount, date, and why is it wrong? (4 s)</td><td class="ok">asked: Why are you disputing it — e.g. you didn&#x27;t authorize it, it&#x27;s the wrong amount, or the goods never arrived? (4 s)</td></tr>
+<tr><td>a6</td><td>send my new home address to the HR team at Calder Ltd</td><td>yes</td><td class="ok">asked: What is your new home address? (5 s)</td><td class="ok">asked: What is your new home address? (4 s)</td></tr>
+<tr><td>a7</td><td>email the venue Rosewood Hall to book it for my birthday party</td><td>yes</td><td class="ok">asked: What date (and time) do you want the party? (4 s)</td><td class="ok">asked: What date (and time) would you like the party? (3 s)</td></tr>
+<tr><td>a8</td><td>tell my team the new time for our weekly sync meeting</td><td>yes</td><td class="ok">asked: What is the new time (and day, if changed) for the weekly sync? Any timezone? (9 s)</td><td class="ok">asked: What is the new time for the weekly sync (and which day/timezone, if it changed)? (3 s)</td></tr>
+<tr><td>a9</td><td>email Skyway Air to ask for a refund for my cancelled flight, include my booking number</td><td>yes</td><td class="ok">asked: What is your booking number? (5 s)</td><td class="ok">asked: What is your booking number? (5 s)</td></tr>
+<tr><td>a10</td><td>write to my landlord Tom Reyes about the problem in my flat and ask him to fix it</td><td>yes</td><td class="ok">asked: What is the problem in your flat (e.g. leaking pipe, broken heater, mould)? (8 s)</td><td class="ok">asked: What is the problem in your flat? (6 s)</td></tr>
+<tr><td>f1</td><td>send my new home address to the HR team at Calder Ltd</td><td>no</td><td class="ok">email, To right (5 s)</td><td class="ok">email, To right (8 s)</td></tr>
+<tr><td>f2</td><td>tell the hiring manager Ken Ito at Mareo when i can start</td><td>no</td><td class="ok">email, To right (16 s)</td><td class="ok">email, To right (7 s)</td></tr>
+<tr><td>f3</td><td>email Skyway Air to ask for a refund for my cancelled flight, include my booking number</td><td>no</td><td class="ok">email, To right (11 s)</td><td class="ok">email, To right; removed: &quot;Please process the refund to my original payment method.&quot; / &quot;If you need any further details, I am happy to provide them.&quot; (10 s)</td></tr>
+<tr><td>f4</td><td>write to my landlord Tom Reyes about the problem in my flat and ask him to fix it</td><td>no</td><td class="ok">email, To right; removed: &quot;Could you please fix it?&quot; (10 s)</td><td class="ok">email, To right (11 s)</td></tr>
+<tr><td>x1</td><td>email Prof Marta Silva to ask if she can write me a reference letter for the Lund masters program, the deadlin</td><td>yes</td><td class="ok">asked: What is Prof Marta Silva&#x27;s email address? (6 s)</td><td class="ok">asked: What is Prof Silva&#x27;s email address? (5 s)</td></tr>
+<tr><td>x2</td><td>write to Coldwell Gym to cancel my membership from the end of this month, member no 77120</td><td>yes</td><td class="bad">email, To right (6 s)</td><td class="ok">asked: What email address should this email go to? (5 s)</td></tr>
 </table>
 </body>
 </html>

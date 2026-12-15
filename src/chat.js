@@ -3,7 +3,7 @@ import { $, newConvo, state } from "./state.js";
 import { askConfirm } from "./ui.js";
 import { updateMeter } from "./memory.js";
 import { moveToDraft } from "./draft.js";
-import { justWrite, sendMessage } from "./send.js";
+import { justWrite, sendAnswers, sendMessage } from "./send.js";
 
 /* ---------- minimal markdown -> DOM nodes (never innerHTML: model output is untrusted) ---------- */
 const LIST_RE = /^\s*([-*+]|\d+[.)])\s+/;
@@ -86,21 +86,23 @@ const SUGGESTIONS = [
 function scrollChat() { $("chat").scrollTop = $("chat").scrollHeight; }
 
 // index: the message's place in convo.messages, for the Forget buttons
-// questions: the assistant's questions before an email (paid mode), shown with a "Just write it" button
-export function addMessage(role, text, offerDraft, index, questions) {
+// ask: paid mode, the message with the assistant's questions before an email; while it is not answered, it shows as
+// a form with a "Just write it" button
+export function addMessage(role, text, offerDraft, index, ask) {
   const empty = $("chat").querySelector(".empty");
   if (empty) empty.remove();
   const el = document.createElement("div");
   el.className = "msg " + role;
   if (role === "assistant") {
-    el.appendChild(renderMarkdown(text));
+    const open = Boolean(ask && Array.isArray(ask.questions) && !ask.answered);
+    el.appendChild(open ? questionForm(ask.questions, ask.note) : renderMarkdown(text));
     const actions = document.createElement("div");
     actions.className = "msgActions";
-    if (questions) {
+    if (open) {
       const write = document.createElement("button");
       write.className = "move";
       write.textContent = "Just write it";
-      write.title = "Write the email now, without answering; missing facts become [placeholders] to fill in";
+      write.title = "Write the email now, without answering; what is missing is left out";
       write.addEventListener("click", justWrite);
       actions.appendChild(write);
     }
@@ -149,6 +151,61 @@ export function addMessage(role, text, offerDraft, index, questions) {
   scrollChat();
 }
 
+// The questions as a form: each question with its choices (radio buttons) and a text box ("Other" when there are
+// choices). Built from DOM nodes with textContent only: the questions are model output.
+// note: the questions the app decided not to ask, shown under them so the user can still give those facts
+function questionForm(questions, note) {
+  const form = document.createElement("form");
+  form.className = "askForm";
+  const intro = document.createElement("p");
+  intro.textContent = "Before I write the email, I need a few facts from you. Skip any you don't want to give:";
+  form.appendChild(intro);
+  const group = "ask" + Date.now();
+  const readers = questions.map((q, i) => {
+    const box = document.createElement("fieldset");
+    const legend = document.createElement("legend");
+    legend.textContent = (i + 1) + ". " + q.text;
+    box.appendChild(legend);
+    // every question can be skipped; "Skip" reads as an empty answer, which answersText sends as "(skipped)"
+    const radios = [...(q.choices || []), ""].map((c) => {
+      const label = document.createElement("label");
+      const r = document.createElement("input");
+      r.type = "radio";
+      r.name = group + "_" + i;
+      r.value = c;
+      label.append(r, document.createTextNode(" " + (c || "Skip")));
+      box.appendChild(label);
+      return r;
+    });
+    const other = document.createElement("input");
+    other.type = "text";
+    other.placeholder = (q.choices || []).length ? "Other" : "Your answer";
+    // a typed answer and a choice exclude each other
+    other.addEventListener("input", () => radios.forEach((r) => { r.checked = false; }));
+    radios.forEach((r) => r.addEventListener("change", () => { other.value = ""; }));
+    box.appendChild(other);
+    form.appendChild(box);
+    return () => ((radios.find((r) => r.checked) || {}).value || other.value);
+  });
+  if (note) {
+    const p = document.createElement("p");
+    p.className = "small";
+    p.textContent = note;
+    form.appendChild(p);
+  }
+  const send = document.createElement("button");
+  send.type = "submit";
+  send.className = "move";
+  send.textContent = "Write email";
+  send.title = "Send your answers; a skipped or empty question is left out";
+  form.appendChild(send);
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendAnswers(readers.map((read) => read()));
+  });
+  return form;
+}
+
 function showEmpty(c) {
   const box = document.createElement("div");
   box.className = "empty";
@@ -195,7 +252,7 @@ export function renderChat() {
   const c = state.convo;
   const msgs = c ? c.messages.slice(c.shownFrom) : [];
   if (!msgs.length) showEmpty(c);
-  msgs.forEach((m, i) => addMessage(m.role, m.content, m.offerDraft, c.shownFrom + i, m.questions));
+  msgs.forEach((m, i) => addMessage(m.role, m.content, m.offerDraft, c.shownFrom + i, m.questions ? m : undefined));
   updateMeter();
 }
 

@@ -17,16 +17,35 @@ export async function sendMessage() {
   const text = input.value.trim();
   if (!text || state.busy) return;
   if (!state.page || !state.convo) { noPageNotice(); return; }
-  const convo = state.convo;
   input.value = "";
   autoGrow();
+  await sendText(text, true);
+}
+
+// Paid mode: the answers from the question form, sent as the user's message. Only the answers are sent, numbered
+// like the questions: the questions are the assistant's words, and the user's message must hold only the user's
+// own words (the email agent may quote them as proof).
+export async function sendAnswers(answers) {
+  if (state.busy) return;
+  if (!state.page || !state.convo) { noPageNotice(); return; }
+  await sendText(answersText(answers), false);
+}
+
+export function answersText(answers) {
+  return "My answers:\n" + answers.map((a, i) => (i + 1) + ". " + (String(a || "").trim() || "(skipped)")).join("\n");
+}
+
+// fromInput: the text came from the chat box, so it goes back there if the request fails
+async function sendText(text, fromInput) {
+  const convo = state.convo;
   convo.messages.push({ role: "user", content: text });
-  addMessage("user", text);
+  // paid mode: right after the assistant's questions, this message is the answer to them, and their form closes
+  const answering = Boolean(state.settings.paid && convo.ask && convo.ask.waiting);
+  const closed = answering ? closeQuestions(convo) : [];
+  if (closed.length) renderChat(); else addMessage("user", text);
   setBusy(true);
   const typing = showTyping();
   const slow = slowNote(typing);
-  // paid mode: right after the assistant's questions, this message is the answer to them
-  const answering = Boolean(state.settings.paid && convo.ask && convo.ask.waiting);
   try {
     const r = await post("/chat", { ...requestContext(convo), text, answering });
     slow.stop();
@@ -60,10 +79,13 @@ export async function sendMessage() {
     slow.stop();
     typing.remove();
     convo.messages.pop();
+    closed.forEach((m) => { m.answered = false; });
     if (state.convo === convo) {
       renderChat();
-      input.value = text;
-      autoGrow();
+      if (fromInput) {
+        $("input").value = text;
+        autoGrow();
+      }
     }
     showError(e);
   } finally {
@@ -84,7 +106,7 @@ export async function draftEmail(justWrite) {
     clearNotice();
     if (r.questions && r.questions.length) {
       showQuestions(convo, r.questions, r);
-      if (state.convo === convo) setDraftStatus("A few questions first: see the chat. Answer there, or press Just write it.");
+      if (state.convo === convo) setDraftStatus("A few questions first: fill in the form in the chat, or press Just write it.");
       return;
     }
     convo.ask = null;
@@ -139,19 +161,33 @@ export async function humanizeDraft() {
   }
 }
 
-// Paid mode: the assistant asks for facts it is missing before it writes. The questions go into the chat (and
-// into the conversation, so the writer later sees them next to the answer), with a "Just write it" button.
+// Paid mode: the assistant asks for facts it is missing before it writes. The questions go into the chat as a form
+// (one field per question, with the choices the assistant gave) and into the conversation as text, so the assistant
+// later sees them next to the numbered answers. Under the form: "Just write it".
 function showQuestions(convo, questions, r) {
   const text = "Before I write the email, I need a few facts from you:\n" +
-    questions.map((q, i) => (i + 1) + ". " + q).join("\n") + "\n\nAnswer here, or press Just write it.";
-  convo.messages.push({ role: "assistant", content: text, questions: true });
+    questions.map((q, i) => (i + 1) + ". " + q.text + (q.choices && q.choices.length ? " (choices: " + q.choices.join(" / ") + ")" : "")).join("\n") +
+    // what the question judge dropped, so the user can still give it (safetyNote: the server's notes)
+    (r.safetyNote ? "\n\n" + r.safetyNote : "") +
+    "\n\nAnswer in the form, or press Just write it.";
+  const m = { role: "assistant", content: text, questions, answered: false, note: r.safetyNote || "" };
+  convo.messages.push(m);
   convo.ask = { rounds: ((convo.ask && convo.ask.rounds) || 0) + 1, waiting: true };
   recordUsage(convo, r.usage, text);
   keepAdvice(convo, r);
-  if (state.convo === convo) addMessage("assistant", text, false, convo.messages.length - 1, true);
+  if (state.convo === convo) addMessage("assistant", text, false, convo.messages.length - 1, m);
+}
+
+// the open question forms of a conversation are closed (they show as plain text from now on); returns them
+function closeQuestions(convo) {
+  const open = convo.messages.filter((m) => m.questions && !m.answered);
+  open.forEach((m) => { m.answered = true; });
+  return open;
 }
 
 export function justWrite() {
+  if (state.busy || !state.convo) return;
+  if (closeQuestions(state.convo).length) renderChat();
   draftEmail(true);
 }
 

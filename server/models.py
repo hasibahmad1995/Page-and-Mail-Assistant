@@ -132,13 +132,19 @@ class Reply(Model):
     advice: Optional[Advice] = None
     natural_advice: Optional[Advice] = None   # paid mode: the web advice on natural writing the writer used
     advice_note: Optional[str] = None   # why there is no web advice (not set up, or research failed)
-    safety_note: Optional[str] = None   # paid mode: what the guard or the claim check changed or could not do
+    safety_note: Optional[str] = None   # paid mode: what the guard or the email agent changed or could not do
+
+
+class Question(Model):
+    """Paid mode: one question of the email agent; the panel shows it as a field of a form."""
+    text: str
+    choices: list[str] = []     # the likely answers, shown as buttons; empty: a text box only
 
 
 class ChatReply(Reply):
     kind: Literal["answer", "email", "questions"]
     route: str                  # how the router was asked: "tool" or "marker"; "answering" when it was skipped
-    questions: list[str] = []   # questions: what the user is asked before the email is written (paid mode)
+    questions: list[Question] = []   # questions: what the user is asked before the email is written (paid mode)
     text: str = ""              # answer: the text for the chat
     offer_draft: bool = False   # answer: it looks like an email (Move to draft box / Discard)
     draft: Optional[Draft] = None   # email: the checked draft
@@ -148,7 +154,7 @@ class ChatReply(Reply):
 class DraftReply(Reply):
     draft: Optional[Draft] = None   # None when questions come back instead (paid mode)
     layout: Optional[Literal["email", "unexpected"]] = None
-    questions: list[str] = []
+    questions: list[Question] = []
 
 
 class FactReport(Model):

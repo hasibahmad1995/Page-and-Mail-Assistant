@@ -1,7 +1,7 @@
 """Addresses: only real ones go into To; emails in replies are found (was tests/unit/unit2.js)."""
 import pytest
 
-from server.email_parse import checked_draft, emails_in, plain_email
+from server.email_parse import checked_draft, emails_in, plain_email, saved_text
 from server.models import Draft, Message, Page
 
 A = "anna.keller@northwind-logistics.example"
@@ -52,6 +52,16 @@ def test_made_up_address_not_put_in_to():
 
 def test_user_typed_address_allowed():
     assert to_of("me@private.example", P2, [Message(role="user", content="send it to me@private.example")]) == "me@private.example"
+
+
+def test_address_in_saved_info_or_files_allowed():
+    from .conftest import make_ctx
+    ctx = make_ctx(settings={"profile": "My landlord Tom Reyes: tom.reyes@mail.example."},
+                   files=[{"name": "cv.txt", "kind": "cv", "text": "Referee: ken.ito@mareo.example"}])
+    for addr in ["tom.reyes@mail.example", "ken.ito@mareo.example"]:
+        got = checked_draft({"to": addr, "subject": "s", "body": "b"}, DISGUISED, [], Draft(), saved_text(ctx))
+        assert got["to"] == addr
+    assert to_of("tom.reyes@mail.example", DISGUISED) == ""              # without the saved info: not allowed
 
 
 def test_user_typed_decoded_address_allowed():

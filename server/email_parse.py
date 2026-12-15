@@ -70,14 +70,20 @@ def plain_email(reply):
     return {"to": "", "subject": "", "body": body, "rest": ""}
 
 
-def checked_draft(email, page, messages, draft):
-    """The recipient may only be a real address found on the page or one the user typed in the chat; an address the
-    model decoded from a disguise or made up is not one of them.
+def saved_text(ctx):
+    """The user's saved info and files: their addresses count as the user's own, like the ones typed in the chat."""
+    return "\n".join([ctx.settings.profile or ""] + [f.text for f in ctx.files])
+
+
+def checked_draft(email, page, messages, draft, saved=""):
+    """The recipient may only be a real address found on the page, or one the user typed in the chat or keeps in
+    the saved info or files (saved, added 10 Dec 2026: an address there was wiped); an address the model decoded from
+    a disguise or made up is not one of them.
     When the model's choice isn't one of those, guess only if there is a single candidate; otherwise leave To
     empty and let the user pick (guessing the first address once sent an application to a privacy@ address)."""
     allowed = {x.lower() for x in page.emails}
     typed = "\n".join(m.content for m in messages if m.role == "user")
-    allowed.update(x.lower() for x in emails_in(typed))
+    allowed.update(x.lower() for x in emails_in(typed + "\n" + saved))
     found = emails_in(email["to"])
     to = found[0] if found else ""
     if to and to.lower() not in allowed:

@@ -91,6 +91,11 @@
   .msgActions button { padding: 2px 8px; font-size: 12px; color: var(--muted); border-color: transparent; }
   .msgActions button:hover { color: var(--fg); }
   .msgActions button.move { color: var(--fg); border-color: var(--border); }
+  .askForm fieldset { border: 1px solid var(--border); border-radius: 6px; margin: 6px 0; padding: 6px 8px; }
+  .askForm legend { padding: 0 4px; }
+  .askForm label { display: block; margin: 2px 0; }
+  .askForm input[type=text] { width: 100%; box-sizing: border-box; margin-top: 4px; }
+  .askForm button { margin-top: 4px; }
   .toPick { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
   .toPick[hidden] { display: none; }
   .toPick button { padding: 2px 8px; font-size: 12px; overflow-wrap: anywhere; text-align: left; }
@@ -252,7 +257,7 @@
         <li>Ask questions in the chat, or press <b>Draft email</b>. You can also ask for an email in the chat in your own words, e.g. "Write an email to…" or, once there is a draft, "Make it shorter".</li>
         <li>Check the To address. If it's empty, pick one of the addresses shown under it.</li>
         <li>If the email sounds stiff, press <b>Humanize</b> (free mode), or retype the phrases listed under the body.</li>
-        <li><b>Paid mode</b> (in Settings): before an email is written, the assistant looks up advice from the web for that kind of email (for example a thank-you after an interview). The first email of a new kind is researched first; later emails of that kind reuse the saved advice. Open <b>Web advice used</b> under the draft to see the advice and its web pages. If a fact only you know is missing, the assistant asks in the chat: answer there, or press <b>Just write it</b>. Facts about you come only from you (the chat, your files and saved info); the web page and the web advice are only context. After writing, every claim about you is checked against your own words, and anything you never said is rewritten or removed (the status line says what). Requests are checked for harmful content, and hidden instructions to the AI in the page, CV or cover letters are cut out. The email is written to sound like a person from the start, with advice on natural writing from the web, so paid mode has no Humanize button.</li>
+        <li><b>Paid mode</b> (in Settings): before an email is written, the assistant looks up advice from the web for that kind of email (for example a thank-you after an interview). The first email of a new kind is researched first; later emails of that kind reuse the saved advice. Open <b>Web advice used</b> under the draft to see the advice and its web pages. If a fact only you know is missing, the assistant asks with a short form in the chat: fill it in and press <b>Write email</b> (choose <b>Skip</b>, or leave a field empty, to leave that out), or press <b>Just write it</b>. Facts about you come only from you (the chat, your files and saved info); the web page and the web advice are only context. While writing, the assistant must back every sentence with your own words or the page: code checks that those words exist, a second AI checks that the sentence says no more than they do, and what its source does not support is removed (the status line says what). Requests are checked for harmful content, and hidden instructions to the AI in the page, CV or cover letters are cut out. The email is written to sound like a person from the start, with advice on natural writing from the web, so paid mode has no Humanize button.</li>
         <li>Send it with <b>Open in Gmail</b>, <b>Open in mail app</b> or <b>Copy</b>. Nothing is ever sent by itself.</li>
       </ol>
       <h2>The assistant's memory</h2>

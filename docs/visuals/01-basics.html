@@ -1,0 +1,618 @@
+<title>Basics: Requests, Tokens, Tools</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one teaching screen at a time. Map strip on top, then lead text, a stage where the mechanism runs, then code with piece-by-piece notes, then controls. */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --ink:#16202a; --muted:#56616e; --line:#d6dce3;
+  --browser:#2a62c9; --server:#0d7a60; --ai:#a4520f; --bad:#c0322b; --good:#1c7a3b;
+  --code-bg:#eef1f5; --hl:#fff0b8; --hl-ink:#16202a;
+  --f-head:"Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --f-body:"IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1318; --surface:#151c24; --ink:#e5eaf0; --muted:#9aa6b3; --line:#2a3441;
+  --browser:#78a3f2; --server:#43c4a0; --ai:#e8a062; --bad:#f2766d; --good:#62d087;
+  --code-bg:#1a222c; --hl:#4b4119; --hl-ink:#f5ecd0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1318; --surface:#151c24; --ink:#e5eaf0; --muted:#9aa6b3; --line:#2a3441;
+  --browser:#78a3f2; --server:#43c4a0; --ai:#e8a062; --bad:#f2766d; --good:#62d087;
+  --code-bg:#1a222c; --hl:#4b4119; --hl-ink:#f5ecd0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:12px 28px}
+.wrap{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(1.35rem,3.2vw,1.85rem)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+p{margin:0}
+/* map strip */
+.map{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin:0;list-style:none;padding-left:0}
+.map li{flex:1 0 auto;min-width:84px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:.78rem;color:var(--muted);background:var(--surface)}
+.map li b{display:block;font-family:var(--f-head);font-size:.95rem;color:var(--ink)}
+.map li.now{border-color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink);color:var(--ink)}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between}
+.eyebrow{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted)}
+.lead{display:flex;flex-direction:column;gap:8px;max-width:68ch}
+.lead ul{margin:0;padding-left:1.2em}
+.term{border-left:3px solid var(--line);padding-left:10px;color:var(--muted);font-size:.93rem}
+.term b{color:var(--ink)}
+/* stage */
+#stage{position:relative;overflow:hidden;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;min-height:150px}
+.step{opacity:.0;transform:translateY(6px);transition:opacity .45s, transform .45s}
+.step.on{opacity:1;transform:none}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,.8fr) minmax(0,1fr) minmax(40px,.8fr) minmax(0,1fr);align-items:center;gap:6px}
+.flow.two{grid-template-columns:minmax(0,1fr) minmax(60px,1.2fr) minmax(0,1fr)}
+.node{border:2px solid var(--c);background:color-mix(in srgb, var(--c) 9%, var(--surface));border-radius:8px;padding:10px;min-width:0;text-align:center}
+.node b{display:block;font-family:var(--f-head);font-size:1rem}
+.node small{display:block;color:var(--muted);font-size:.78rem;overflow-wrap:anywhere}
+.node .st{font-family:var(--f-mono);font-size:.75rem;margin-top:4px;color:var(--c)}
+.browser{--c:var(--browser)} .server{--c:var(--server)} .ai{--c:var(--ai)} .web{--c:var(--muted)}
+.link{position:relative;height:2px;background:var(--line);transition:background .4s}
+.link .lbl{position:absolute;left:50%;top:8px;transform:translateX(-50%);font-size:.72rem;white-space:nowrap;color:var(--muted);opacity:0;transition:opacity .4s}
+.link.on{background:var(--ink)} .link.on .lbl{opacity:1;color:var(--ink)}
+.pkt{position:absolute;left:0;top:0;z-index:5;font-family:var(--f-mono);font-size:.74rem;padding:3px 8px;border-radius:99px;background:var(--ink);color:var(--bg);white-space:nowrap;pointer-events:none}
+.pkt.ai{background:var(--ai);color:var(--surface)} .pkt.server{background:var(--server);color:var(--surface)} .pkt.bad{background:var(--bad);color:var(--surface)} .pkt.browser{background:var(--browser);color:var(--surface)}
+.cap{margin-top:14px;font-size:.92rem;color:var(--muted);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;justify-content:center}
+.chip{font-family:var(--f-mono);font-size:.76rem;border:1px solid var(--server);color:var(--server);border-radius:5px;padding:2px 7px}
+/* json */
+.json{font-family:var(--f-mono);font-size:.8rem;display:flex;flex-direction:column;gap:5px}
+.jl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:4px 14px;align-items:start}
+.jl .k{overflow-wrap:anywhere;background:var(--code-bg);border-radius:4px;padding:3px 7px}
+.jl .n{font-family:var(--f-body);font-size:.85rem;color:var(--muted)}
+.jk{color:var(--browser)} .js{color:var(--server)} .jn{color:var(--ai)}
+/* tables */
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.85rem;transition:background .4s,border-color .4s}
+.row .ans{font-family:var(--f-mono);font-size:.78rem;overflow-wrap:anywhere}
+.badge{display:inline-block;font-family:var(--f-mono);font-size:.75rem;font-weight:600;border-radius:4px;padding:1px 6px;margin-right:6px;color:var(--surface)}
+.b200{background:var(--good)} .b4xx{background:var(--bad)}
+.row.refused{border-color:var(--bad);background:color-mix(in srgb, var(--bad) 8%, var(--surface))}
+.row.refused .req{text-decoration:line-through;text-decoration-color:var(--bad)}
+/* messages */
+.msgs{display:flex;flex-direction:column;gap:6px}
+.msg{display:flex;gap:8px;align-items:flex-start;font-size:.85rem;min-width:0}
+.role{flex:0 0 74px;font-family:var(--f-mono);font-size:.72rem;text-align:center;border-radius:4px;padding:2px 0;color:var(--surface)}
+.r-system{background:var(--muted)} .r-user{background:var(--browser)} .r-assistant{background:var(--ai)}
+.msg span:last-child{min-width:0;overflow-wrap:anywhere}
+.twocol{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.box{border:1px dashed var(--line);border-radius:8px;padding:10px}
+.box h4{margin:0 0 8px;font-family:var(--f-head);font-size:.9rem}
+.counter{font-family:var(--f-mono);font-size:.85rem;margin-top:8px}
+/* scale */
+.scale{position:relative;height:var(--h,220px);margin:6px 0 4px}
+.axis{position:absolute;left:0;right:0;bottom:22px;height:1px;background:var(--line)}
+.tick{position:absolute;bottom:4px;font-size:.7rem;color:var(--muted);transform:translateX(-50%);font-family:var(--f-mono)}
+.guess{position:absolute;top:0;bottom:22px;width:2px;background:var(--ink)}
+.guess span{position:absolute;top:-2px;left:6px;font-size:.72rem;white-space:nowrap;font-family:var(--f-mono)}
+.dotrow{position:absolute;left:0;right:0;height:24px}
+.dot{position:absolute;top:6px;width:12px;height:12px;border-radius:50%;background:var(--browser);transform:translateX(-50%);transition:left 1s ease-out}
+.dotrow .dl{position:absolute;font-size:.74rem;white-space:nowrap;top:3px;color:var(--muted)}
+/* window bar */
+.wbar{display:flex;height:38px;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:10px 0}
+.seg{height:100%;transition:width 1s ease;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:var(--surface);overflow:hidden;white-space:nowrap}
+.s-ans{background:var(--ai)} .s-oth{background:var(--muted)} .s-page{background:var(--browser)} .s-free{background:transparent;color:var(--muted)}
+.calc{font-family:var(--f-mono);font-size:.82rem;display:flex;flex-direction:column;gap:4px}
+.toggle{display:flex;gap:6px;flex-wrap:wrap}
+.toggle button{font:inherit;font-size:.8rem;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:3px 10px;cursor:pointer}
+.toggle button[aria-pressed="true"]{border-color:var(--ink);font-weight:600}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:.75rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+/* memory bars */
+.mrow{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;font-size:.82rem;margin:6px 0}
+.mtrack{position:relative;height:22px;background:var(--code-bg);border-radius:4px}
+.mfill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:var(--good);transition:width 1s ease;display:flex;align-items:center;justify-content:flex-end;padding-right:6px;font-size:.72rem;color:var(--surface);white-space:nowrap}
+.mfill.over{background:repeating-linear-gradient(45deg,var(--bad) 0 6px,color-mix(in srgb,var(--bad) 70%,var(--surface)) 6px 12px)}
+.vline{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.vline span{position:absolute;top:-16px;left:-20px;font-size:.68rem;font-family:var(--f-mono);white-space:nowrap}
+/* lanes */
+.lanes{display:flex;flex-direction:column;gap:14px}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr) auto minmax(0,.8fr);gap:8px;align-items:center}
+.lane .arrow{color:var(--muted);font-size:1.1rem}
+.card{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font-size:.8rem;min-width:0;overflow-wrap:anywhere}
+.card.user{border-color:var(--browser)} .card.reply{border-color:var(--ai);font-family:var(--f-mono);font-size:.74rem} .card.dest{border-color:var(--server);text-align:center;font-weight:600}
+.timeline{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
+.timeline li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;font-size:.86rem}
+.timeline .num{width:24px;height:24px;border-radius:50%;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-family:var(--f-mono)}
+.timeline li.bad .num{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.timeline li.good .num{background:var(--good);border-color:var(--good);color:var(--surface)}
+.set{font-family:var(--f-mono);font-size:.78rem;background:var(--code-bg);padding:2px 6px;border-radius:4px;overflow-wrap:anywhere}
+.mark{background:var(--hl);color:var(--hl-ink);border-radius:3px;padding:0 2px}
+/* code */
+.codearea{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.codewrap{min-width:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--code-bg)}
+.codehead{font-family:var(--f-mono);font-size:.74rem;padding:5px 10px;border-bottom:1px solid var(--line);color:var(--muted);background:var(--surface)}
+pre.code{margin:0;overflow-x:auto;padding:8px 0;font-family:var(--f-mono);font-size:.76rem;line-height:1.55}
+pre.code .ln{display:block;padding:0 10px;white-space:pre;transition:background .3s}
+pre.code .ln::before{content:attr(data-n);display:inline-block;width:3.2ch;margin-right:1.2ch;color:var(--muted);text-align:right}
+pre.code .ln.hl{background:var(--hl);color:var(--hl-ink)}
+.pieces{margin:0;padding-left:1.3em;display:flex;flex-direction:column;gap:6px;font-size:.9rem}
+.pieces li{cursor:pointer;opacity:.55;transition:opacity .3s}
+.pieces li.on,.pieces li:hover{opacity:1}
+/* connect + check */
+.conn{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.conn div{border:1px solid var(--line);border-radius:8px;padding:10px;font-size:.86rem}
+.conn b{font-family:var(--f-head)}
+.check{border:2px solid var(--ink);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.check button,.ctrl button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 14px}
+.check button{align-self:flex-start;font-size:.85rem}
+.src{font-size:.78rem;color:var(--muted)}
+/* controls */
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrl .grow{flex:1}
+.ctrl button.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--muted);background:transparent}
+.dots button.now{background:var(--ink);border-color:var(--ink)}
+button:focus-visible,.pieces li:focus-visible{outline:2px solid var(--browser);outline-offset:2px}
+@media (max-width:640px){
+  .flow,.flow.two{grid-template-columns:minmax(0,1fr)}
+  .link{height:34px;width:2px;margin:0 auto}
+  .link .lbl{left:12px;top:50%;transform:translateY(-50%)}
+  .jl,.twocol,.codearea{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:minmax(0,1fr)}
+  .lane{grid-template-columns:minmax(0,1fr)}
+  .lane .arrow{transform:rotate(90deg);justify-self:center}
+  .mrow{grid-template-columns:minmax(0,1fr)}
+  .dots{order:-1;width:100%;justify-content:center}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <ol class="map" aria-label="All visuals">
+    <li class="now" aria-current="step"><b>1 Basics</b>requests, tokens, tools</li>
+    <li><b>2 Story</b>how it was built</li>
+    <li><b>3 System</b>parts and paths</li>
+    <li><b>4 Workflows</b>each flow</li>
+    <li><b>5 Concepts</b>5a to 5k</li>
+    <li><b>6 Decisions</b>why this way</li>
+    <li><b>7 Own it</b>interview prep</li>
+  </ol>
+  <div class="top">
+    <span class="eyebrow" id="where"></span>
+    <div class="tags" id="tags"></div>
+  </div>
+  <h2 id="title"></h2>
+  <div class="lead" id="lead"></div>
+  <div id="stage" aria-live="polite"></div>
+  <div id="codearea"></div>
+  <div class="ctrl">
+    <button id="back" aria-label="Back (left arrow)">← Back</button>
+    <button id="replay" aria-label="Replay this screen (R)">↻ Replay</button>
+    <div class="grow"></div>
+    <div class="dots" id="dots" aria-label="Screens"></div>
+    <button id="next" class="primary" aria-label="Next (right arrow)">Next →</button>
+  </div>
+</div>
+
+<script>
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage = document.getElementById('stage');
+let run = 0, cur = 0;
+const STOP = 'stop';
+function guard(my){ if (my !== run) throw STOP; }
+function wait(ms){ const my = run; return new Promise((res, rej) => setTimeout(() => my === run ? res() : rej(STOP), RM ? 0 : ms)); }
+const $ = (s) => stage.querySelector(s);
+const $$ = (s) => [...stage.querySelectorAll(s)];
+async function on(s, ms = 650){ const el = typeof s === 'string' ? $(s) : s; el.classList.add('on'); await wait(ms); return el; }
+async function fly(label, from, to, cls = '', ms = 1100){
+  const my = run;
+  const st = stage.getBoundingClientRect(), a = $(from).getBoundingClientRect(), b = $(to).getBoundingClientRect();
+  const p = document.createElement('div'); p.className = 'pkt ' + cls; p.textContent = label; stage.appendChild(p);
+  const w = p.offsetWidth, h = p.offsetHeight;
+  const clampX = (x) => Math.max(0, Math.min(x, st.width - w));
+  const x1 = clampX(a.left + a.width / 2 - st.left - w / 2), y1 = a.top + a.height / 2 - st.top - h / 2;
+  const x2 = clampX(b.left + b.width / 2 - st.left - w / 2), y2 = b.top + b.height / 2 - st.top - h / 2;
+  const an = p.animate([{ transform: `translate(${x1}px,${y1}px)` }, { transform: `translate(${x2}px,${y2}px)` }], { duration: RM ? 0 : ms, easing: 'ease-in-out', fill: 'forwards' });
+  await an.finished.catch(() => {}); guard(my);
+  p.remove();
+}
+function count(el, from, to, ms = 900, suffix = ''){
+  const my = run; const e = typeof el === 'string' ? $(el) : el;
+  return new Promise((res, rej) => {
+    if (RM) { e.textContent = to.toLocaleString('en-US') + suffix; return res(); }
+    const t0 = performance.now();
+    function f(t){ if (my !== run) return rej(STOP); const k = Math.min(1, (t - t0) / ms); e.textContent = Math.round(from + (to - from) * k).toLocaleString('en-US') + suffix; k < 1 ? requestAnimationFrame(f) : res(); }
+    requestAnimationFrame(f);
+  });
+}
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/* ---------- the screens ---------- */
+const S = [];
+
+S.push({ title: 'Three ideas carry the whole project', tags: ['LLM integration', 'Tool calling'],
+  lead: `<p>Your project has three parts. The <b>browser panel</b>, the <b>Python server</b> on your laptop, and an <b>AI model</b>.</p>
+  <p>Three ideas explain how they talk to each other. Press Replay to watch them in order.</p>
+  <ul><li><b>A request with JSON</b>: how the panel talks to the server.</li>
+  <li><b>An LLM chat API</b>: how the server talks to the AI model.</li>
+  <li><b>Tool calling</b>: how the model says "write an email" without writing it in the chat.</li></ul>`,
+  stage: `<div class="flow">
+    <div class="node browser" id="n1"><b>Browser panel</b><small>src/ · JavaScript</small></div>
+    <div class="link" id="l1"><span class="lbl">1 · request + JSON</span></div>
+    <div class="node server" id="n2"><b>Python server</b><small>server/ · 127.0.0.1:8765</small></div>
+    <div class="link" id="l2"><span class="lbl">2 · chat API</span></div>
+    <div class="node ai" id="n3"><b>AI model</b><small>Ollama qwen3:8b, or an online service</small></div>
+  </div>
+  <p class="cap step" id="c1">1 · You type "ping lena about the deadline for me" and press Send. The panel sends the page, your message and the chat to the server.</p>
+  <p class="cap step" id="c2">2 · The server writes the full instructions and asks the AI model. The panel is still waiting.</p>
+  <p class="cap step" id="c3">3 · The model's reply is a tool call: <code>write_email</code>. It goes back to the server, not to the panel.</p>
+  <p class="cap step" id="c4">4 · The server checks the email (is the recipient really on the page?). Only now does it reply to the panel.</p>`,
+  async play(){
+    await on('#l1', 200); await on('#c1', 200); await fly('request', '#n1', '#n2', 'browser');
+    await on('#l2', 200); await on('#c2', 200); await fly('messages', '#n2', '#n3', 'server');
+    await on('#c3', 300); await fly('write_email', '#n3', '#n2', 'ai', 1300);
+    await on('#c4', 300); await wait(600); await fly('email', '#n2', '#n1', 'server');
+  } });
+
+S.push({ title: 'A request goes out, a response comes back', tags: ['Web APIs'],
+  lead: `<p>When you press Send, the panel asks the server to do the work. That question is a <b>request</b>. The server's answer is a <b>response</b>.</p>
+  <p class="term"><b>Server</b>: a program that waits for requests and answers them.<br><b>127.0.0.1</b>: the address that means "this computer".<br><b>Port 8765</b>: the number of the door the server listens on.<br><b>Endpoint</b>: one path on the server that does one job, like <code>/chat</code>.</p>`,
+  stage: `<div class="flow two">
+    <div class="node browser" id="n1"><b>Browser panel</b><small>you pressed Send</small></div>
+    <div class="link on" id="l1"></div>
+    <div class="node server" id="n2"><b>Python server</b><small>127.0.0.1:8765</small><div class="st" id="st">waiting</div></div>
+  </div>
+  <div class="chips step" id="eps"><span class="chip">/chat</span><span class="chip">/draft</span><span class="chip">/humanize</span><span class="chip">/check</span><span class="chip">/email-from-text</span><span class="chip">/page-plan</span><span class="chip">/files/read</span><span class="chip">/health</span></div>
+  <p class="cap step" id="cap">The server has 8 endpoints. Every button in the panel uses one of them.</p>`,
+  code: { file: 'src/server.js', start: 37, src: `    res = await fetch(SERVER_URL + path, init);`,
+    notes: [[37, '<code>fetch</code> is the browser\'s function that sends a request.'],
+      [37, '<code>SERVER_URL + path</code> becomes <code>"http://127.0.0.1:8765" + "/chat"</code>. SERVER_URL is set in src/config.js.'],
+      [37, '<code>init</code> holds the method (POST, which means "here is data, process it") and the JSON body.'],
+      [37, '<code>await</code> means: wait here until the response arrives, then go on.']] },
+  async play(){
+    await wait(300); await fly('POST /chat', '#n1', '#n2', 'browser');
+    $('#st').textContent = 'asking the AI…'; await wait(1200);
+    $('#st').textContent = 'done'; await fly('200 OK + reply', '#n2', '#n1', 'server');
+    await on('#eps', 500); await on('#cap', 300);
+  } });
+
+S.push({ title: 'JSON is the shape of the data', tags: ['Web APIs'],
+  lead: `<p>The request carries its data as <b>JSON</b>: a text format with names in quotes, values, lists in <code>[ ]</code> and groups in <code>{ }</code>. Python reads JSON as a dict.</p>
+  <p>This is the real body the panel sends to <code>/chat</code> for the test job page. Long texts are shortened with "…".</p>`,
+  stage: `<div class="json">
+    <div class="jl step"><div class="k"><span class="jk">"settings"</span>: { <span class="jk">"baseUrl"</span>: <span class="js">"http://localhost:11434/v1"</span>, <span class="jk">"model"</span>: <span class="js">"qwen3:8b"</span>, <span class="jk">"apiKey"</span>: <span class="js">""</span>, <span class="jk">"profile"</span>: <span class="js">"Name: Sam Okafor…"</span> }</div><div class="n">Which AI to use, and your saved info. Ollama needs no API key.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"ctxWindow"</span>: <span class="jn">16384</span></div><div class="n">How many tokens the model can hold. Screen 7 explains it.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"page"</span>: { <span class="jk">"title"</span>: <span class="js">"Junior Software Engineer (Robotics) – Nordwind Robotics"</span>, <span class="jk">"url"</span>: <span class="js">"https://nordwind.example/jobs/42"</span>, <span class="jk">"text"</span>: <span class="js">"Careers at Nordwind Robotics…"</span>, <span class="jk">"emails"</span>: [<span class="js">"jobs@nordwind.example"</span>] }</div><div class="n">The open tab. The panel read it and found one real address.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"messages"</span>: [ { <span class="jk">"role"</span>: <span class="js">"user"</span>, <span class="jk">"content"</span>: <span class="js">"ping lena about the deadline for me"</span> } ]</div><div class="n">The chat so far.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"draft"</span>: { <span class="jk">"to"</span>: <span class="js">""</span>, <span class="jk">"subject"</span>: <span class="js">""</span>, <span class="jk">"body"</span>: <span class="js">""</span> }</div><div class="n">The email box. Empty here.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"files"</span>: [ { <span class="jk">"name"</span>: <span class="js">"cv.pdf"</span>, <span class="jk">"kind"</span>: <span class="js">"cv"</span>, <span class="jk">"text"</span>: <span class="js">"Sam Okafor – CV…"</span> } ]</div><div class="n">Saved files, as text.</div></div>
+    <div class="jl step"><div class="k"><span class="jk">"text"</span>: <span class="js">"ping lena about the deadline for me"</span></div><div class="n">The new message.</div></div>
+  </div>
+  <p class="cap step" id="cap">The server keeps none of this. The panel sends all of it with every request.</p>`,
+  code: { file: 'src/server.js', start: 24, src: `  return {
+    settings: { baseUrl: s.baseUrl, apiKey: s.apiKey, model: s.model, temperature: s.temperature, maxPage: s.maxPage, profile: s.profile },
+    ctxWindow: ctxWindow(),
+    page: { title: p.title, url: p.url, text: p.text, emails: p.emails },
+    messages: convo.messages.map((m) => ({ role: m.role, content: m.content })),
+    draft: draft || convo.draft,
+    files: state.files.map((f) => ({ name: f.name, kind: f.kind, text: f.text }))
+  };`,
+    notes: [[[24, 31], 'This function, <code>requestContext</code>, builds the body you just saw, from what the panel holds in memory.'],
+      [25, 'Names like <code>baseUrl</code> are written in camelCase (each new word starts with a capital). Python writes <code>base_url</code>. Visual 5a shows how the server translates.'],
+      [28, '<code>.map</code> makes a new list: for each message, keep only its role and content.']] },
+  async play(){ for (const el of $$('.jl')) await on(el, 700); await on('#cap', 200); } });
+
+S.push({ title: 'Every response has a status code', tags: ['Web APIs', 'Safety in code'],
+  lead: `<p>A <b>status code</b> is a number in the response that says how it went.</p>
+  <p class="term"><b>200</b>: OK.<br><b>400</b>: the request was wrong.<br><b>403</b>: refused, you may not do this.</p>
+  <p>Watch three real requests. Rows 2 and 3 are refused, for different reasons.</p>`,
+  stage: `<div class="rows">
+    <div class="row step" id="r1"><span class="req"><b>Panel</b> → server<br><code>POST /chat</code></span><span class="mono">Origin: chrome-extension://…</span><span class="ans" id="a1"></span></div>
+    <div class="row step" id="r2"><span class="req"><b>A web page</b> → server<br><code>POST /chat</code></span><span class="mono">Origin: https://some-page.example</span><span class="ans" id="a2"></span></div>
+    <div class="row step" id="r3"><span class="req"><b>Server</b> → Ollama<br><code>phi3</code> with a tool</span><span class="mono">tools: [write_email]</span><span class="ans" id="a3"></span></div>
+  </div>
+  <p class="cap step" id="cap">Row 3 was sent to Ollama on 26 Nov. Screen 10 shows what the server does next.</p>`,
+  code: { file: 'server/main.py', start: 29, src: `@app.middleware("http")
+async def only_the_extension(request: Request, call_next):
+    # A web page in the browser could also send requests to this computer; those carry the page's origin and are refused.
+    origin = request.headers.get("origin")
+    if origin and not origin.startswith("chrome-extension://"):
+        return JSONResponse({"error": {"kind": "request", "text": "Only the extension may use this server."}}, status_code=403)
+    return await call_next(request)`,
+    notes: [[29, 'A <b>middleware</b> is code that runs before every endpoint. This one is the guard.'],
+      [32, 'The browser adds an <code>origin</code> header to every request. It names who sent it: the extension, or a web site.'],
+      [[33, 34], 'Any origin that is not the extension gets 403 and never reaches <code>/chat</code>.'],
+      [35, 'Otherwise the request goes on to its endpoint.']] },
+  async play(){
+    await on('#r1', 500); $('#a1').innerHTML = '<span class="badge b200">200</span>OK, reply as JSON'; await wait(900);
+    await on('#r2', 500); $('#a2').innerHTML = '<span class="badge b4xx">403</span>"Only the extension may use this server."'; $('#r2').classList.add('refused'); await wait(1100);
+    await on('#r3', 500); $('#a3').innerHTML = '<span class="badge b4xx">400</span>"registry.ollama.ai/library/phi3:latest does not support tools"'; $('#r3').classList.add('refused'); await wait(700);
+    await on('#cap', 200);
+  } });
+
+S.push({ title: 'The model remembers nothing', tags: ['LLM integration'],
+  lead: `<p>An <b>LLM chat API</b> takes a list of messages and returns one new message. It keeps nothing between calls.</p>
+  <p>So the app sends the whole chat again every time. That is why the chat looks like it remembers.</p>
+  <p class="term"><b>system</b>: the rules, the page, your saved info and CV.<br><b>user</b>: what you typed.<br><b>assistant</b>: the model's earlier replies.</p>`,
+  stage: `<div class="twocol">
+    <div class="box"><h4 id="turn">Turn 1: sent to the model</h4><div class="msgs" id="list"></div><div class="counter">messages sent: <b id="cnt">0</b></div></div>
+    <div class="box"><h4>The model's reply</h4><div class="msgs" id="reply"></div></div>
+  </div>`,
+  code: { file: 'server/prompts.py', start: 132, src: `def build_messages(ctx, mode="email"):
+    page_text = fit_page(ctx.page.text, page_plan(ctx, mode)["limit"])
+    return [{"role": "system", "content": system_text(ctx, mode, page_text)}] + \\
+        [{"role": m.role, "content": m.content} for m in ctx.messages]`,
+    notes: [[132, '<code>ctx</code> is the request you saw on screen 3. <code>mode</code> says which rules to use.'],
+      [133, 'First the page is cut to fit the window (screen 7).'],
+      [134, 'Message 1 is always the system message: rules plus page plus saved info plus CV. For the test page it is 3,140 characters.'],
+      [135, 'Then every chat message follows, in order.']] },
+  async play(){
+    const L = $('#list'), R = $('#reply');
+    const add = async (box, role, text) => { const d = document.createElement('div'); d.className = 'msg step'; d.innerHTML = `<span class="role r-${role}">${role}</span><span>${esc(text)}</span>`; box.appendChild(d); await wait(30); d.classList.add('on'); await wait(650); };
+    await add(L, 'system', 'You are a careful assistant… <web_page> Careers at Nordwind Robotics… </web_page> <saved_info>… <cv>…  (3,140 characters)');
+    await add(L, 'user', 'ei job er salary koto?'); $('#cnt').textContent = '2';
+    await wait(500); await add(R, 'assistant', 'The job offers a salary of 52,000–58,000 EUR per year.');
+    await wait(900);
+    $('#turn').textContent = 'Turn 2: sent to the model'; R.innerHTML = '';
+    for (const m of $$('#list .msg')) m.style.opacity = .55;
+    await wait(400);
+    await add(L, 'assistant', 'The job offers a salary of 52,000–58,000 EUR per year.');
+    await add(L, 'user', 'ping lena about the deadline for me'); await count('#cnt', 2, 4, 500);
+    for (const m of $$('#list .msg')) m.style.opacity = 1;
+  } });
+
+S.push({ title: 'Models read tokens, not letters', tags: ['LLM integration'],
+  lead: `<p>A <b>token</b> is a piece of text, often part of a word. The model reads and counts tokens. Its memory size and online prices are in tokens.</p>
+  <p>Each model splits text its own way. So the server can only estimate tokens before it sends. It uses one rule: <b>3.5 characters per token</b>.</p>
+  <p>The dots show real counts, measured with qwen3:8b in Ollama on 26 Nov. Dots left of the line need more tokens than the rule assumes.</p>`,
+  stage: `<div class="scale" style="--h:200px" id="sc">
+    <div class="axis"></div>
+    <div class="guess" style="left:40%"><span>config.py: 3.5</span></div>
+  </div>
+  <p class="cap step" id="cap">English: 3.75 to 4.4 characters per token, so the rule is safe. The short German and Banglish lines: 3.1 to 3.2, so for them the rule guesses a little low.</p>`,
+  code: { file: 'server/config.py', start: 4, src: `ANSWER_ROOM_TOKENS = 1000   # part of the context window kept free for the reply
+CHARS_PER_TOKEN = 3.5       # on the safe side: German text and numbers need more tokens than English`,
+    notes: [[5, 'One number for every model and language. It turns characters into an estimated token count.'],
+      [5, 'The comment says "safe side". The measurement shows it is safe for English text and slightly low for short German text.'],
+      [4, 'After a reply, the AI service reports the exact count (<code>prompt_tokens</code>). The memory bar uses that exact number.']] },
+  async play(){
+    const sc = $('#sc'); const lo = 2.5, hi = 5;
+    const X = (v) => ((v - lo) / (hi - lo) * 100);
+    [2.5, 3, 3.5, 4, 4.5, 5].forEach((v) => { const t = document.createElement('div'); t.className = 'tick'; t.style.left = X(v) + '%'; t.textContent = v; sc.appendChild(t); });
+    const data = [['"ping lena about the deadline for me"', 35, 8], ['"ei job er salary koto?"', 22, 7], ['"Schreib mir eine Bewerbungsmail."', 32, 10], ['the test job page (English)', 476, 127], ['the email rules (English)', 4104, 949]];
+    let y = 22;
+    for (const [label, ch, tk] of data) {
+      const r = ch / tk; const row = document.createElement('div'); row.className = 'dotrow'; row.style.top = y + 'px';
+      row.innerHTML = `<div class="dot" style="left:0%"></div><div class="dl"></div>`; sc.appendChild(row);
+      await wait(60);
+      const dot = row.querySelector('.dot'); dot.style.left = X(r) + '%';
+      const dl = row.querySelector('.dl'); const right = X(r) < 55;
+      dl.style[right ? 'left' : 'right'] = right ? `calc(${X(r)}% + 12px)` : `calc(${100 - X(r)}% + 12px)`;
+      dl.textContent = `${label}: ${ch.toLocaleString('en-US')} chars ÷ ${tk} tokens = ${r.toFixed(2)}`;
+      if (r < 3.5) dot.style.background = 'var(--bad)';
+      y += 30; await wait(1000);
+    }
+    await on('#cap', 200);
+  } });
+
+S.push({ title: 'Everything shares one window', tags: ['LLM integration', 'Local LLM deployment'],
+  lead: `<p>The <b>context window</b> is the most tokens a model can hold at once. The rules, the page, the chat and the answer all share it.</p>
+  <p>The server works out how much of the page fits. Then it sends the smaller of two numbers: that room, or your Max page size (30,000 characters by default).</p>`,
+  stage: `<div class="toggle" role="group" aria-label="Window size"><button id="w16" aria-pressed="true">Window 16,384 tokens</button><button id="w4" aria-pressed="false">Window 4,096 tokens</button></div>
+  <div class="wbar" id="bar"><div class="seg s-ans" id="g1" style="width:0"></div><div class="seg s-oth" id="g2" style="width:0"></div><div class="seg s-page" id="g3" style="width:0"></div><div class="seg s-free" id="g4" style="width:100%"></div></div>
+  <div class="legend"><span><i class="s-ans"></i>room for the answer</span><span><i class="s-oth"></i>rules, saved info, CV, chat</span><span><i class="s-page"></i>page</span><span><i style="border:1px solid var(--line)"></i>unused</span></div>
+  <div class="calc" id="calc" style="margin-top:10px"></div>`,
+  code: { file: 'server/prompts.py', start: 118, src: `    others = u16len(system_text(ctx, mode, "")) + sum(u16len(m.content) for m in ctx.messages)
+    room = math.floor((win - ANSWER_ROOM_TOKENS) * CHARS_PER_TOKEN) - others
+    return {"limit": max(0, room), "by_window": True} if room < limit else {"limit": limit, "by_window": False}`,
+    notes: [[118, '<code>others</code>: the length of everything except the page. For the test case: 2,699 characters, measured with this code.'],
+      [119, '<code>room</code>: window minus 1,000 tokens for the answer, turned into characters with 3.5, minus <code>others</code>.'],
+      [120, 'The smaller number wins. <code>by_window</code> tells the panel whether the window was the limit, so its status line can say so.']] },
+  async play(){
+    const calc = $('#calc');
+    const show = async (win) => {
+      $('#w16').setAttribute('aria-pressed', win === 16384); $('#w4').setAttribute('aria-pressed', win === 4096);
+      const room = Math.floor((win - 1000) * 3.5) - 2699, page = Math.min(room, 30000);
+      calc.innerHTML = '';
+      const line = async (h) => { const d = document.createElement('div'); d.className = 'step'; d.innerHTML = h; calc.appendChild(d); await wait(20); d.classList.add('on'); await wait(800); };
+      $('#g1').style.width = (1000 / win * 100) + '%'; $('#g1').textContent = '1,000';
+      await line(`(${win.toLocaleString('en-US')} − 1,000) × 3.5 = <b>${Math.floor((win - 1000) * 3.5).toLocaleString('en-US')}</b> characters of room`);
+      const oth = 2699 / 3.5 / win * 100; $('#g2').style.width = oth + '%';
+      await line(`− 2,699 for everything else = <b>${room.toLocaleString('en-US')}</b> left for the page`);
+      const pg = page / 3.5 / win * 100; $('#g3').style.width = pg + '%'; $('#g3').textContent = page.toLocaleString('en-US') + ' chars';
+      $('#g4').style.width = Math.max(0, 100 - (1000 / win * 100) - oth - pg) + '%';
+      await line(room < 30000 ? `${room.toLocaleString('en-US')} is smaller than 30,000, so the page is cut at <b>${room.toLocaleString('en-US')}</b> characters, and the AI is told "the rest was left out".`
+        : `30,000 (Max page size) is smaller, so the page gets up to <b>30,000</b> characters.`);
+    };
+    $('#w16').onclick = () => { run++; show(16384).catch(() => {}); };
+    $('#w4').onclick = () => { run++; show(4096).catch(() => {}); };
+    await show(16384); await wait(1400); await show(4096);
+  } });
+
+S.push({ title: 'One request shape, many AI services', tags: ['LLM integration', 'LangChain'],
+  lead: `<p>Most AI services accept the same request shape, first made by OpenAI. It is called <b>OpenAI-compatible</b>.</p>
+  <p>The server sends <code>POST {Base URL}/chat/completions</code> with the model name and the messages. Only the Base URL, the model and the API key change between services.</p>`,
+  stage: `<div class="twocol">
+    <div class="box" id="body"><h4>Request body</h4><div class="json"><div class="k mono" style="overflow-wrap:anywhere">{ <span class="jk">"model"</span>: <span class="js">"qwen3:8b"</span>,<br>&nbsp;&nbsp;<span class="jk">"messages"</span>: [ system, user ],<br>&nbsp;&nbsp;<span class="jk">"tools"</span>: [ write_email ] }</div></div></div>
+    <div class="rows" id="dests">
+      <div class="row step" id="d1" style="grid-template-columns:1fr"><span><b>Ollama</b> · <code>http://localhost:11434/v1</code><br><small>on your laptop, free, no key · <b>tested with real requests</b></small></span></div>
+      <div class="row step" id="d2" style="grid-template-columns:1fr"><span><b>OpenRouter, Groq, Gemini, Mistral, OpenAI</b><br><small>online, needs an API key · request format checked in tests, no real request yet</small></span></div>
+    </div>
+  </div>`,
+  code: { file: 'server/llm.py', start: 68, src: `    model = ChatOpenAI(
+        model=settings.model,
+        base_url=settings.base_url.rstrip("/"),
+        api_key=settings.api_key or _NO_KEY,
+        timeout=REQUEST_TIMEOUT_S,
+        max_retries=0,
+        http_async_client=_http_client(),
+        **({"temperature": temperature} if temperature is not None else {}),
+    )
+    return model.bind_tools(tools) if tools else model`,
+    notes: [[68, '<code>ChatOpenAI</code> comes from LangChain. It speaks the OpenAI-compatible format. Visual 5f goes deeper.'],
+      [[69, 70], 'The model name and the Base URL come from your Settings. They decide where the request goes.'],
+      [71, 'Ollama needs no key. The OpenAI library needs some key, so a placeholder is given and removed before the request leaves.'],
+      [75, 'A temperature is sent only if you set one and the server is local (Visual 2, 4 Nov).'],
+      [77, '<code>bind_tools</code> adds the <code>write_email</code> tool to the request. The next screen shows what that does.']] },
+  async play(){
+    await wait(300); await fly('POST /chat/completions', '#body', '#d1', 'server'); await on('#d1', 500);
+    await fly('same body', '#body', '#d2', 'server'); await on('#d2', 300);
+  } });
+
+S.push({ title: 'Tool calling: the model asks, the app acts', tags: ['Tool calling'],
+  lead: `<p><b>Tool calling</b>: the app describes an action the model may ask for. The model then replies with either text or a <b>call</b> to that action. The app does the action, not the model.</p>
+  <p>Your app has one tool, <code>write_email</code>. Here are two real runs with qwen3:8b on 26 Nov, same page, same rules.</p>`,
+  stage: `<div class="lanes">
+    <div class="lane step" id="A"><div class="card user">"ei job er salary koto?"</div><span class="arrow">→</span><div class="card reply" id="ra">…</div><span class="arrow">→</span><div class="card dest step" id="da">chat answer</div></div>
+    <div class="lane step" id="B"><div class="card user">"ping lena about the deadline for me"</div><span class="arrow">→</span><div class="card reply" id="rb">…</div><span class="arrow">→</span><div class="card dest step" id="db">email step, then draft box</div></div>
+  </div>
+  <p class="cap step" id="cap">qwen3 also filled in <code>to</code>, <code>subject</code> and <code>body</code> as arguments, although the tool asks for none. The app reads only the tool's name and writes the email in its own step, with the full email rules.</p>`,
+  code: { file: 'server/routing.py', start: 60, src: `            r = await llm.call_llm(ctx.settings, build_messages(ctx, "chat"), [WRITE_EMAIL_TOOL])
+            return {**r, "write_email": "write_email" in r["tool_calls"], "via": "tool"}`,
+    notes: [[60, 'The chat call sends the messages plus the tool. <code>WRITE_EMAIL_TOOL</code> (routing.py:38) describes it: "Use only when the user wants an email written or changed, not for questions about emails or for comments."'],
+      [61, '<code>r["tool_calls"]</code> is the list of tool names the model called (llm.py:96). If it holds "write_email", the app goes to the email step.'],
+      [61, '<code>"via": "tool"</code> records which path decided. The 122-message test counted this (Visual 5k).']] },
+  async play(){
+    await on('#A', 500); $('#ra').textContent = 'finish_reason: "stop"\ncontent: "The job offers a salary of 52,000–58,000 EUR per year."'; $('#ra').style.whiteSpace = 'pre-wrap'; await wait(700); await on('#da', 300);
+    $('#A').insertAdjacentHTML('beforeend', '<small class="src" style="grid-column:1/-1">13.7 s · 922 prompt tokens</small>');
+    await wait(700);
+    await on('#B', 500); $('#rb').textContent = 'finish_reason: "tool_calls"\ncontent: ""\ntool_calls[0].function.name: "write_email"'; $('#rb').style.whiteSpace = 'pre-wrap'; await wait(700); await on('#db', 300);
+    $('#B').insertAdjacentHTML('beforeend', '<small class="src" style="grid-column:1/-1">26.1 s · 923 prompt tokens</small>');
+    await on('#cap', 200);
+  } });
+
+S.push({ title: 'No tool skill? Use a marker in the text', tags: ['Tool calling'],
+  lead: `<p>Tool calling is a skill a model learns in training. qwen3 has it. phi3 does not, so Ollama refuses the request.</p>
+  <p>Then the server asks again without the tool. The rules now say: reply with only <code>&lt;write_email/&gt;</code>. A text pattern finds that <b>marker</b>.</p>`,
+  stage: `<ol class="timeline">
+    <li class="step" id="t1"><span class="num">1</span><span>Request to <b>phi3</b> with <code>tools: [write_email]</code></span></li>
+    <li class="step" id="t2"><span class="num">2</span><span>Ollama: <span class="badge b4xx">400</span><code>"…phi3:latest does not support tools"</code></span></li>
+    <li class="step" id="t3"><span class="num">3</span><span>Same request in mode <code>"marker"</code>, no tools. The last rule line ends: <code>reply with only &lt;write_email/&gt;.</code></span></li>
+    <li class="step" id="t4"><span class="num">4</span><span>phi3 replies <code><span class="mark">&lt;write_email</span>/&gt;</code>. <code>MARKER_RE</code> finds it, so the email step runs.</span></li>
+    <li class="step" id="t5"><span class="num">5</span><span><code>no_tools</code> now holds <span class="set">http://localhost:11434/v1|phi3</span>. Later messages skip step 1 and 2.</span></li>
+  </ol>
+  <p class="cap step" id="cap">Real run, 29 Oct: phi3, "ping lena about the deadline for me", path "marker", 2 calls, 7.3 s. The first reply's exact text was not saved, so step 4 shows what the code looks for.</p>`,
+  code: { file: 'server/routing.py', start: 57, src: `    key = ctx.settings.base_url + "|" + ctx.settings.model
+    if key not in no_tools:
+        try:
+            r = await llm.call_llm(ctx.settings, build_messages(ctx, "chat"), [WRITE_EMAIL_TOOL])
+            return {**r, "write_email": "write_email" in r["tool_calls"], "via": "tool"}
+        except llm.LlmError as e:
+            if not e.status or e.status < 400 or e.status >= 500 or e.status in (401, 403, 429):
+                raise
+            r = await llm.call_llm(ctx.settings, build_messages(ctx, "marker"))
+            no_tools.add(key)
+            return {**r, "write_email": bool(MARKER_RE.search(r["content"])), "via": "marker"}`,
+    notes: [[57, '<code>key</code> names one model on one server.'],
+      [[58, 61], 'If this model has not refused tools before, try the tool first.'],
+      [[62, 64], 'Only a client error (400 to 499) means "try without tools". A wrong key (401), a refusal (403) or a rate limit (429) is a real error, so it is passed on.'],
+      [[65, 67], 'Ask again with the marker rules, remember the model, and look for the marker in the reply.']] },
+  async play(){
+    await on('#t1', 700); await on('#t2', 300); $('#t2').classList.add('bad'); await wait(800);
+    await on('#t3', 900); await on('#t4', 300); $('#t4').classList.add('good'); await wait(800);
+    await on('#t5', 700); await on('#cap', 200);
+  } });
+
+S.push({ title: 'A local model must fit in graphics memory', tags: ['Local LLM deployment'],
+  lead: `<p>Ollama runs models on your laptop's graphics card. Your card, an RTX 5060, has <b>8 GB</b> of graphics memory.</p>
+  <p>The model and its window must both fit there. A bigger window needs more memory. What does not fit spills into normal memory and runs much slower.</p>`,
+  stage: `<div id="mem"></div>
+  <p class="cap step" id="cap">So Ollama runs both models with a 16,384-token window. The server asks Ollama for that number (<code>ollama.py:14</code>), so the page budget on screen 7 uses the real window.</p>`,
+  code: { file: 'server/ollama.py', start: 20, src: `        # /api/ps lists the models Ollama has loaded right now, with the context size it gave each
+        async with httpx.AsyncClient(timeout=10) as client:
+            res = await client.get(_V1.sub("", base_url.rstrip("/")) + "/api/ps")`,
+    notes: [[20, '<code>/api/ps</code> is Ollama\'s list of loaded models. It includes each model\'s window and its memory use.'],
+      [21, '<code>httpx</code> is the Python library that sends this request.'],
+      [22, 'The Base URL ends in <code>/v1</code>. That part is removed, because <code>/api/ps</code> sits outside it.']] },
+  async play(){
+    const M = $('#mem'), max = 12;
+    const P = (gb) => Math.min(100, gb / max * 100);
+    const rows = [['qwen3:8b, 4k window', 5.6, 'project log, 28 Oct'], ['phi3, 4k window', 3.8, 'project log, 28 Oct'], ['phi3, 16k window', 9.0, 'project log: tests stopped for low memory'],
+      ['qwen3:8b, 16k window', 7.84, 'measured 26 Nov: 6.29 GB on the card, 1.55 GB spilled'], ['qwen3:8b, its full 40,960', 11, 'estimate in the project log'], ['phi3, its full 131,072', 55, 'estimate, off the scale']];
+    M.innerHTML = '';
+    for (const [name, gb, src] of rows) {
+      const r = document.createElement('div'); r.className = 'mrow step';
+      r.innerHTML = `<span>${name}<br><small class="src">${src}</small></span><div class="mtrack"><div class="vline" style="left:${P(8)}%"><span>8 GB card</span></div><div class="mfill"></div></div>`;
+      M.appendChild(r); await wait(20); r.classList.add('on');
+      const f = r.querySelector('.mfill'); f.style.width = P(gb) + '%'; f.textContent = gb + ' GB' + (gb > max ? ' →' : '');
+      if (gb > 8) f.classList.add('over');
+      await wait(1100);
+    }
+    await on('#cap', 200);
+  } });
+
+S.push({ title: 'How these basics connect', tags: ['LLM integration', 'Tool calling', 'Local LLM deployment'],
+  lead: `<p>You now have the words for the rest of the series. Each basic comes back later with real code.</p>`,
+  stage: `<div class="conn">
+    <div class="step"><b>2 · Story</b><br>Day 1: Ollama refused the extension with 403. 28 Oct: phi3's 16k window ran out of memory. 29 Oct: tool calling replaced word rules.</div>
+    <div class="step"><b>3 · System design</b><br>One real message travels panel → server → model → server → panel, with every request on this page.</div>
+    <div class="step"><b>5b, 5c, 5e, 5f</b><br>The endpoints and the guard, the page budget, the tool and the marker, the LangChain call: each one opened line by line.</div>
+  </div>
+  <div class="check step" style="margin-top:14px">
+    <b>Skill check: "tool calling"</b>
+    <span>You can claim it if you can answer without notes: <i>What does your app do when a model cannot use tools?</i></span>
+    <button id="rev">Show the answer</button>
+    <span id="ans" hidden>Ollama answers 400 "does not support tools". The server sends the same request again with the marker rules, looks for <code>&lt;write_email/&gt;</code> in the reply, and remembers that model in <code>no_tools</code> so it skips the tool next time. <span class="src">server/routing.py:57-67</span></span>
+  </div>
+  <div class="check step">
+    <b>Skill check: "LLM integration"</b>
+    <span><i>Why does the panel send the whole chat with every message?</i></span>
+    <button id="rev2">Show the answer</button>
+    <span id="ans2" hidden>The model keeps nothing between calls, and the server keeps nothing either. So each request carries the rules, page, files, draft and every chat message. <span class="src">src/server.js:21-31, server/prompts.py:132-135</span></span>
+  </div>`,
+  async play(){
+    $('#rev').onclick = () => { $('#ans').hidden = false; $('#rev').hidden = true; };
+    $('#rev2').onclick = () => { $('#ans2').hidden = false; $('#rev2').hidden = true; };
+    for (const el of $$('.step')) await on(el, 550);
+  } });
+
+/* ---------- engine ---------- */
+function codeHTML(c){
+  const lines = c.src.split('\n');
+  const pre = lines.map((l, i) => `<span class="ln" data-n="${c.start + i}">${esc(l) || ' '}</span>`).join('');
+  const end = c.start + lines.length - 1;
+  const notes = c.notes.map(([l, t]) => `<li tabindex="0" data-l="${Array.isArray(l) ? l.join('-') : l}">${t}</li>`).join('');
+  return `<div class="codearea"><div class="codewrap"><div class="codehead">${c.file}:${c.start}${end > c.start ? '-' + end : ''}</div><pre class="code">${pre}</pre></div><ol class="pieces">${notes}</ol></div>`;
+}
+function hl(li){
+  const area = document.getElementById('codearea');
+  area.querySelectorAll('.ln').forEach((e) => e.classList.remove('hl'));
+  area.querySelectorAll('.pieces li').forEach((e) => e.classList.remove('on'));
+  if (!li) return;
+  li.classList.add('on');
+  const [a, b] = li.dataset.l.split('-').map(Number);
+  area.querySelectorAll('.ln').forEach((e) => { const n = +e.dataset.n; if (n >= a && n <= (b || a)) e.classList.add('hl'); });
+}
+async function walk(){
+  const items = [...document.querySelectorAll('#codearea .pieces li')];
+  for (const li of items) { hl(li); await wait(2600); }
+  hl(null); items.forEach((li) => li.classList.add('on'));
+}
+async function show(i, fromHash){
+  run++; cur = i; const s = S[i];
+  document.getElementById('where').textContent = `Visual 1 · Basics · screen ${i + 1} of ${S.length}`;
+  document.getElementById('title').textContent = s.title;
+  document.getElementById('tags').innerHTML = (s.tags || []).map((t) => `<span class="tag">skill: ${t}</span>`).join('');
+  document.getElementById('lead').innerHTML = s.lead;
+  stage.innerHTML = s.stage;
+  const ca = document.getElementById('codearea');
+  ca.innerHTML = s.code ? codeHTML(s.code) : '';
+  ca.querySelectorAll('.pieces li').forEach((li) => { li.onclick = () => { run++; hl(li); }; li.onkeydown = (e) => { if (e.key === 'Enter') { run++; hl(li); } }; });
+  document.getElementById('back').disabled = i === 0;
+  document.getElementById('next').disabled = i === S.length - 1;
+  document.querySelectorAll('#dots button').forEach((b, k) => { b.classList.toggle('now', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+  if (!fromHash) { try { history.replaceState(null, '', '#s' + (i + 1)); } catch (e) {} }
+  try { if (s.play) await s.play(); if (s.code) await walk(); } catch (e) { if (e !== STOP) console.error(e); }
+}
+const dots = document.getElementById('dots');
+S.forEach((s, k) => { const b = document.createElement('button'); b.setAttribute('aria-label', `Screen ${k + 1}: ${s.title}`); b.onclick = () => show(k); dots.appendChild(b); });
+document.getElementById('back').onclick = () => cur > 0 && show(cur - 1);
+document.getElementById('next').onclick = () => cur < S.length - 1 && show(cur + 1);
+document.getElementById('replay').onclick = () => show(cur);
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && cur < S.length - 1) show(cur + 1);
+  else if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1);
+  else if (e.key === 'r' || e.key === 'R') show(cur);
+});
+const m = /^#s(\d+)$/.exec(location.hash);
+show(m ? Math.min(S.length, Math.max(1, +m[1])) - 1 : 0, true);
+</script>

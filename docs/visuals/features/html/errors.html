@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How it works: When something fails</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#050505;--ink:#f1f1ee;--soft:#9c9fa5;--mark:#5a4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#050505;--ink:#f1f1ee;--soft:#9c9fa5;--mark:#5a4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 21px/1.45 var(--hand);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:620px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:22px 0 18px}
+.page{flex:1}
+h1{font-weight:700;font-size:1.65em;line-height:1.2;margin:0 0 22px;display:inline-block;padding-bottom:4px;background:linear-gradient(var(--ink),var(--ink)) left bottom/100% 2px no-repeat}
+p{margin:0}
+.m{font-family:var(--mono);font-size:.72em}
+.soft{color:var(--soft)}
+.hl{background:var(--mark);border-radius:4px;padding:0 4px}
+.box{border:2.5px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:14px 20px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.kv{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px}
+.kv b{font-weight:700;overflow-wrap:anywhere}
+.r{opacity:0;transform:translateY(5px);transition:opacity .5s,transform .5s}
+.r.on{opacity:1;transform:none}
+.chain{display:flex;flex-direction:column;align-items:flex-start}
+.arrow{display:flex;align-items:center;gap:10px;margin:2px 0 2px 26px;min-height:44px}
+.arrow svg{flex:0 0 auto;overflow:visible}
+svg path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fork svg,.what svg,.r>svg{vertical-align:middle;margin:0 4px}
+.arrow .lbl{font-size:.9em}
+.draw path{stroke-dasharray:var(--len,120);stroke-dashoffset:var(--len,120);transition:stroke-dashoffset .7s ease}
+.draw.on path{stroke-dashoffset:0}
+.fork{margin:4px 0 0 14px;display:flex;flex-direction:column;gap:6px}
+.def{display:flex;flex-direction:column;gap:2px}
+.def .what{padding-left:1.1em}
+.foot{display:flex;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+.foot button,.foot a{font:inherit;font-size:.9em;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;padding:2px 16px;cursor:pointer;text-decoration:none}
+.foot button:disabled{opacity:.3;cursor:default}
+.foot button:focus-visible,.foot a:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.foot .grow{flex:1}
+.num{color:var(--soft);font-size:.85em}
+@media (max-width:480px){body{font-size:19px}.kv{grid-template-columns:6em minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+
+.sk{border:2px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:9px 11px;display:flex;flex-direction:column;gap:5px;font-size:.6em;line-height:1.25;max-width:340px}
+.sk-row{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.sk-el{border:1.5px solid var(--soft);color:var(--soft);border-radius:6px;padding:2px 6px;display:inline-flex;align-items:center;gap:4px}
+.sk-el.hot{border:2.5px solid var(--ink);color:var(--ink);background:var(--mark);font-weight:700}
+.sk-grow{flex:1}
+.sk-tall{min-height:3.4em;align-items:flex-start}
+.sk-box{border:1.5px dashed var(--soft);border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.sk-box.hot{border:2.5px solid var(--ink)}
+.sk-cap{color:var(--soft)}
+.sk svg{width:12px;height:12px}
+.sk svg *{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:none}
+</style></head><body>
+<div class="sheet">
+  <div class="page" id="page" aria-live="polite"></div>
+  <div class="foot">
+    <button id="back" aria-label="Previous page (left arrow)">← back</button>
+    <button id="next" aria-label="Next page (right arrow)">next →</button>
+    <span class="grow"></span>
+    <a href="index.html">all features</a>
+    <span class="num" id="num"></span>
+  </div>
+</div>
+<script>
+
+const down = (h = 52) => `<svg width="22" height="${h}" viewBox="0 0 22 ${h}" aria-hidden="true"><path style="--len:${h + 30}" d="M11 2 C 9 ${h * .35}, 13 ${h * .6}, 11 ${h - 3} M3 ${h - 12} L11 ${h - 2} L19 ${h - 12}"/></svg>`;
+const up = (h = 52) => `<svg width="22" height="${h}" viewBox="0 0 22 ${h}" aria-hidden="true"><path style="--len:${h + 30}" d="M11 ${h - 2} C 13 ${h * .6}, 9 ${h * .35}, 11 3 M3 13 L11 3 L19 13"/></svg>`;
+const right = `<svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><path style="--len:60" d="M2 8 C 12 6, 20 10, 31 8 M24 2 L32 8 L24 14"/></svg>`;
+const prob = (see, what, look) => `<h1>If it goes wrong</h1>
+<div class="box rows">
+  <div class="kv r"><b>You see</b><span>${see}</span></div>
+  <div class="kv r"><b>What happened</b><span>${what}</span></div>
+  <div class="kv r"><b>Look at</b><span>${look}</span></div>
+</div>`;
+
+
+const IC = {
+  reload: '<svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+  saved: '<svg viewBox="0 0 24 24"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>',
+  settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  help: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
+  send: '<svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>'
+};
+// a drawing of the panel; the parts named in "on" are marked
+const sketch = (on = []) => {
+  const h = (k) => on.includes(k) ? ' hot' : '';
+  const e = (k, html, cls = '') => `<span class="sk-el ${cls}${h(k)}">${html}</span>`;
+  return `<div class="sk r">
+  <div class="sk-row">${e('title', 'page title<br>12,345 characters read', 'sk-grow')}${e('reload', IC.reload)}${e('saved', IC.saved)}${e('settings', IC.settings)}${e('help', IC.help)}</div>
+  ${e('emails', 'Emails found: anna@uni.fi')}
+  <div class="sk-box${h('draft')}"><span class="sk-cap">▾ Email draft</span>
+    ${e('to', 'To')}${on.includes('topick') ? e('topick', 'Found on the page: anna@uni.fi') : ''}${e('subject', 'Subject')}${e('body', 'Body', 'sk-tall')}${on.includes('checks') ? e('checks', '2 phrases often sound machine-written: …') : ''}${on.includes('undo') ? e('undo', 'Humanized. … [Undo]') : ''}
+    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'Clear draft')}</div>
+  </div>
+  ${e('chat', 'chat: your messages and the answers', 'sk-tall')}
+  ${on.includes('notice') ? e('notice', 'notice: what went wrong, in plain words  ×') : ''}
+  <div class="sk-row">${e('input', 'Ask about this page...', 'sk-grow')}${e('send', IC.send)}</div>
+  <div class="sk-row">${e('draftbtn', 'Draft email')}${e('clearchat', 'Clear chat')}${e('clearmem', 'Clear memory')}</div>
+  ${e('meter', 'Memory 42% used')}
+</div>`;
+};
+const kv = (k, v) => `<div class="kv r"><b>${k}</b><span>${v}</span></div>`;
+const step = (what, where) => `<div class="r">${what}${where ? `<br><span class="m soft">${where}</span>` : ''}</div>`;
+const chain = (...s) => '<div class="chain">' + s.join(`<div class="arrow draw r">${down(26)}</div>`) + '</div>';
+const start = (title, on, rows) => `<h1>${title}</h1>${sketch(on)}<div class="rows" style="margin-top:14px">${rows}</div>`;
+
+const P = [];
+
+P.push(start('When something fails', ['notice'], `
+  <p class="r">A notice above the input says what went wrong, in plain words, with × to close.</p>
+  <p class="r">The technical details go to DevTools and to the server's window.</p>`));
+
+P.push(`<h1>In the server</h1>
+${chain(
+  step('the AI request fails', ''),
+  step('call_llm raises <span class="m">LlmError</span> with a code (timeout, network, ...) or the HTTP status', 'llm.py:80-95'),
+  step('FastAPI hands it to <b>llm_failed</b>', 'main.py:38-42'),
+  step('friendly_error turns it into <span class="m">{ kind, text, openSettings }</span>', 'llm.py:116'),
+  step('reply: <span class="m">{"error": {...}}</span> with status 502 (400 when Settings are empty)', '')
+)}`);
+
+P.push(`<h1>In the panel</h1>
+${chain(
+  step('send() in server.js: status not ok ' + right + ' throw ServerError(data.error)', 'server.js:42-45'),
+  step('nothing answers at 127.0.0.1:8765 ' + right + ' ServerError("The assistant\'s local server isn\'t running ...")', 'server.js:37-40'),
+  step('the action\'s <span class="m">catch</span> calls showError', 'e.g. send.js:46-54'),
+  step('setNotice(kind, text): the notice appears', 'ui.js:6'),
+  step('openSettings? ' + right + ' Settings opens', 'ui.js:18-23')
+)}`);
+
+P.push(`<h1>Some notices</h1>
+<div class="rows" style="gap:8px">
+  ${kv('401', '"Your API key wasn\'t accepted. Paste a valid key in Settings and press Save."')}
+  ${kv('429', '"The provider is limiting requests right now ... Wait a minute and try again."')}
+  ${kv('network, local', '"Can\'t reach Ollama. Make sure Ollama is running ..."')}
+  ${kv('timeout', '"The model took more than 3 minutes to answer. ..."')}
+  ${kv('too long', '"The page and chat are too long for this model. ..."')}
+</div>
+<p class="r soft" style="margin-top:8px">All of them: friendly_error, llm.py:116-166</p>`);
+
+P.push(`<h1>Kinds of notices</h1>
+<p class="r">Each notice has a kind: setup, request, server or page.</p>
+<p class="r" style="margin-top:10px"><span class="m">clearNotice(kinds)</span> (ui.js:12) closes a notice only if it is of a listed kind.</p>
+<p class="r" style="margin-top:10px">Example: a page read clears only a "page" notice; Save clears "setup" and "request". So a notice about something else stays.</p>`);
+
+P.push(`<h1>Web pages are refused</h1>
+<p class="r">A web page open in Edge could also send requests to 127.0.0.1:8765.</p>
+<p class="r" style="margin-top:10px">Edge adds an <span class="m">Origin</span> header naming who sends. The middleware only_the_extension (main.py:30) refuses anything not from <span class="m">chrome-extension://</span>: status 403, "Only the extension may use this server."</p>`);
+
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pageEl = document.getElementById('page');
+let cur = 0, run = 0;
+async function show(i){
+  const my = ++run; cur = i;
+  pageEl.innerHTML = P[i];
+  document.getElementById('num').textContent = `${i + 1}/${P.length}`;
+  document.getElementById('back').disabled = i === 0;
+  document.getElementById('next').disabled = i === P.length - 1;
+  try { history.replaceState(null, '', '#p' + (i + 1)); } catch (e) {}
+  for (const el of pageEl.querySelectorAll('.r')) {
+    if (my !== run) return;
+    if (RM) { el.classList.add('on'); continue; }
+    await new Promise((r) => requestAnimationFrame(r));
+    el.classList.add('on');
+    await new Promise((r) => setTimeout(r, el.classList.contains('arrow') ? 480 : 320));
+  }
+}
+document.getElementById('back').onclick = () => cur > 0 && show(cur - 1);
+document.getElementById('next').onclick = () => cur < P.length - 1 && show(cur + 1);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' && cur < P.length - 1) show(cur + 1);
+  else if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1);
+});
+const m = /^#p(\d+)$/.exec(location.hash);
+show(m ? Math.min(P.length, Math.max(1, +m[1])) - 1 : 0);
+
+</script></body></html>

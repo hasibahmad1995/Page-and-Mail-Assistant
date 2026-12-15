@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 
 from . import guard, llm, paid
 from .checks import letter_leaks
-from .email_parse import checked_draft, extract_email, plain_email
+from .email_parse import checked_draft, extract_email, plain_email, saved_text
 from .files import FileError, file_error, read_file_text
 from .graph import chat_flow, draft_flow, humanize_old_flow, humanize_start
 from .humanize import machine_phrases
@@ -129,7 +129,7 @@ async def email_from_text(req: FromTextRequest):
     email = extract_email(req.text) or plain_email(req.text)
     if not email:
         return {"draft": None}
-    return {"draft": Draft(**checked_draft(email, req.page, req.messages, req.draft)).model_dump(by_alias=True)}
+    return {"draft": Draft(**checked_draft(email, req.page, req.messages, req.draft, saved_text(req))).model_dump(by_alias=True)}
 
 
 @app.post("/page-plan", response_model=PagePlan)

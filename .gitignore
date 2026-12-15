@@ -8,3 +8,7 @@ research/data/
 server/data/
 __pycache__/
 .pytest_cache/
+
+# Design notes stay on this laptop (decided 3 Nov 2026)
+docs/design-notes.html
+docs/design-notes.pdf

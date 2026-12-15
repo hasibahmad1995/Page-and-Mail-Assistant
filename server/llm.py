@@ -85,16 +85,13 @@ async def call_llm(settings, messages, tools=None):
         raise LlmError("no_settings")
     try:
         msg = await chat_model(settings, tools).ainvoke(messages)
-    except openai.APITimeoutError:
-        raise LlmError("timeout")
-    except openai.APIConnectionError:
-        raise LlmError("network")
-    except openai.APIStatusError as e:
-        raise LlmError(status=e.status_code, body=_text_of(e.response)[:1000])
-    except (json.JSONDecodeError, openai.APIResponseValidationError):
-        raise LlmError("not_json")
     except (AttributeError, KeyError, IndexError, TypeError):
         raise LlmError("empty")   # a JSON answer without a reply in it
+    except Exception as e:
+        err = service_error(e)
+        if err is None:
+            raise
+        raise err from e
     tool_calls = [c["name"] for c in (msg.tool_calls or []) + (msg.invalid_tool_calls or []) if c.get("name")]
     content = msg.content if isinstance(msg.content, str) else ""
     if not js_trim(content) and not tool_calls:
@@ -102,6 +99,19 @@ async def call_llm(settings, messages, tools=None):
     usage = (msg.response_metadata or {}).get("token_usage") or None
     return {"content": content, "tool_calls": tool_calls,
             "usage": {"prompt_tokens": usage["prompt_tokens"]} if usage and isinstance(usage.get("prompt_tokens"), int) else None}
+
+
+def service_error(e):
+    """The LlmError for an error from the AI service, or None when e is not one."""
+    if isinstance(e, openai.APITimeoutError):
+        return LlmError("timeout")
+    if isinstance(e, openai.APIConnectionError):
+        return LlmError("network")
+    if isinstance(e, openai.APIStatusError):
+        return LlmError(status=e.status_code, body=_text_of(e.response)[:1000])
+    if isinstance(e, (json.JSONDecodeError, openai.APIResponseValidationError)):
+        return LlmError("not_json")
+    return None
 
 
 def _text_of(response):

@@ -1,0 +1,110 @@
+# Progress
+
+What is done and what is not, in short. The full story (problems, fixes, numbers) is in `docs/project-log.html`.
+Last updated: 11 Dec 2026.
+
+## Done
+
+**The app (free side)**
+- Side panel in Edge/Chrome: chat about the open web page, write and change emails, a draft box with Undo.
+- Works with any OpenAI-compatible model the user sets up in Settings (local Ollama or online).
+- Recipient checks, CV and other files as context, Humanize (old version, uses word lists).
+- AI logic in a local Python server (FastAPI, LangGraph, LangChain), 182 tests.
+
+**Web advice (built 2-3 Dec, not yet behind a switch)**
+- The AI names the kind of email and looks it up in a saved guide (SQLite database on this PC, reused for 90 days).
+- A new kind is researched on the web: questions, a search loop the model controls, advice per page, merge, duplicates removed.
+- Thinking off on OpenRouter and a 16,000-token limit: a research run went from 203-483 s to 16-17 s.
+- The panel shows the tips and their sources. If research fails, the email is still written, with a note.
+- Humanize researches "natural writing" once and reuses it.
+
+**Paid mode, step 1 (built 3 Dec)**
+- A "Paid mode" checkbox in Settings, off by default. Off: the app works as before (no web research, the old
+  Humanize, the user's own model). On: the app's own model (DeepSeek via OpenRouter, key in `server/.env`), the
+  user's key is not even sent, web advice, the new Humanize, and questions before writing.
+- Before writing, one AI call checks which facts about the user are missing and asks up to 3 questions in the
+  chat, with a "Just write it" button. At most 2 rounds, then it writes.
+- A paid-only writer rule: facts about the user come only from the user, never from the web page.
+- Two models: DeepSeek for the router, page answers, web research and Humanize; GLM 5.3 Flash for the email agent
+  (the check for missing facts and the email). GLM cannot turn thinking off, so the check leaves it on.
+- A fact plan before writing: every fact the email will use, marked (user) or (page), plus questions for what is
+  missing. The writer may use only the listed facts, with no [placeholders]. With web advice, the web advice is the
+  only guide on how to write (our old guides are the backup when research fails).
+- Both sides: the prompt no longer asks for "a concrete fact in every paragraph" or for contact details the saved
+  info does not have (these pushed the model to invent).
+- Tests: 204 server tests and 21 panel tests pass. Live: 6 runs with DeepSeek, then 3 rounds of 5 paid and 5 free
+  runs with GLM.
+
+**Paid mode, facts and security (built 3 Dec)**
+- Facts about the user come only from the user (chat, saved info, files). The web page is context and the web
+  advice is a guide, never facts. The fact plan lists only the user's facts, each with the user's exact words;
+  code keeps a fact only if it finds those words.
+- Claim check after writing: an AI lists each claim about the user or a talk with the user's words that support
+  it, code checks the words, a second focused look clears false alarms, the writer rewrites once, and code removes
+  any sentence still unsupported. The status line says what was rewritten or removed.
+- Guard before anything runs: the user's own words are checked for harmful requests (refused), and the page, CV
+  and cover letters for hidden instructions to the AI (cut out by code). Model: OpenAI's gpt-oss-safeguard, the
+  main model as backup. Live: 8/8 harmful refused, 8/8 normal passed, 8/8 injections cut, 8/8 clean pages kept.
+- Usage terms under Paid mode with an "I agree" box; the server refuses paid requests without the current version.
+- Tests: 228 server tests and 23 panel tests pass.
+
+**Records**
+- Project log chapter 21g, PDF rebuilt (66 pages).
+
+**Paid mode, the email agent (built 6-11 Dec, not committed)**
+- One agent asks, writes and proves each sentence with the user's exact words; code checks the words, and a second
+  model (Claude Haiku) judges the meaning. It asks only for missing facts, in a form with Skip. Details, test
+  results, errors and fixes: project log chapters 21h-21k, 22a, 22b and Appendix H (PDF rebuilt, 84 pages).
+- Tests: 258 server tests and 30 panel tests pass.
+
+## Not done (in order)
+
+1. **Paid mode, open problems from the live test:**
+   - The claim check does not catch subtle claims yet. An 80-email test (old vs new pipeline, judged 3 times by
+     Claude Haiku, a model independent of the writer and the checker): made-up user facts with no experience
+     given 3/20 → 0/20, with experience given 6/20 → 5/20 (no improvement); small made-up interview details still
+     in most emails (13/20 → 12/20 and 18/20 → 16/20). What is missed: the user's real experience stretched to
+     the job's duties ("my work taught me how much value comes from making results clear to non-technical
+     colleagues") and small talk details ("the questions you are trying to answer with it"). The checker does not
+     list these sentences, so code never checks them. Next idea: a stronger checker model. Cost of the checks:
+     about +6 s (experience given) to +15 s (none given) per email. Over-removal: 39 of 40 emails kept every fact
+     the user gave.
+   - Rejecting a request when the page has no useful context or no address, and warning when a claim does not
+     match the CV (rules 5 and 6): not built, on hold.
+   - The questions vary a lot from run to run (0 to 3 questions for the same request), and sometimes break their
+     own rules (asked for contact details; asked about the date again). Once a question came back as garbage text.
+   - The Edge test of the panel (the checkbox, the questions, Just write it) is not done yet.
+2. **Security gaps** (see the table below), at least the ones needed before the cloud.
+3. **Edge test** of the panel, both sides.
+4. **Standalone repo** for the email agent.
+5. **Cloud:** the server and the guide database move from this PC to the cloud. This needs sign-in for users, because the server is no longer only on this PC.
+6. **Rate limits** and a spending cap per user.
+7. **Cover letter button (paid side).** The same agent: research cover-letter tips, collect context (CV, job page, questions if something is missing), write the letter, make a PDF.
+8. **Compare old and new Humanize.**
+9. **Future work:** reliability checks for web sources, example emails, model routing by task.
+
+## Security check
+
+No app can be made fully safe against prompt injection: OWASP and current research say it is not solved. The
+standard is layers, so that one failure does not lead to harm.
+
+| Layer (industry practice) | Built? | In our app |
+|---|---|---|
+| Mark untrusted text as data ("spotlighting") | Yes | Web page, files and web results are fenced and labelled as data; fake closing tags are removed. Hidden-text test: ignored 6/6 (page), 5/6 (CV). |
+| Keep untrusted text away from the writer | Yes | The writer gets only the tips, never the research pages. |
+| Least privilege for the agent | Yes | Its only tool is search. It cannot send email, open files or reach other sites. |
+| Safe web fetching | Yes | https only, public addresses only (no home or company network), Google Safe Browsing, robots.txt, 2 MB, checked redirects, timeouts. |
+| Safe output in the panel | Yes | Model text is never inserted as HTML; only https links are shown. |
+| A person approves actions | Yes | The app never sends email; the user does. Recipient checks and Undo. |
+| Limits against runaway use | Partly | Search, page and token limits. No limit per user yet. |
+| Server access | Yes (local only) | Listens only on this PC and answers only the extension. Must change for the cloud. |
+| Secrets | Yes | Keys only in `server/.env`, never printed, not in git. |
+| Prompt-injection classifier | Yes (paid) | gpt-oss-safeguard with a written policy checks the page, CV and cover letters; found instructions are cut out by code. Live: 8/8 cut, 8/8 clean kept (a small, self-made set). It is a policy-following model, not a small trained classifier like Prompt Guard (that one needs a gated download). |
+| Harmful-content check on the request | Yes (paid) | The same model with a harm policy checks the user's own words; harmful requests are refused. Live: 8/8 refused, 8/8 normal passed. Llama Guard 4 was tested and failed (called phishing "safe"). |
+| Harmful-content check on output | **No** | The output is checked for made-up facts, not for harmful content. |
+| Made-up facts about the user | Partly (paid) | Fact plan + claim check enforced by code; misses subtle claims (see above). |
+| Attack logging and monitoring | **No** | Only basic logs. |
+| Red-team test set | **No** | Only small tests; no set of adaptive attacks. |
+| Usage terms | Yes (paid) | Shown under Paid mode with "I agree"; the server refuses paid requests without the current version. |
+| Sign-in, rate limits, privacy policy | **No** | Needed for the cloud and paid side. The terms say where data goes, but there is no full privacy policy. |
+| Dependency scan | **No** | For example `pip-audit`. |

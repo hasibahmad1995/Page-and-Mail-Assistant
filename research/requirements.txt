@@ -1,0 +1,12 @@
+# The research agent test (versions as tested on 30 Nov 2026, Python 3.14)
+# Search, fetch and checks (stage 1)
+httpx==0.28.1
+trafilatura==2.4.0
+python-dotenv==1.2.4
+# The agent (stage 2 on), same versions as server/
+langchain==1.5.2
+langchain-core==1.8.4
+langchain-openai==1.8.5
+langgraph==1.2.24
+# Tests
+pytest==9.2.0

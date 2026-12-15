@@ -1,10 +1,9 @@
-"""Paid mode's two code-enforced checks, with fake models: the guard before anything runs (server/guard.py) and the
-claim check after writing (server/research/claims.py)."""
+"""Paid mode, with fake models: the guard before anything runs (server/guard.py), and the plain-code checks behind
+the email agent's proof (server/research/claims.py)."""
 import pytest
 
 from server import guard, llm
 from server.research import claims
-from server.research.claims import Support, Verdict, Verdicts
 
 from .conftest import make_ctx
 
@@ -110,7 +109,7 @@ def test_cut_matches_across_line_breaks():
     assert guard.cut("abc", "") is None and guard.cut("abc", "xyz") is None
 
 
-# --- the claim check ---
+# --- the plain-code checks behind the email agent's proof ---
 
 def test_a_quote_counts_only_when_its_words_are_in_the_users_words():
     words = claims.user_text(ctx())
@@ -119,6 +118,8 @@ def test_a_quote_counts_only_when_its_words_are_in_the_users_words():
     assert not claims.found_in("Build dashboards", words)                        # the page is not the user's words
     assert not claims.found_in("Which skill fits best", words)                   # nor are the AI's own messages
     assert not claims.found_in("", words) and not claims.found_in("a", words)
+    assert not claims.found_in("churn reports", words)                          # under 3 words proves nothing
+    assert claims.found_in("sick today", "Sick today!")                          # unless the text itself is shorter
 
 
 def test_remove_sentence_keeps_the_rest_tidy():
@@ -132,174 +133,6 @@ def test_the_email_is_split_into_sentences_at_ends_and_line_breaks():
     assert claims.split_sentences(body) == ["Dear Dr. Ortiz,", "Thank you for the talk.", "I use SQL.",
                                             "We met on 3 May.", "It was great!", "Best,", "Sam"]
     assert claims.split_sentences("I use e.g. Python. It helps.") == ["I use e.g. Python.", "It helps."]
-
-
-EMAIL = {"to": "", "subject": "Thanks", "body": "Thank you. I enjoy presenting to non-technical people. Best, Sam", "rest": ""}
-# the email's sentences: 1 "Thank you."  2 "I enjoy presenting to non-technical people."  3 "Best, Sam"
-
-
-def other(*ns):
-    return [Verdict(n=n, verdict="polite") for n in ns]
-
-
-BAD = Verdicts(sentences=other(1) + [Verdict(n=2, verdict="unsupported", claim="enjoys presenting")] + other(3))
-CLEAN = Verdicts(sentences=other(1, 2))                     # the rewritten email has 2 sentences
-
-
-@pytest.fixture
-def checker(monkeypatch):
-    """The claim checker answers from a list of Verdicts (or exceptions), its second look from a list of Support (by
-    default: not supported); the writer's fix from a list of replies. Records the checker's prompts."""
-    state = {"checks": [], "supports": [], "fixes": [], "fix_prompts": [], "check_prompts": [], "support_prompts": []}
-
-    class Model:
-        def with_structured_output(self, schema):
-            return Runner(schema)
-
-    class Runner:
-        def __init__(self, schema):
-            self.schema = schema
-
-        async def ainvoke(self, prompt):
-            if self.schema is Support:
-                state["support_prompts"].append(prompt[0]["content"])
-                return state["supports"].pop(0) if state["supports"] else Support(polite=False)
-            state["check_prompts"].append(prompt[0]["content"])
-            r = state["checks"].pop(0)
-            if isinstance(r, Exception):
-                raise r
-            return r
-
-    async def call_llm(settings, messages, tools=None):
-        state["fix_prompts"].append(messages)
-        return {"content": state["fixes"].pop(0), "tool_calls": [], "usage": None}
-    monkeypatch.setattr(claims, "research_model", lambda s: Model())
-    monkeypatch.setattr(claims.llm, "call_llm", call_llm)
-    return state
-
-
-async def test_every_sentence_goes_to_the_checker_numbered(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 2, 3))]
-    assert await claims.check_claims(ctx(), EMAIL) == {"email": EMAIL, "notes": []}
-    assert "1. Thank you.\n2. I enjoy presenting to non-technical people.\n3. Best, Sam" in checker["check_prompts"][0]
-    assert checker["fix_prompts"] == []
-
-
-async def test_a_supported_sentence_with_the_users_words_keeps_the_email(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 3) + [
-        Verdict(n=2, verdict="supported", claim="reports", quotes=["SQL and Python churn reports"])])]
-    assert await claims.check_claims(ctx(), EMAIL) == {"email": EMAIL, "notes": []}
-
-
-async def test_the_writer_rewrites_once_and_the_new_email_is_checked_again(checker):
-    checker["checks"] = [BAD, CLEAN]
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\nThank you for the talk. Best, Sam\n</email>"]
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"]["body"] == "Thank you for the talk. Best, Sam"
-    assert r["notes"] == ["Rewrote what you never said: enjoys presenting."]
-    fix = checker["fix_prompts"][0]
-    assert fix[-2]["role"] == "assistant" and "I enjoy presenting" in fix[-2]["content"]
-    assert "- I enjoy presenting to non-technical people." in fix[-1]["content"]
-
-
-async def test_a_claim_still_there_after_the_rewrite_is_removed_by_code(checker):
-    checker["checks"] = [BAD, BAD]
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\n" + EMAIL["body"] + "\n</email>"]   # the writer changed nothing
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"]["body"] == "Thank you. Best, Sam"
-    assert r["notes"] == ["Removed what you never said: enjoys presenting."]
-
-
-async def test_a_supported_verdict_with_a_quote_code_cannot_find_counts_as_unsupported(checker):
-    lying = Verdict(n=2, verdict="supported", claim="enjoys presenting",
-                    quotes=["churn dashboard", "explain the results to non-technical colleagues"])   # 2nd: not the user's
-    checker["checks"] = [Verdicts(sentences=other(1, 3) + [lying]), CLEAN]
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\nThank you. Best, Sam\n</email>"]
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"]["body"] == "Thank you. Best, Sam"
-
-
-async def test_a_sentence_without_a_verdict_is_named_in_a_note(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 3, 7))]          # 2 is missing; 7 does not exist
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"] == EMAIL
-    assert r["notes"] == ["The fact check skipped these sentences, check them: I enjoy presenting to non-technical people."]
-
-
-async def test_a_failed_check_keeps_the_email_and_says_so(checker):
-    checker["checks"] = [ValueError("bad reply")]
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"] == EMAIL and r["notes"] == ["The fact check could not run this time: check the email before you send it."]
-
-
-async def test_the_second_look_keeps_a_claim_the_user_did_make_and_a_polite_line(checker):
-    checker["checks"] = [Verdicts(sentences=[Verdict(n=1, verdict="unsupported", claim="had an interview"),
-                                             Verdict(n=2, verdict="unsupported", claim="wants to help")] + other(3))]
-    checker["supports"] = [Support(polite=False, quotes=["Write a thank-you email"]), Support(polite=True)]
-    assert await claims.check_claims(ctx(), EMAIL) == {"email": EMAIL, "notes": []}
-
-
-async def test_the_second_look_cannot_support_a_claim_with_the_pages_words(checker):
-    checker["checks"] = [BAD, CLEAN]
-    checker["supports"] = [Support(polite=False, quotes=["Build dashboards"])]         # page words: code rejects them
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\nThank you. Best, Sam\n</email>"]
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"]["body"] == "Thank you. Best, Sam"
-
-
-def test_a_claim_with_two_parts_needs_both_quotes_found():
-    words = claims.user_text(ctx())
-    assert claims.all_found(["talked about the churn dashboard", "SQL and Python churn reports"], words)
-    assert not claims.all_found(["talked about the churn dashboard", "Build dashboards"], words)
-    assert not claims.all_found([], words)
-
-
-# --- stricter since 6 Dec 2026: offers, requests and facts about the job need a source; numbers are checked by code ---
-
-async def test_the_checker_gets_the_page_fenced_and_is_told_what_counts_as_polite(checker):
-    from server.research.safety import FENCE_RULE
-    checker["checks"] = [Verdicts(sentences=other(1, 2, 3))]
-    await claims.check_claims(ctx(), EMAIL)
-    prompt = checker["check_prompts"][0]
-    assert FENCE_RULE in prompt and "Build dashboards." in prompt
-    assert "It adds no fact, offer, promise, plan, request, detail or condition" in prompt
-
-
-async def test_a_fact_about_the_job_can_be_backed_by_the_page(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 3) + [
-        Verdict(n=2, verdict="supported", about_user=False, claim="the job builds dashboards", quotes=["Build dashboards"])])]
-    assert await claims.check_claims(ctx(), EMAIL) == {"email": EMAIL, "notes": []}
-    assert checker["support_prompts"] == []
-
-
-async def test_a_page_quote_cannot_back_a_fact_about_the_user(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 3) + [
-        Verdict(n=2, verdict="supported", about_user=True, claim="builds dashboards", quotes=["Build dashboards"])]), CLEAN]
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\nThank you. Best, Sam\n</email>"]
-    r = await claims.check_claims(ctx(), EMAIL)
-    assert r["email"]["body"] == "Thank you. Best, Sam"
-    # the second look at a claim about the user does not get the page: it could not back it, and the prompt stays small
-    assert "Build dashboards" not in checker["support_prompts"][0]
-
-
-NUMBER = {"to": "", "subject": "Thanks", "body": "Thank you. See you on the 14th. Best, Sam", "rest": ""}
-
-
-async def test_a_number_no_source_has_gets_a_second_look_even_in_a_polite_line(checker):
-    checker["checks"] = [Verdicts(sentences=other(1, 2, 3)), CLEAN]
-    checker["supports"] = [Support(polite=True)]                     # polite is not enough with a number from nowhere
-    checker["fixes"] = ["<email>\nTo: \nSubject: Thanks\n\nThank you. Best, Sam\n</email>"]
-    r = await claims.check_claims(ctx(), NUMBER)
-    assert "numbers that no source has in digits: 14." in checker["support_prompts"][0]
-    assert r["email"]["body"] == "Thank you. Best, Sam"
-
-
-async def test_a_number_a_source_has_needs_no_second_look(checker):
-    email = {**NUMBER, "body": "Thank you. I spent 2 years at Zalando. Best, Sam"}          # "2 years" is in the CV
-    checker["checks"] = [Verdicts(sentences=other(1, 3) + [
-        Verdict(n=2, verdict="supported", claim="2 years at Zalando", quotes=["Zalando, 2 years"])])]
-    assert await claims.check_claims(ctx(), email) == {"email": email, "notes": []}
-    assert checker["support_prompts"] == []
 
 
 def test_numbers_are_read_from_digits_with_thousands_joined():

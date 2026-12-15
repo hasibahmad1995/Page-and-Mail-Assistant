@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Tour: manifest.json</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#050505;--ink:#f1f1ee;--soft:#9c9fa5;--mark:#5a4d12;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#050505;--ink:#f1f1ee;--soft:#9c9fa5;--mark:#5a4d12;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 21px/1.45 var(--hand);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sheet{max-width:620px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:22px 0 18px}
+.page{flex:1}
+h1{font-weight:700;font-size:1.65em;line-height:1.2;margin:0 0 22px;display:inline-block;padding-bottom:4px;background:linear-gradient(var(--ink),var(--ink)) left bottom/100% 2px no-repeat}
+p{margin:0}
+.m{font-family:var(--mono);font-size:.72em}
+.soft{color:var(--soft)}
+.hl{background:var(--mark);border-radius:4px;padding:0 4px}
+.box{border:2.5px solid var(--ink);border-radius:255px 14px 225px 14px/14px 225px 14px 255px;padding:14px 20px}
+.rows{display:flex;flex-direction:column;gap:12px}
+.kv{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px}
+.kv b{font-weight:700;overflow-wrap:anywhere}
+.r{opacity:0;transform:translateY(5px);transition:opacity .5s,transform .5s}
+.r.on{opacity:1;transform:none}
+.chain{display:flex;flex-direction:column;align-items:flex-start}
+.arrow{display:flex;align-items:center;gap:10px;margin:2px 0 2px 26px;min-height:44px}
+.arrow svg{flex:0 0 auto;overflow:visible}
+svg path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.fork svg,.what svg,.r>svg{vertical-align:middle;margin:0 4px}
+.arrow .lbl{font-size:.9em}
+.draw path{stroke-dasharray:var(--len,120);stroke-dashoffset:var(--len,120);transition:stroke-dashoffset .7s ease}
+.draw.on path{stroke-dashoffset:0}
+.fork{margin:4px 0 0 14px;display:flex;flex-direction:column;gap:6px}
+.def{display:flex;flex-direction:column;gap:2px}
+.def .what{padding-left:1.1em}
+.foot{display:flex;align-items:center;gap:10px;margin-top:26px;flex-wrap:wrap}
+.foot button,.foot a{font:inherit;font-size:.9em;color:var(--ink);background:transparent;border:2px solid var(--ink);border-radius:255px 12px 225px 12px/12px 225px 12px 255px;padding:2px 16px;cursor:pointer;text-decoration:none}
+.foot button:disabled{opacity:.3;cursor:default}
+.foot button:focus-visible,.foot a:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
+.foot .grow{flex:1}
+.num{color:var(--soft);font-size:.85em}
+@media (max-width:480px){body{font-size:19px}.kv{grid-template-columns:6em minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style></head><body>
+<div class="sheet">
+  <div class="page" id="page" aria-live="polite"></div>
+  <div class="foot">
+    <button id="back" aria-label="Previous page (left arrow)">← back</button>
+    <button id="next" aria-label="Next page (right arrow)">next →</button>
+    <span class="grow"></span>
+    <a href="index.html">all files</a>
+    <span class="num" id="num"></span>
+  </div>
+</div>
+<script>
+
+const down = (h = 52) => `<svg width="22" height="${h}" viewBox="0 0 22 ${h}" aria-hidden="true"><path style="--len:${h + 30}" d="M11 2 C 9 ${h * .35}, 13 ${h * .6}, 11 ${h - 3} M3 ${h - 12} L11 ${h - 2} L19 ${h - 12}"/></svg>`;
+const up = (h = 52) => `<svg width="22" height="${h}" viewBox="0 0 22 ${h}" aria-hidden="true"><path style="--len:${h + 30}" d="M11 ${h - 2} C 13 ${h * .6}, 9 ${h * .35}, 11 3 M3 13 L11 3 L19 13"/></svg>`;
+const right = `<svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><path style="--len:60" d="M2 8 C 12 6, 20 10, 31 8 M24 2 L32 8 L24 14"/></svg>`;
+const prob = (see, what, look) => `<h1>If it goes wrong</h1>
+<div class="box rows">
+  <div class="kv r"><b>You see</b><span>${see}</span></div>
+  <div class="kv r"><b>What happened</b><span>${what}</span></div>
+  <div class="kv r"><b>Look at</b><span>${look}</span></div>
+</div>`;
+
+const P = [];
+
+P.push(`<h1>manifest.json contains</h1>
+<div class="box rows">
+  <div class="kv r"><b>Kind:</b><span>a settings file, not code. Nothing in it runs.</span></div>
+  <div class="kv r"><b>Read by:</b><span>Edge, when the extension is loaded</span></div>
+  <div class="kv r"><b>Entries:</b><span>9 names with values</span></div>
+  <div class="kv r"><b>Functions, classes, imports:</b><span>none</span></div>
+</div>
+<p class="r" style="margin-top:20px"><b>Its job:</b> it tells Edge what this extension is, what it is allowed to do, and which files to start.</p>
+<p class="r soft" style="margin-top:12px">The file is written in <b>JSON</b>: a text format of names and values, like <span class="m">"name": "Page and Mail Assistant"</span>.</p>`);
+
+P.push(`<h1>Who the extension is</h1>
+<div class="rows">
+  <div class="kv r"><b>manifest_version</b><span><span class="m">3</span>: which set of extension rules it follows. Version 3 is the current one, called Manifest V3 (MV3).</span></div>
+  <div class="kv r"><b>name</b><span>"Page and Mail Assistant", shown on the extensions page</span></div>
+  <div class="kv r"><b>version</b><span>"1.0.0"</span></div>
+  <div class="kv r"><b>description</b><span>the one-sentence text under the name</span></div>
+</div>`);
+
+P.push(`<h1>What it is allowed to do</h1>
+<p class="r">Edge blocks every browser feature that is not listed here. A call to an unlisted feature fails.</p>
+<div class="rows" style="margin-top:14px">
+  <div class="kv r"><b>sidePanel</b><span>may open a side panel</span></div>
+  <div class="kv r"><b>scripting</b><span>may run a function inside a web page. Used to read the page's text (page.js).</span></div>
+  <div class="kv r"><b>storage</b><span>may save data inside Edge: settings, saved info, files</span></div>
+  <div class="kv r"><b>host_permissions</b><span><span class="m">http://*/*</span> and <span class="m">https://*/*</span>: the pages where "scripting" may run. <span class="m">*</span> means "any", so: every normal web page.</span></div>
+</div>`);
+
+P.push(`<h1>Which files Edge starts</h1>
+<div class="chain">
+  <div class="r"><b>background</b> ${right} <span class="m">background.js</span></div>
+  <div class="r soft" style="padding-left:1.2em">a small script Edge runs in the background, outside any page</div>
+  <div class="arrow draw r">${down(36)}</div>
+  <div class="r"><b>action</b> ${right} the extension's icon in the toolbar</div>
+  <div class="r soft" style="padding-left:1.2em"><span class="m">default_title</span> is the text shown when you hover over it</div>
+  <div class="arrow draw r">${down(36)}</div>
+  <div class="r"><b>side_panel</b> ${right} <span class="m">sidepanel.html</span></div>
+  <div class="r soft" style="padding-left:1.2em">the page shown inside the side panel</div>
+</div>`);
+
+P.push(prob(`Edge refuses to load the extension and names the manifest.`,
+  `The file is missing, has the wrong name, or the JSON is broken (a missing comma or quote).`,
+  `The file name must be exactly <span class="m">manifest.json</span>. On day 1 of this project it was misspelled <span class="m">mainfest.json</span> (project log, chapter 2).`));
+
+P.push(prob(`The panel says the tab can't be read, on a normal web page.`,
+  `"scripting" or "host_permissions" is missing, so Edge blocks reading the page.`,
+  `The permissions lines. On Edge's own pages (edge://...), the add-on store and PDFs, reading is always blocked, whatever the manifest says.`));
+
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pageEl = document.getElementById('page');
+let cur = 0, run = 0;
+async function show(i){
+  const my = ++run; cur = i;
+  pageEl.innerHTML = P[i];
+  document.getElementById('num').textContent = `${i + 1}/${P.length}`;
+  document.getElementById('back').disabled = i === 0;
+  document.getElementById('next').disabled = i === P.length - 1;
+  try { history.replaceState(null, '', '#p' + (i + 1)); } catch (e) {}
+  for (const el of pageEl.querySelectorAll('.r')) {
+    if (my !== run) return;
+    if (RM) { el.classList.add('on'); continue; }
+    await new Promise((r) => requestAnimationFrame(r));
+    el.classList.add('on');
+    await new Promise((r) => setTimeout(r, el.classList.contains('arrow') ? 480 : 320));
+  }
+}
+document.getElementById('back').onclick = () => cur > 0 && show(cur - 1);
+document.getElementById('next').onclick = () => cur < P.length - 1 && show(cur + 1);
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' && cur < P.length - 1) show(cur + 1);
+  else if (e.key === 'ArrowLeft' && cur > 0) show(cur - 1);
+});
+const m = /^#p(\d+)$/.exec(location.hash);
+show(m ? Math.min(P.length, Math.max(1, +m[1])) - 1 : 0);
+
+</script></body></html>

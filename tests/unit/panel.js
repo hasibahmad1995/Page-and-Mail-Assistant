@@ -62,14 +62,28 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   T.keepAdvice(k, {});
   eq("advice: cleared", k.advice, { email: null, natural: null });
 
-  // paid mode: the questions go into the chat and the conversation, and count as one round
+  // paid mode: the questions go into the chat as a form and into the conversation as text, and count as one round
   const q = T.newConvo(); T.state.convo = q;
   q.messages.push({ role: "user", content: "Write a thank-you email" });
-  T.showQuestions(q, ["Which skill fits best?", "When was the interview?"], {});
-  eq("questions: in the conversation", [q.messages[1].questions, q.messages[1].content.includes("1. Which skill fits best?\n2. When was the interview?"), q.ask], [true, true, { rounds: 1, waiting: true }]);
+  const asked = [{ text: "Which skill fits best?", choices: ["SQL", "Python"] }, { text: "When was the interview?", choices: [] }];
+  T.showQuestions(q, asked, {});
+  eq("questions: in the conversation", [q.messages[1].questions, q.messages[1].answered, q.messages[1].content.includes("1. Which skill fits best? (choices: SQL / Python)\n2. When was the interview?"), q.ask],
+    [asked, false, true, { rounds: 1, waiting: true }]);
   eq("questions: the next request carries the round", T.requestContext(q).askRounds, 1);
+  // the answers are sent numbered, without the questions (the assistant's words are never the user's words)
+  eq("answers: numbered, a skipped or empty one said", T.answersText(["SQL", "  ", ""]), "My answers:\n1. SQL\n2. (skipped)\n3. (skipped)");
+  // Just write it closes the form (it shows as text from now on); nothing happens while a request runs
+  T.state.busy = true; T.justWrite(); T.state.busy = false;
+  eq("just write it: nothing while busy", q.messages[1].answered, false);
   T.forgetPair(1);
   eq("forgetting the questions stops the waiting", [q.messages.length, q.ask], [0, null]);
+  // a question the app decided not to ask is shown under the form, so the user can still give it (11 Dec 2026)
+  const nq = T.newConvo(); T.state.convo = nq;
+  const dropped = 'Not asked, because the email can do without it: "Which course?" (only adds detail)';
+  T.showQuestions(nq, [{ text: "Which days?", choices: [] }], { safetyNote: dropped });
+  // (the fake page has no real elements: the form itself is checked by hand in Edge)
+  eq("questions: the not-asked note kept for the form and in the text",
+    [nq.messages[0].note, nq.messages[0].content.includes(dropped)], [dropped, true]);
   T.state.settings = { ...T.state.settings, paid: false };
 
   // server answers
