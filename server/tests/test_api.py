@@ -286,6 +286,16 @@ async def test_paid_draft_button_runs_the_agent_told_to_write_now(client, model,
     assert paid_mode["runs"][0]["draft_button"] is True
 
 
+async def test_paid_draft_button_questions_keep_the_note_on_what_was_not_asked(client, model, paid_mode):
+    # the chat path shows this note; the Draft button path dropped it, so the user never learned a fact was skipped
+    note = 'Not asked, because the email can do without it: "When can you start?"'
+    paid_mode["agent"] = [{"kind": "questions", "questions": [{"text": "Which project fits best?", "choices": []}],
+                           "notes": [note]}]
+    r = (await client.post("/draft", json=body(paid=True))).json()
+    assert r["questions"][0]["text"] == "Which project fits best?" and r.get("draft") is None
+    assert note in r["safetyNote"]
+
+
 async def test_paid_page_answers_stay_on_the_app_model(client, model, paid_mode):
     from server import paid
     model["replies"] = [{"content": "The salary is 50k."}]

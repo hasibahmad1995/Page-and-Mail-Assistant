@@ -213,7 +213,7 @@ async def draft_agent(state: DraftState):
     if r["kind"] == "email":
         return {"email": r["email"], "layout": "email", "notes": (state.get("notes") or []) + r["notes"]}
     if r["kind"] == "questions":
-        return {"questions": r["questions"]}
+        return {"questions": r["questions"], "notes": (state.get("notes") or []) + r["notes"]}
     return {"email": {"to": "", "subject": "", "body": r["text"]}, "layout": "unexpected"}
 
 
