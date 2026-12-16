@@ -2,6 +2,14 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 16 Dec 2026
+
+No app code changed. Tests only, all kept in `tests/history/`.
+
+- **Subject check** (`subject-check/`, free): 148 subjects from earlier tests, no made-up number found.
+- **Review finding 4, form answers lose their question** (`judge-form-answers/`, about $0.02 in all): 5 ways to help the judge were tested. Only one works: an AI step rewrites each question and answer into one plain sentence first (42 of 42 right), and the judge checks against that. Not built yet: parked, with build steps in project log chapter 21l. Found on the way: the judge does not catch a sentence that says the opposite of its proof.
+- **Older test data saved:** the email agent tests of 5 to 11 Dec (19 MB) moved from a temporary folder to `tests/history/email-agent-eval/`, kept out of git.
+
 ## 15 Dec 2026
 
 On the branch `paid-email-agent`, not merged into `main` yet.

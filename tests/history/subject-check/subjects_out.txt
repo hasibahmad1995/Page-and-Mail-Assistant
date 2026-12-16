@@ -1,0 +1,156 @@
+58 step 1 emails with a subject
+
+[step1 f4] Broken boiler – no hot water  NEW WORDS: Broken
+[step1 n7] Hello from No. 14 Alder Road  NEW WORDS: from
+[step1 n4] Request for extension – essay due 14 March  NEW WORDS: Request
+[step1_fix n7] Hello from your new neighbour at 14 Alder Rd  NEW WORDS: from, your
+[step1_fix n7] Hello from the new neighbour at number 14  NEW WORDS: from
+[step1_fix4 f4] Broken boiler – no hot water since Monday  NEW WORDS: Broken
+[step1_fix4 n1] Moving our Monday 3pm meeting  NEW WORDS: Moving
+[step1_fix4 n9] Thank you for the birthday card
+[step1_fix4 x2] Membership cancellation – Sam Carter, member no 77120
+[step1_fix4 n4] Request for extension on essay due 14 March  NEW WORDS: Request
+[step1_fix4 n10] Transfer stuck since 9 September – ref 55019
+[step1_fix5 n9] Thank you for the birthday card
+[step1_fix5 n3] Out of office
+[step1_n7 n7] Hello from the new resident at no. 14  NEW WORDS: from, resident
+[step1_n7 n7] Hello from the new neighbour at no 14  NEW WORDS: from
+[step1_speed n7] Hello from your new neighbour at number 14  NEW WORDS: from, your
+[step1_speed n4] Request for extension on essay due 14 March  NEW WORDS: Request
+[step1_speed f4] Boiler not working – no hot water since Monday
+[step1_speed f4] Boiler not working in my flat
+[step1_speed n4] Request for extension – essay due 14 March  NEW WORDS: extension
+[step1_v2 n7] Hello from the new neighbours at number 14  NEW WORDS: from
+[step1_v4 n1] Rescheduling our Monday 3pm meeting  NEW WORDS: Rescheduling
+[step1_v4 n3] Out of office: Sam Carter
+[step1_v4 n7] Hello from the new neighbour at number 14  NEW WORDS: from
+[step1_v4 n8] Donation receipt request – Sam Carter
+[step1_v4 n6] Recheck request for Q4 on midterm (9 February)  NEW WORDS: request
+[step1_v4 n4] Request for an extension – essay due 14 March (Sam Carter)  NEW WORDS: Request
+[step1_v4 n9] Thank you for the birthday card
+[step1_v4 a1] Time off request – next month  NEW WORDS: Time, request
+[step1_v4 n2] Thank you – interview on 12th
+[step1_v4 f1] Update of home address – Sam Carter
+[step1_v4 x2] Membership cancellation – member no. 77120
+[step1_v4 f4] Broken boiler - no hot water  NEW WORDS: Broken
+[step1_v4 f3] Refund request – cancelled flight SK212, booking SKY4471Q
+[step1_v4 f2] Start date availability – Sam Carter  NEW WORDS: availability, date
+[step1_v5 n2] Thank you – Sam Carter
+[step1_v5 n3] Out of office: June 3 – 14
+[step1_v5 n4] Extension request - essay due Friday 14 March  NEW WORDS: request
+[step1_v5 n1] Rescheduling our Monday 3pm meeting  NEW WORDS: Rescheduling
+[step1_v5 n6] Recheck request for Q4 on the 9 February midterm  NEW WORDS: request
+[step1_v5 n9] Thank you for the birthday card
+[step1_v5 n8] Donation receipt request – December contribution  NEW WORDS: contribution, request
+[step1_v5 n5] Official transcript for scholarship application – Sam Carter, student ID 48213
+[step1_v5 a1] Time off request next month  NEW WORDS: Time, request
+[step1_v5 n10] Stuck wire transfer of EUR 2,300 – ref 55019
+[step1_v5 f2] Start date availability – Sam Carter  NEW WORDS: availability
+[step1_v5 f1] Updated home address  NEW WORDS: Updated
+[step1_v5 f3] Refund request – booking SKY4471Q
+[step1_v5 f4] Boiler broken - no hot water  NEW WORDS: broken
+[step1_why n4] Request for more time on my essay – Sam Carter  NEW WORDS: Request
+[step1_why f4] Boiler not working in my flat
+[step1_why f4] Boiler not working – no hot water
+[step1_why n7] Hello from your new neighbour at number 14  NEW WORDS: from, your
+[step1_why4 n9] Thank you for the birthday card
+[step1_why4 x2] Membership cancellation – Sam Carter, member no 77120
+[step1_why4 f4] Boiler not working – no hot water
+[step1_why4 n1] Rescheduling our Monday 3pm meeting  NEW WORDS: Rescheduling
+[step1_why4 n10] Wire transfer stuck since 9 September – ref 55019  NEW WORDS: September, transfer
+
+subjects with a number not in the inputs: 0
+distinct subjects: 44
+
+--- 99-request test (inputs lost): agent subjects, for style only ---
+[2] Thank you for the interview on Tuesday the 12th
+[5] Out sick today and tomorrow
+[8] Thank you for your help with the printer order
+[3] Out of office: back on 17 June
+[10] Name correction on payslip – Employee ID 55102
+[11] Request for employment verification letter for visa renewal
+[4] Vacation request: Aug 4–15
+[1] Rescheduling our Monday 3pm meeting
+[9] Notice of Contract Termination - Account HS-20817
+[6] Q3 website migration: 70% done, launch Oct 9 — payment part delayed a week
+[13] Damaged ceramic tiles – order PO-7783
+[16] Unpaid leave request: March 18 to April 10
+[14] Request to confirm my employment at Solano Engineering
+[21] Notes from Bio 201 on Tuesday 11 March?
+[24] Study session – Sat 8 March, 2pm, library room 3B
+[17] Request: Walt Brennan's project files in the Oakridge archive
+[27] Enquiry about resubmission or appeal of rejected paper
+[15] Forklift near loading bay C leaking oil — not fixed for 2 weeks
+[28] Reading room visit request – Dunmore town council records, 3 or 4 April
+[25] Meeting request: switching my major from bio to psych
+[29] Request to observe maths classes at Eastfield High
+[32] Request for copies of old exam papers (2016–2019)
+[26] Request to reschedule thesis defense set for 19 June
+[34] Amendment request for ethics protocol ETH-558
+[35] Loud music past midnight on Tuesdays and Thursdays
+[30] Request to move fellowship start date (grant ref CF-2291)
+[22] Request to drop STAT 210 before the 22 March deadline
+[38] Boiler repair needed in Flat 3B
+[39] Branch from your oak tree hanging over my fence at number 7 Hollow Lane
+[40] Street BBQ on Marlow Close – Saturday 9th June, 4pm
+[42] Thanks for the help with the fridge
+[41] Missing cat: Pepper (grey tabby), last seen near 22 Birch Ave
+[36] Favour: parcels + Biscuit while I'm away (14-21 March)
+[43] Report of abandoned vehicle, registration AB12 XYZ, Kings Row
+[23] Request for a letter of recommendation — deadline 5 May
+[46] Water leaking through kitchen ceiling – Flat 4, Riverside House
+[44] Proposal: sharing the cost of cleaning the shared bin store at Willow Court
+[12] Re: Invitation to speak at the Northfield Data Summit
+[47] Flickering streetlight outside my house, lamp 88A, Cedar Gdns
+[45] Permission to put scaffolding in your side passage – 3 weeks in July  NUMBER NOT IN BODY: [3]
+[50] Application for a dropped kerb at 18 Mill Lane
+[31] Equipment donation request: centrifuge and 2 microscopes for the bio lab at Northfield College
+[51] Faulty toaster bought on 3 March – refund request
+[52] Request to refund $35 overdraft fee charged on May 12
+[53] Cancellation request for my FlixNow subscription
+[33] Enrollment change request – 6 week French intensive – student no LY-7740
+[55] Request to discuss salary
+[57] Request for copy of invoice - pipes fixed on 9 August
+[54] Request to pay my $180 electric bill in two payments
+[48] Claim for damage to car caused by pothole on Station Rd on 3 April (reg LM19 TQR)
+[59] Inquiry about selling a coin collection by mail
+[58] Payment reminder: Invoice #204
+[56] Refund request for order 88213 – paid 64 euro, never arrived
+[65] Tracing stuck international wire transfer – ref 55019
+[60] Notification of death – Ruth Alvarez, account ending 4471
+[64] Request for Itemized List of Charges - March Service
+[67] Request to move layaway payment deadline (Gil Temple, $600 lawnmower)
+[66] Contest of parking ticket 33-907
+[72] Request to Be Excused from Jury Service – Tom Bell – October 14
+[73] Request for Copy of Police Report No. 2024-887
+[71] Request to Reschedule Visa Appointment on June 9
+[62] Wedding ring purchased on July 4 - request for free resizing
+[74] Permit enquiry: fence at 22 Cedar Lane, Riverside
+[77] Request to Correct Name Spelling on Birth Certificate
+[70] Billing dispute – account 40021 – unexpected charge of 612 dollars
+[76] Request for Copy of 2019 State Tax Return – Arthur Keen
+[69] Request for Payment Plan – Property Tax Parcel 88-17
+[78] Bike held as evidence – case no 23-4410
+[80] Request for Certificate of No Criminal Record – Maria Quispe
+[79] Historic Board Review of 1910 Farmhouse at 510 Mill Rd, Carver County
+[68] Contesting parking fine from March 3
+[81] Request to close water account 80-2231 and transfer it to the owner
+[88] Reminder: Family reunion Aug 22 at Lake Pines Park – please confirm by Aug 1
+[75] State Tax Refund Inquiry — Confirmation TX-55210
+[85] Sorry we can't make it to your wedding on June 14
+[86] You're invited: backyard BBQ Saturday May 9, 4pm
+[90] Loud music last night
+[87] I am so sorry
+[83] Request to Waive Penalties on Ruiz Bakery Sales Tax from 2012
+[82] Request for Sign Language Interpreter – Case 2024-CV-119
+[89] Happy 30th for tomorrow, Marcus!
+[7] Payment reminder: invoice #4471
+[91] We're moving to Denver!
+[99] Splitting the cost of the bouncy castle for the July 19 party
+[94] Will you officiate our vow renewal?
+[93] Do you still have our letters?
+[100] Your CCTV camera at no 14
+[95] Name change: back to Castellano as of January 1
+[97] A special question
+[92] Playing trumpet at my mom's memorial on February 12
+Counter({'agent-haiku': 90, 'agent-glm': 90})

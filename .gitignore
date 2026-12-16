@@ -12,3 +12,6 @@ __pycache__/
 # Design notes stay on this laptop (decided 3 Nov 2026)
 docs/design-notes.html
 docs/design-notes.pdf
+
+# Email agent test data, 5-11 Dec 2026 (19 MB): kept on this laptop, out of git (Hasib, 16 Dec 2026)
+tests/history/email-agent-eval/

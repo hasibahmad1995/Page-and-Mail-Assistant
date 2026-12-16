@@ -65,14 +65,31 @@ Last updated: 16 Dec 2026.
 - 259 server tests and 30 panel tests pass (1 more needs phi3 loaded in Ollama).
 - Free check of 148 subjects from earlier tests (16 Dec, no AI calls): no made-up number found. Not yet checked
   with web advice, where the agent may get no subject advice at all.
+- Test of finding 4 (16 Dec, judge only, 84 calls, $0.0093): giving the judge the question stops it removing
+  true short answers like "yes" (17/17 kept vs 19/22), but then it passes every false sentence (0/14 caught vs
+  5/16). Not adopted. The judge checks only "says more", not "says something different".
+- Setup C (16 Dec, 42 calls, $0.0058): question plus "read both, interpret, then check", with a written meaning
+  first. Kept 19/19 true, caught 2/16 false (A: 5/16). Not adopted. The judge mostly copied the email sentence
+  into the meaning instead of reading the answer.
+- Setup D (16 Dec, 42 calls, $0.0045): the question inside the user's message, so the proof holds it. Kept 22/22
+  true, caught 0/17 false. Not adopted. Across A-D the judge never reliably catches a sentence that says the
+  opposite of its proof; it only checks for added facts.
+- Setup E (16 Dec, Hasib's idea, 42 calls, $0.0045): an AI step rewrites each question + answer into one plain
+  sentence before the email exists; the rewrite is the proof. Step 1, with perfect rewrites by hand: kept 17/17
+  true, caught 9/18 false, 26/35 in all (A: 24/38). Passes the rule. Still misses "I was at your open day"
+  against "I did not go".
+- Step 2 (16 Dec, 42 calls, $0.0020): the AI (Haiku) rewrote all 14 question + answer pairs right in meaning,
+  3 runs each, no made-up fact. So finding 4 gets setup E. Not built yet. Still open: the judge misses some
+  plain opposites.
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
 - Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (88 pages); CHANGELOG entry for 15 Dec.
 
 ## Not done (in order)
 
-0. **Finish the branch `paid-email-agent`:** fix the 3 important review findings that are left (the subject is
-   not checked; form answers lose their question; text typed in the draft box
-   is not counted as the user's words), then the 5 small ones. Then merge into `main` and add CI (the tests run
+0. **Finish the branch `paid-email-agent`:** fix the 2 important review findings that are left (the subject is
+   not checked; text typed in the draft box is not counted as the user's words), then the 5 small ones.
+   Finding 4 (form answers lose their question) is parked: tested design and build steps in project log
+   chapter 21l, "Parked for later"; test scripts and results in `tests/history/judge-form-answers/`. Then merge into `main` and add CI (the tests run
    on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.
 1. **Paid mode, open problems from the live test:**
    - The claim check does not catch subtle claims yet. An 80-email test (old vs new pipeline, judged 3 times by

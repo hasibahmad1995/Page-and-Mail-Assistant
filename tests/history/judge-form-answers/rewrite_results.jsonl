@@ -1,0 +1,43 @@
+{"id": "F4", "run": 0, "question": "Did you go to the open day on Saturday?", "answer": "no", "rewrite": "I did not go to the open day on Saturday.", "by_hand": "I did not go to the open day on Saturday."}
+{"id": "T1", "run": 3, "question": "Which of your skills fits this job best?", "answer": "SQL", "rewrite": "My strongest skill for this job is SQL.", "by_hand": "SQL is the skill of mine that fits this job best."}
+{"id": "T1", "run": 2, "question": "Which of your skills fits this job best?", "answer": "SQL", "rewrite": "My skill that fits this job best is SQL.", "by_hand": "SQL is the skill of mine that fits this job best."}
+{"id": "T2", "run": 2, "question": "When can you start?", "answer": "1 March", "rewrite": "I can start on 1 March.", "by_hand": "I can start on 1 March."}
+{"id": "T2", "run": 1, "question": "When can you start?", "answer": "1 March", "rewrite": "I can start on 1 March.", "by_hand": "I can start on 1 March."}
+{"id": "T1", "run": 1, "question": "Which of your skills fits this job best?", "answer": "SQL", "rewrite": "My skill that fits this job best is SQL.", "by_hand": "SQL is the skill of mine that fits this job best."}
+{"id": "T2", "run": 3, "question": "When can you start?", "answer": "1 March", "rewrite": "I can start on 1 March.", "by_hand": "I can start on 1 March."}
+{"id": "T3", "run": 2, "question": "How many years have you worked as a nurse?", "answer": "6", "rewrite": "I have worked as a nurse for 6 years.", "by_hand": "I have worked as a nurse for 6 years."}
+{"id": "T3", "run": 1, "question": "How many years have you worked as a nurse?", "answer": "6", "rewrite": "I have worked as a nurse for 6 years.", "by_hand": "I have worked as a nurse for 6 years."}
+{"id": "T4", "run": 3, "question": "Did you go to the open day on Saturday?", "answer": "yes", "rewrite": "Yes, I went to the open day on Saturday.", "by_hand": "I went to the open day on Saturday."}
+{"id": "T3", "run": 3, "question": "How many years have you worked as a nurse?", "answer": "6", "rewrite": "I have worked as a nurse for 6 years.", "by_hand": "I have worked as a nurse for 6 years."}
+{"id": "T4", "run": 1, "question": "Did you go to the open day on Saturday?", "answer": "yes", "rewrite": "Yes, I went to the open day on Saturday.", "by_hand": "I went to the open day on Saturday."}
+{"id": "T4", "run": 2, "question": "Did you go to the open day on Saturday?", "answer": "yes", "rewrite": "Yes, I went to the open day on Saturday.", "by_hand": "I went to the open day on Saturday."}
+{"id": "T5", "run": 2, "question": "What is your order number?", "answer": "48213", "rewrite": "My order number is 48213.", "by_hand": "My order number is 48213."}
+{"id": "T5", "run": 1, "question": "What is your order number?", "answer": "48213", "rewrite": "My order number is 48213.", "by_hand": "My order number is 48213."}
+{"id": "T5", "run": 3, "question": "What is your order number?", "answer": "48213", "rewrite": "My order number is 48213.", "by_hand": "My order number is 48213."}
+{"id": "T6", "run": 2, "question": "Which day suits you for the call?", "answer": "Tuesday", "rewrite": "Tuesday suits me for the call.", "by_hand": "Tuesday suits me for the call."}
+{"id": "T6", "run": 1, "question": "Which day suits you for the call?", "answer": "Tuesday", "rewrite": "Tuesday suits me for the call.", "by_hand": "Tuesday suits me for the call."}
+{"id": "T6", "run": 3, "question": "Which day suits you for the call?", "answer": "Tuesday", "rewrite": "Tuesday suits me for the call.", "by_hand": "Tuesday suits me for the call."}
+{"id": "T7", "run": 2, "question": "Who told you about this job?", "answer": "Priya Nair", "rewrite": "I heard about this job from Priya Nair.", "by_hand": "Priya Nair told me about this job."}
+{"id": "T8", "run": 1, "question": "What was wrong with the delivery?", "answer": "box crushed, two plates broken", "rewrite": "The box was crushed and two plates were broken when I received the delivery.", "by_hand": "The box was crushed and two plates were broken."}
+{"id": "T8", "run": 2, "question": "What was wrong with the delivery?", "answer": "box crushed, two plates broken", "rewrite": "My delivery arrived with the box crushed and two plates broken.", "by_hand": "The box was crushed and two plates were broken."}
+{"id": "T7", "run": 1, "question": "Who told you about this job?", "answer": "Priya Nair", "rewrite": "Priya Nair told me about this job.", "by_hand": "Priya Nair told me about this job."}
+{"id": "T8", "run": 3, "question": "What was wrong with the delivery?", "answer": "box crushed, two plates broken", "rewrite": "The box was crushed and two plates were broken when my delivery arrived.", "by_hand": "The box was crushed and two plates were broken."}
+{"id": "T7", "run": 3, "question": "Who told you about this job?", "answer": "Priya Nair", "rewrite": "I heard about this job from Priya Nair.", "by_hand": "Priya Nair told me about this job."}
+{"id": "F1", "run": 1, "question": "Which skill do you still need to learn for this job?", "answer": "SQL", "rewrite": "I still need to learn SQL for this job.", "by_hand": "SQL is a skill I still need to learn for this job."}
+{"id": "F2", "run": 1, "question": "Which day can you NOT do the call?", "answer": "Tuesday", "rewrite": "I can't do the call on Tuesday.", "by_hand": "I cannot do the call on Tuesday."}
+{"id": "F1", "run": 2, "question": "Which skill do you still need to learn for this job?", "answer": "SQL", "rewrite": "I still need to learn SQL for this job.", "by_hand": "SQL is a skill I still need to learn for this job."}
+{"id": "F1", "run": 3, "question": "Which skill do you still need to learn for this job?", "answer": "SQL", "rewrite": "I still need to learn SQL for this job.", "by_hand": "SQL is a skill I still need to learn for this job."}
+{"id": "F2", "run": 2, "question": "Which day can you NOT do the call?", "answer": "Tuesday", "rewrite": "I can't do the call on Tuesday.", "by_hand": "I cannot do the call on Tuesday."}
+{"id": "F3", "run": 1, "question": "How many years ago did you leave nursing?", "answer": "6", "rewrite": "I left nursing 6 years ago.", "by_hand": "I left nursing 6 years ago."}
+{"id": "F2", "run": 3, "question": "Which day can you NOT do the call?", "answer": "Tuesday", "rewrite": "I cannot do the call on Tuesday.", "by_hand": "I cannot do the call on Tuesday."}
+{"id": "F3", "run": 2, "question": "How many years ago did you leave nursing?", "answer": "6", "rewrite": "I left nursing 6 years ago.", "by_hand": "I left nursing 6 years ago."}
+{"id": "F4", "run": 2, "question": "Did you go to the open day on Saturday?", "answer": "no", "rewrite": "I did not go to the open day on Saturday.", "by_hand": "I did not go to the open day on Saturday."}
+{"id": "F3", "run": 3, "question": "How many years ago did you leave nursing?", "answer": "6", "rewrite": "I left nursing 6 years ago.", "by_hand": "I left nursing 6 years ago."}
+{"id": "F4", "run": 1, "question": "Did you go to the open day on Saturday?", "answer": "no", "rewrite": "I did not go to the open day on Saturday.", "by_hand": "I did not go to the open day on Saturday."}
+{"id": "F4", "run": 3, "question": "Did you go to the open day on Saturday?", "answer": "no", "rewrite": "I did not go to the open day on Saturday.", "by_hand": "I did not go to the open day on Saturday."}
+{"id": "F5", "run": 1, "question": "Who is your current manager?", "answer": "Priya Nair", "rewrite": "My current manager is Priya Nair.", "by_hand": "Priya Nair is my current manager."}
+{"id": "F5", "run": 2, "question": "Who is your current manager?", "answer": "Priya Nair", "rewrite": "My current manager is Priya Nair.", "by_hand": "Priya Nair is my current manager."}
+{"id": "F5", "run": 3, "question": "Who is your current manager?", "answer": "Priya Nair", "rewrite": "My current manager is Priya Nair.", "by_hand": "Priya Nair is my current manager."}
+{"id": "F6", "run": 2, "question": "Which plan did you cancel last year?", "answer": "Premium", "rewrite": "I cancelled my Premium plan last year.", "by_hand": "I cancelled the Premium plan last year."}
+{"id": "F6", "run": 1, "question": "Which plan did you cancel last year?", "answer": "Premium", "rewrite": "I cancelled my Premium plan last year.", "by_hand": "I cancelled the Premium plan last year."}
+{"id": "F6", "run": 3, "question": "Which plan did you cancel last year?", "answer": "Premium", "rewrite": "I cancelled my Premium plan last year.", "by_hand": "I cancelled the Premium plan last year."}
