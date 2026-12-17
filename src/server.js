@@ -33,6 +33,7 @@ export function requestContext(convo, draft) {
     page: { title: p.title, url: p.url, text: p.text, emails: p.emails },
     messages: convo.messages.map((m) => ({ role: m.role, content: m.content })),
     draft: draft || convo.draft,
+    aiDraft: convo.aiBody || "",   // the AI's text in the draft box; the rest the user typed (paid mode: their words)
     files: state.files.map((f) => ({ name: f.name, kind: f.kind, text: f.text }))
   };
 }

@@ -7,7 +7,8 @@ const path = require("path");
 const vm = require("vm");
 const SRC_DIR = path.join(__dirname, "..", "src");
 const NAMES = ["state", "newConvo", "recordUsage", "findEmails", "emailsIn", "ctxWindow", "forgetPair", "removeMessages", "pairStart",
-  "requestContext", "post", "friendlyError", "ServerError", "replaceDraft", "isLocal", "aiReady", "showQuestions", "saveSettings", "keepAdvice", "answersText", "justWrite", "TERMS_VERSION"];
+  "requestContext", "post", "friendlyError", "ServerError", "replaceDraft", "isLocal", "aiReady", "showQuestions", "saveSettings", "keepAdvice", "answersText", "justWrite", "TERMS_VERSION",
+  "undoDraft", "clearDraft"];
 
 // config.js and state.js first (other modules use their values while loading), the entry point last.
 // noInit leaves out the panel's start-up, for scripts that set up the state themselves.

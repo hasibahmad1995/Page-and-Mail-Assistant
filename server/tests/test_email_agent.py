@@ -8,7 +8,7 @@ from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
 
 from server import llm, paid
-from server.models import Page
+from server.models import Draft, Page
 from server.research import claims, email_agent, proof_judge
 from server.research.proof_judge import Need, Needs, Ruling, Rulings
 
@@ -531,3 +531,36 @@ async def test_the_run_ends_after_max_turns_ai_turns_not_graph_steps():
     r, model, _ = await run(script)
     assert len(model.seen) == email_agent.MAX_TURNS
     assert r == {"kind": "answer", "text": email_agent.NOTE_UNFINISHED}
+
+
+# --- the user's own sentences in the draft box (review finding 5, 17 Dec 2026) ---
+
+TYPED_DRAFT = Draft(to="", subject="Monday", body=BODY + "\nI moved to Lyon in May.")
+
+
+async def test_a_sentence_the_user_typed_in_the_draft_is_the_users_words_and_the_ais_is_not():
+    c = ctx(just_write=True, draft=TYPED_DRAFT, ai_draft=BODY)
+    r, model, _ = await run([call("find_source", quote="I moved to Lyon in May"),
+                             call("find_source", quote="so I can't make our Monday 3pm meeting"),
+                             call("submit_email", body=TYPED_DRAFT.body),
+                             call("back_sentences", items=GOOD + [{"n": 5, "quotes": ["I moved to Lyon in May"]}])], c=c)
+    found = tool_results(model)
+    assert found[0] == "found in the user's words" and found[1] == "not found"
+    assert r["kind"] == "email" and "I moved to Lyon in May." in r["email"]["body"]       # kept, not removed
+
+
+async def test_the_paid_prompt_lists_the_typed_sentences_and_only_those():
+    from server.prompts import build_messages
+    c = ctx(draft=TYPED_DRAFT, ai_draft=BODY)
+    system = build_messages(c, "email")[0]["content"]
+    assert "<typed_by_user>\nThe user typed these sentences of the draft themselves:\nI moved to Lyon in May.\n</typed_by_user>" in system
+    assert "the sentences the user typed in the draft" in system
+    assert "<typed_by_user>\n" not in build_messages(ctx(draft=TYPED_DRAFT, ai_draft=TYPED_DRAFT.body), "email")[0]["content"]
+    assert "<typed_by_user>\n" not in build_messages(c.model_copy(update={"paid": False}), "email")[0]["content"]
+
+
+def test_the_ai_draft_comes_from_the_panel_as_aiDraft():
+    from server.models import Context
+    c = Context.model_validate({"settings": {}, "page": {"title": "t", "url": "u", "text": "", "emails": []},
+                                "aiDraft": "AI text"})
+    assert c.ai_draft == "AI text" and make_ctx().ai_draft is None

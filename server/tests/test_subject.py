@@ -31,7 +31,7 @@ def fake(monkeypatch, out):
             seen["prompts"].append(messages[0]["content"])
             if isinstance(out, Exception):
                 raise out
-            return Subject(subject=out)
+            return out if isinstance(out, Subject) else Subject(subject=out)
 
     def research_model(settings):
         seen["models"].append(settings.model)
@@ -58,9 +58,13 @@ async def test_a_number_in_neither_the_users_words_nor_the_page_gets_a_note(monk
 
 async def test_an_old_subject_is_given_to_keep_and_a_kept_one_gets_no_number_note(monkeypatch):
     draft = {"to": "", "subject": "Order 55 – damaged parcel", "body": "old body"}
-    seen = fake(monkeypatch, "Order 55 – damaged parcel")
-    assert await write_subject(ctx(draft=draft), BODY) == ("Order 55 – damaged parcel", [])
-    assert 'already had this subject: "Order 55 – damaged parcel". Keep it word for word' in seen["prompts"][0]
+    seen = fake(monkeypatch, Subject(keep=True, subject="Order 55 – a damaged parcel, sorry"))
+    assert await write_subject(ctx(draft=draft), BODY) == ("Order 55 – damaged parcel", [])   # code keeps it
+    assert 'already had this subject: "Order 55 – damaged parcel". Set keep to true' in seen["prompts"][0]
+    fake(monkeypatch, Subject(keep=False, subject="Order 56 – refund"))
+    assert await write_subject(ctx(draft=draft), BODY) == ("Order 56 – refund", [NOTE_SUBJECT_NUMBER])
+    fake(monkeypatch, Subject(keep=True, subject="Hello"))                # keep without an old subject: the new one
+    assert await write_subject(ctx(), BODY) == ("Hello", [])
 
 
 async def test_a_failed_call_keeps_the_old_subject_or_says_one_is_missing(monkeypatch):

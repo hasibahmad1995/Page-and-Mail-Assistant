@@ -78,6 +78,9 @@ class Context(Model):
     just_write: bool = False    # the user pressed "Just write it": write now, ask nothing
     answering: bool = False     # this chat message answers the questions
     terms_version: str = ""     # the version of the paid-mode usage terms the user accepted (paid.TERMS_VERSION)
+    # paid mode: the body the AI last put in the draft box; the draft's other sentences the user typed. None
+    # (an older panel): unknown, so no sentence of the draft counts as typed by the user
+    ai_draft: Optional[str] = None
 
 
 class ChatRequest(Context):

@@ -137,3 +137,18 @@ def test_the_email_is_split_into_sentences_at_ends_and_line_breaks():
 
 def test_numbers_are_read_from_digits_with_thousands_joined():
     assert claims.numbers("a wire of 2,300 euros on 9 Sept, ref 55019, 0 fees") == {2300, 9, 55019}
+
+
+def test_only_the_draft_sentences_the_ai_did_not_write_count_as_typed_by_the_user():
+    """Review finding 5 (17 Dec 2026): the user's own sentences in the draft box are their words; the AI's are not."""
+    draft = {"to": "", "subject": "s", "body": "Dear Dana,\nI can't make  Monday.\nI moved to Lyon in May.\nSam"}
+    ai = "Dear Dana,\nI can't make Monday.\nSam"                       # spacing does not matter
+    c = make_ctx(draft=draft).model_copy(update={"ai_draft": ai})
+    assert claims.typed_by_user(c) == ["I moved to Lyon in May."]
+    assert "I moved to Lyon in May." in claims.user_text(c) and "make Monday" not in claims.user_text(c)
+    # a changed AI sentence is the user's now; with no AI text, the whole draft is the user's
+    changed = c.model_copy(update={"ai_draft": "Dear Dana,\nI cannot make Monday.\nSam"})
+    assert "I can't make  Monday." in claims.typed_by_user(changed)
+    assert len(claims.typed_by_user(c.model_copy(update={"ai_draft": ""}))) == 4
+    # unknown (an older panel sends no aiDraft): nothing counts
+    assert claims.typed_by_user(make_ctx(draft=draft)) == []

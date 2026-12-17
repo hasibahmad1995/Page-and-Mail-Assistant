@@ -1,7 +1,7 @@
 """Paid mode: the plain-code checks behind the email agent's proof (research/email_agent.py).
 
-The user's own words are their chat messages, their saved info and their files (CV, cover letters, instruction
-files). Code splits the email into sentences, finds quotes in a text (words in order, case, punctuation and spacing
+The user's own words are their chat messages, their saved info, their files (CV, cover letters, instruction
+files) and the sentences they typed in the draft box themselves (typed_by_user). Code splits the email into sentences, finds quotes in a text (words in order, case, punctuation and spacing
 ignored), finds the numbers written in digits, and removes a sentence from the body. These checks are plain text
 search, so the AI can't talk its way past them; what a sentence means is judged by research/proof_judge.py.
 
@@ -25,10 +25,21 @@ def split_sentences(body):
     return [p.strip() for p in _SENTENCE_END.split(body) if p.strip()]
 
 
+def typed_by_user(ctx) -> list[str]:
+    """The sentences of the draft box that the AI did not write: the user typed them, or changed an AI sentence.
+    Before (review finding 5, 15 Dec 2026) the draft box was not the user's words at all, so when the user asked
+    for a change, the proof could remove the sentences they had typed themselves. The whole box does not count:
+    a draft the AI wrote without proof (free mode) would then prove itself. Spacing is ignored."""
+    if ctx.ai_draft is None:
+        return []
+    ai = {" ".join(s.split()) for s in split_sentences(ctx.ai_draft)}
+    return [s for s in split_sentences(ctx.draft.body) if " ".join(s.split()) not in ai]
+
+
 def user_text(ctx) -> str:
-    """The user's own words: their chat messages, saved info and files."""
+    """The user's own words: their chat messages, saved info, files, and what they typed in the draft box."""
     parts = [m.content for m in ctx.messages if m.role == "user"]
-    parts += [ctx.settings.profile] + [f.text for f in ctx.files]
+    parts += [ctx.settings.profile] + [f.text for f in ctx.files] + ["\n".join(typed_by_user(ctx))]
     return "\n\n".join(p for p in parts if p and p.strip())
 
 

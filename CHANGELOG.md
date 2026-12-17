@@ -4,7 +4,12 @@ What was added or changed, by date. The full story with tests and numbers is in 
 
 ## 17 Dec 2026
 
+- **Research recorded** (no code changed, project log chapter 21o): why each paid model was chosen; the app has two agents (search and email) that pass data one way through code; which web-research protections are code and which are only a prompt; prompt injection against published sources (spotlighting, the "lethal trifecta", OWASP LLM01). Found: the injection check never sees the research pages or the tips.
+
 - **The subject is written after the body** (paid mode, review finding 3). Before, the agent wrote the subject with the body, and nothing checked it. Now the agent hands in only the body (`submit_email(to, body)`); once the body has passed its checks, `server/research/subject.py` writes the subject from it with one call to the judge's model, and notes a number that is in neither the user's words nor the page. 9 new tests. Live on 58 saved emails: no made-up number or fact ($0.0040, `tests/history/subject-writer/`). Project log chapter 21m.
+
+- **The user's own sentences in the draft box count as their words** (paid mode, review finding 5). The panel keeps the text the AI last put in the box and sends it as `aiDraft`; the server counts the draft's other sentences as the user's words (`claims.typed_by_user`) and lists them for the agent. Before, asking for a change could drop a sentence the user typed. 10 new tests; live, the typed sentence was kept 2 of 2 times, 0 of 2 before (`tests/history/draft-typed/`). Project log chapter 21n.
+- **Subject writer:** it now says whether to keep the old subject before writing one, and code keeps it exactly. Live: "make the subject shorter" and a changed email change it (6 of 6); "make it a bit more friendly" still changed it, so a rule was added: a request about tone or length keeps the subject, and when unsure it is kept. Then 9 of 9 right ($0.0008).
 
 ## 16 Dec 2026
 

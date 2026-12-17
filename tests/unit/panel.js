@@ -84,6 +84,21 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   // (the fake page has no real elements: the form itself is checked by hand in Edge)
   eq("questions: the not-asked note kept for the form and in the text",
     [nq.messages[0].note, nq.messages[0].content.includes(dropped)], [dropped, true]);
+  // the AI's text in the draft box is remembered; the rest the user typed, which the server counts as their words
+  // (review finding 5, 17 Dec 2026)
+  const dz = T.newConvo(); T.state.convo = dz; T.state.busy = false;
+  eq("ai text: a new conversation has none", T.requestContext(dz).aiDraft, "");
+  T.replaceDraft(dz, { to: "", subject: "S1", body: "AI one." });
+  eq("ai text: every AI draft sets it", [dz.aiBody, T.requestContext(dz).aiDraft], ["AI one.", "AI one."]);
+  dz.draft = { ...dz.draft, body: "AI one. I typed this." };            // what typing in the box does
+  eq("ai text: typing leaves it", T.requestContext(dz).aiDraft, "AI one.");
+  T.replaceDraft(dz, { to: "", subject: "S2", body: "AI two." });
+  eq("ai text: a replaced draft's ai text is kept for Undo", [dz.aiBody, dz.undo.aiBody], ["AI two.", "AI one."]);
+  $("draftTo").value = ""; $("draftSubject").value = "S2"; $("draftBody").value = "AI two.";
+  T.undoDraft();
+  eq("ai text: Undo brings back the old draft and its ai text", [dz.draft.body, dz.aiBody], ["AI one. I typed this.", "AI one."]);
+  T.clearDraft(); T.clearDraft();                                       // the second click confirms
+  eq("ai text: Clear draft empties it", [dz.draft.body, dz.aiBody], ["", ""]);
   T.state.settings = { ...T.state.settings, paid: false };
 
   // server answers

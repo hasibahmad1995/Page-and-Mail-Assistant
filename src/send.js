@@ -146,8 +146,9 @@ export async function humanizeDraft() {
       if (state.convo === convo) setDraftStatus("Nothing changed: the rewrite was the same, or it changed a fact and was not kept.");
       return;
     }
+    convo.undo = { draft: before, result: r.draft, report: r.report, aiBody: convo.aiBody };
     convo.draft = r.draft;
-    convo.undo = { draft: before, result: r.draft, report: r.report };
+    convo.aiBody = r.draft.body;
     if (state.convo === convo) {
       showDraft();
       $("draftBox").open = true;

@@ -210,11 +210,13 @@ export function renderToPick() {
   });
 }
 
-// a draft that replaces another one keeps the old one for Undo
+// a draft that replaces another one keeps the old one for Undo. Every draft the AI writes comes through here, so
+// aiBody is the AI's text, and the rest of the box is what the user typed.
 export function replaceDraft(convo, draft) {
   const before = convo.draft;
+  convo.undo = before.body.trim() ? { draft: before, result: draft, report: null, aiBody: convo.aiBody } : null;
   convo.draft = draft;
-  convo.undo = before.body.trim() ? { draft: before, result: draft, report: null } : null;
+  convo.aiBody = draft.body;
 }
 
 // back to the draft from before Humanize (or before it was replaced); hand edits made since then are lost,
@@ -228,6 +230,7 @@ export function undoDraft() {
   if (edited && !confirmClick($("undoBtn"), "Undo")) return;
   const humanized = Boolean(c.undo.report);
   c.draft = c.undo.draft;
+  c.aiBody = c.undo.aiBody || "";
   c.undo = null;
   showDraft();
   $("draftBox").open = true;
@@ -241,6 +244,7 @@ export function clearDraft() {
   if (!confirmClick($("clearDraftBtn"), "Clear draft")) return;
   state.convo.draft = { to: "", subject: "", body: "" };
   state.convo.undo = null;
+  state.convo.aiBody = "";
   showDraft();
   $("draftBox").open = true;
   setDraftStatus("Draft cleared.");

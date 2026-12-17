@@ -85,13 +85,19 @@ Last updated: 17 Dec 2026.
   body; once it is final, one cheap call (Haiku) writes the subject from the body, the page and the latest message.
   A number not in the user's words or the page gets a note. Live on 58 saved emails ($0.0040): 0 made-up numbers
   or facts. 268 server tests and 30 panel tests pass. Project log chapter 21m.
+- The sentences the user typed in the draft box now count as their words (17 Dec, review finding 5). The panel
+  remembers the AI's text in the box and sends it; the other sentences are the user's. Live: the typed sentence
+  was kept 2 of 2 times with the fix, 0 of 2 without ($0.0056). 272 server tests and 36 panel tests pass.
+  Project log chapter 21n.
+- Found on the way: the subject writer rewrote an old subject it should have kept (3 of 3). Keep is now a yes or
+  no that code enforces, plus a rule: a request about tone or length keeps the subject, and when unsure it is kept
+  (Hasib's decision). Live: 9 of 9 right, 0 of 3 kept for "make it a bit more friendly" before the rule.
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
 - Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (88 pages); CHANGELOG entry for 15 Dec.
 
 ## Not done (in order)
 
-0. **Finish the branch `paid-email-agent`:** fix the important review finding that is left (text typed in the
-   draft box is not counted as the user's words), then the 5 small ones.
+0. **Finish the branch `paid-email-agent`:** fix the 5 small review findings.
    Finding 4 (form answers lose their question) is parked: tested design and build steps in project log
    chapter 21l, "Parked for later"; test scripts and results in `tests/history/judge-form-answers/`. Then merge into `main` and add CI (the tests run
    on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.
@@ -126,16 +132,16 @@ standard is layers, so that one failure does not lead to harm.
 
 | Layer (industry practice) | Built? | In our app |
 |---|---|---|
-| Mark untrusted text as data ("spotlighting") | Yes | Web page, files and web results are fenced and labelled as data; fake closing tags are removed. Hidden-text test: ignored 6/6 (page), 5/6 (CV). |
+| Mark untrusted text as data ("spotlighting") | Yes, weak alone | Web page, files and web results are fenced and labelled as data; fake closing tags are removed. Hidden-text test: ignored 6/6 (page), 5/6 (CV). The "ignore instructions" part is only a prompt rule: published adaptive attacks get past spotlighting over 95% of the time (project log chapter 21o). |
 | Keep untrusted text away from the writer | Yes | The writer gets only the tips, never the research pages. |
-| Least privilege for the agent | Yes | Its only tool is search. It cannot send email, open files or reach other sites. |
+| Least privilege for the agents | Yes | The search agent's only tool is search, and it gets no private data. The email agent has the user's data but cannot send anything. So neither has all three parts of the "lethal trifecta" (private data, untrusted text, a way out). |
 | Safe web fetching | Yes | https only, public addresses only (no home or company network), Google Safe Browsing, robots.txt, 2 MB, checked redirects, timeouts. |
 | Safe output in the panel | Yes | Model text is never inserted as HTML; only https links are shown. |
 | A person approves actions | Yes | The app never sends email; the user does. Recipient checks and Undo. |
 | Limits against runaway use | Partly | Search, page and token limits. No limit per user yet. |
 | Server access | Yes (local only) | Listens only on this PC and answers only the extension. Must change for the cloud. |
 | Secrets | Yes | Keys only in `server/.env`, never printed, not in git. |
-| Prompt-injection classifier | Yes (paid) | gpt-oss-safeguard with a written policy checks the page, CV and cover letters; found instructions are cut out by code. Live: 8/8 cut, 8/8 clean kept (a small, self-made set). It is a policy-following model, not a small trained classifier like Prompt Guard (that one needs a gated download). |
+| Prompt-injection classifier | Yes (paid) | gpt-oss-safeguard with a written policy checks the page, CV and cover letters; found instructions are cut out by code. Live: 8/8 cut, 8/8 clean kept (a small, self-made set). It is a policy-following model, not a small trained classifier like Prompt Guard (that one needs a gated download). **Gap:** it never checks the web research pages or the tips made from them (chapter 21o). |
 | Harmful-content check on the request | Yes (paid) | The same model with a harm policy checks the user's own words; harmful requests are refused. Live: 8/8 refused, 8/8 normal passed. Llama Guard 4 was tested and failed (called phishing "safe"). |
 | Harmful-content check on output | **No** | The output is checked for made-up facts, not for harmful content. |
 | Made-up facts about the user | Partly (paid) | Fact plan + claim check enforced by code; misses subtle claims (see above). |

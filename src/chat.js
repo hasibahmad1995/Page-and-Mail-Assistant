@@ -312,7 +312,7 @@ export async function clearMemory() {
     "Your email draft and saved info are kept. This can't be undone.", "Clear memory");
   if (!ok || state.busy || state.convo !== c) return;
   // a fresh object (not mutating the old one) so a late reply can't land in the new conversation
-  const fresh = newConvo(c.draft);
+  const fresh = newConvo(c.draft, c.aiBody);
   fresh.memoryCleared = true;
   state.convos.set(state.page.key, fresh);
   state.convo = fresh;

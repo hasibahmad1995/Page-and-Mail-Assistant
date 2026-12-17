@@ -1,0 +1,18 @@
+{"case": "A keep", "run": 3, "subject": "Could we move our Monday 3pm meeting?", "notes": [], "right": false}
+{"case": "C change: no longer fits", "run": 2, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"case": "B change: asked", "run": 2, "subject": "Move Monday 3pm meeting", "notes": [], "right": true}
+{"case": "B change: asked", "run": 1, "subject": "Move Monday meeting to Thursday", "notes": [], "right": true}
+{"case": "A keep", "run": 2, "subject": "Could we move our Monday 3pm meeting?", "notes": [], "right": false}
+{"case": "A keep", "run": 1, "subject": "Could we move our Monday 3pm meeting to Thursday?", "notes": [], "right": false}
+{"case": "B change: asked", "run": 3, "subject": "Move Monday 3pm meeting to Thursday", "notes": [], "right": true}
+{"case": "C change: no longer fits", "run": 3, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"case": "C change: no longer fits", "run": 1, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "A keep", "run": 3, "subject": "Moving our Monday 3pm meeting", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "A keep", "run": 2, "subject": "Moving our Monday 3pm meeting", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "C change: no longer fits", "run": 2, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "B change: asked", "run": 3, "subject": "Moving Monday meeting", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "B change: asked", "run": 2, "subject": "Moving Monday meeting to Thursday", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "B change: asked", "run": 1, "subject": "Moving Monday meeting", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "C change: no longer fits", "run": 1, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "C change: no longer fits", "run": 3, "subject": "Monday 3pm meeting confirmed", "notes": [], "right": true}
+{"version": "v2 tone example", "case": "A keep", "run": 1, "subject": "Moving our Monday 3pm meeting", "notes": [], "right": true}

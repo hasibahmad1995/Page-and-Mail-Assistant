@@ -38,8 +38,10 @@ The web page ({title}):
 {page}"""
 
 OLD_SUBJECT = """
-- The email already had this subject: "{subject}". Keep it word for word, unless the user's latest message asks to
-  change it or it no longer fits the email."""
+- The email already had this subject: "{subject}". Set keep to true to keep it as it is. Set keep to false only if
+  the user's latest message asks to change the subject, or the old subject now says something the email does not
+  say; then write a new one. A request about the email's tone or length ("make it friendlier", "make it shorter") is
+  about the body: keep the subject. When unsure, keep it."""
 
 NOTE_SUBJECT_NUMBER = ("The subject has a number that is not in your words or on the page: check it before you "
                        "send.")
@@ -47,7 +49,11 @@ NOTE_SUBJECT_FAILED = "The subject could not be written this time: please add on
 
 
 class Subject(BaseModel):
-    subject: str = Field(description="the subject line only")
+    # keep comes first, so it is decided before a subject is written. Asked only to keep the old subject word for
+    # word, Haiku rewrote it in 3 of 3 live runs for "make it a bit more friendly", once wrongly ("to Thursday, a bit
+    # later"), 17 Dec 2026; now code keeps it.
+    keep: bool = Field(False, description="true: keep the email's old subject as it is (only when it had one)")
+    subject: str = Field("", description="the new subject line only; empty when keep is true")
 
 
 async def write_subject(ctx, body) -> tuple[str, list[str]]:
@@ -60,7 +66,7 @@ async def write_subject(ctx, body) -> tuple[str, list[str]]:
     try:
         out = await research_model(judge_settings(ctx)).with_structured_output(Subject).ainvoke(
             [{"role": "user", "content": prompt}])
-        subject = " ".join(out.subject.split()).strip('"')
+        subject = old if old and out.keep else " ".join(out.subject.split()).strip('"')
     except Exception as e:                                            # noqa: BLE001  the email is kept, with a note
         log.warning("subject writer failed: %s", type(e).__name__)
         subject = ""
