@@ -1,7 +1,7 @@
 # Progress
 
 What is done and what is not, in short. The full story (problems, fixes, numbers) is in `docs/project-log.html`.
-Last updated: 16 Dec 2026.
+Last updated: 17 Dec 2026.
 
 ## Done
 
@@ -81,13 +81,17 @@ Last updated: 16 Dec 2026.
 - Step 2 (16 Dec, 42 calls, $0.0020): the AI (Haiku) rewrote all 14 question + answer pairs right in meaning,
   3 runs each, no made-up fact. So finding 4 gets setup E. Not built yet. Still open: the judge misses some
   plain opposites.
+- The subject is now written after the body (17 Dec, Hasib's idea, review finding 3): the agent hands in only the
+  body; once it is final, one cheap call (Haiku) writes the subject from the body, the page and the latest message.
+  A number not in the user's words or the page gets a note. Live on 58 saved emails ($0.0040): 0 made-up numbers
+  or facts. 268 server tests and 30 panel tests pass. Project log chapter 21m.
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
 - Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (88 pages); CHANGELOG entry for 15 Dec.
 
 ## Not done (in order)
 
-0. **Finish the branch `paid-email-agent`:** fix the 2 important review findings that are left (the subject is
-   not checked; text typed in the draft box is not counted as the user's words), then the 5 small ones.
+0. **Finish the branch `paid-email-agent`:** fix the important review finding that is left (text typed in the
+   draft box is not counted as the user's words), then the 5 small ones.
    Finding 4 (form answers lose their question) is parked: tested design and build steps in project log
    chapter 21l, "Parked for later"; test scripts and results in `tests/history/judge-form-answers/`. Then merge into `main` and add CI (the tests run
    on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.

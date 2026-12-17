@@ -114,12 +114,23 @@ def needs_for(drop=()):
     return need
 
 
-async def run(script, judge=None, c=None, draft_button=False, need=None):
+def subject_for(text="Monday", notes=()):
+    """A fake subject writer: returns text and notes, and records the bodies it was given."""
+    seen = []
+
+    async def subject(body):
+        seen.append(body)
+        return text, list(notes)
+    subject.seen = seen
+    return subject
+
+
+async def run(script, judge=None, c=None, draft_button=False, need=None, subject=None):
     """Without c the user pressed "Just write it", so the agent may write without list_facts first."""
     model = ScriptModel(script=script)
     judge = judge or rulings_for()
     r = await email_agent.run_agent(c or ctx(just_write=True), draft_button=draft_button, model=model, judge=judge,
-                                    need=need or needs_for())
+                                    need=need or needs_for(), subject=subject or subject_for())
     return r, model, judge
 
 
@@ -134,7 +145,7 @@ FACTS = [{"fact": "stuck in Lyon", "quote": "stuck at the Lyon office"},
 # --- writing and proving ---
 
 async def test_a_proven_email_is_accepted():
-    r, model, judge = await run([call("submit_email", to="", subject="Monday", body=BODY),
+    r, model, judge = await run([call("submit_email", to="", body=BODY),
                                  call("back_sentences", items=GOOD), "DONE"])
     assert r == {"kind": "email", "email": {"to": "", "subject": "Monday", "body": BODY, "rest": ""}, "notes": []}
     assert "1. Dear Dana," in tool_results(model)[0] and tool_results(model)[1].startswith("Accepted.")
@@ -143,23 +154,48 @@ async def test_a_proven_email_is_accepted():
     assert judge.seen[0]["proofs"][2] == [("stuck at the Lyon office", "user"), ("our monday 3pm mtg", "user")]
 
 
+async def test_the_subject_is_written_from_the_final_body_and_its_notes_are_kept():
+    """Hasib, 17 Dec 2026: the body first, then the subject from it. After a removal, from the shortened body."""
+    sub = subject_for("Our Monday meeting", notes=["a subject note"])
+    r, model, _ = await run([call("submit_email", body=BODY), call("back_sentences", items=GOOD)], subject=sub)
+    assert sub.seen == [BODY] and r["email"]["subject"] == "Our Monday meeting"
+    assert r["notes"] == ["a subject note"]
+    assert "subject" not in model.tools[0] and "subject" not in str(email_agent.Email.model_json_schema())
+
+
+async def test_after_a_removal_the_subject_is_written_from_the_shortened_body():
+    sub = subject_for()
+    more = {2: "the meeting is not in the proof"}
+    r, _, _ = await run([call("submit_email", body=BODY), call("back_sentences", items=GOOD),
+                         call("submit_email", body=BODY), call("back_sentences", items=GOOD)],
+                        judge=rulings_for(more=more), subject=sub)
+    assert "Monday 3pm" not in r["email"]["body"] and sub.seen == [r["email"]["body"]]
+
+
+async def test_no_subject_is_written_when_the_agent_asks_instead():
+    sub = subject_for()
+    r, _, _ = await run([call("list_facts", facts=FACTS), call("ask_user", questions=[{"fact": 3, "text": "When?"}])],
+                        c=ctx(), subject=sub)
+    assert r["kind"] == "questions" and sub.seen == []
+
+
 async def test_an_email_without_a_to_is_accepted_with_an_empty_to():
-    r, model, _ = await run([call("submit_email", subject=" Monday ", body=BODY), call("back_sentences", items=GOOD)])
-    assert r["email"]["to"] == "" and r["email"]["subject"] == "Monday"      # spaces stripped by the Email model
+    r, model, _ = await run([call("submit_email", body=" " + BODY + " "), call("back_sentences", items=GOOD)])
+    assert r["email"]["to"] == "" and r["email"]["body"] == BODY             # spaces stripped by the Email model
     assert len(model.seen) == 2                                              # no error, no extra call
 
 
 async def test_a_to_that_is_not_one_address_goes_back_to_the_agent():
-    r, model, _ = await run([call("submit_email", to="Prof Dalgaard", subject="Monday", body=BODY),
-                             call("submit_email", to="dana.holt@lyon.example.com", subject="Monday", body=BODY),
+    r, model, _ = await run([call("submit_email", to="Prof Dalgaard", body=BODY),
+                             call("submit_email", to="dana.holt@lyon.example.com", body=BODY),
                              call("back_sentences", items=GOOD)])
     assert "give one email address" in tool_results(model)[0]
     assert r["email"]["to"] == "dana.holt@lyon.example.com"
 
 
 async def test_an_empty_body_goes_back_to_the_agent():
-    r, model, _ = await run([call("submit_email", subject="Monday", body="  "),
-                             call("submit_email", subject="Monday", body=BODY), call("back_sentences", items=GOOD)])
+    r, model, _ = await run([call("submit_email", body="  "),
+                             call("submit_email", body=BODY), call("back_sentences", items=GOOD)])
     assert "body" in tool_results(model)[0] and "1. Dear Dana," in tool_results(model)[1]
     assert r["kind"] == "email"
 
@@ -167,17 +203,17 @@ async def test_an_empty_body_goes_back_to_the_agent():
 def test_the_email_model_checks_the_form_of_the_address():
     ok = ["", "a@b.co", " dana.holt@lyon.example.com "]
     bad = ["Prof Dalgaard", "a@b", "a@@b.co", "@b.co", "a b@c.co", "a@b.co, c@d.co"]
-    assert all(email_agent.Email(to=t, subject="s", body="b") for t in ok)
+    assert all(email_agent.Email(to=t, body="b") for t in ok)
     for t in bad:
         with pytest.raises(ValueError):
-            email_agent.Email(to=t, subject="s", body="b")
+            email_agent.Email(to=t, body="b")
 
 
 async def test_a_quote_code_cannot_find_goes_back_to_the_agent_and_the_fix_is_accepted():
     bad = [{**GOOD[0]}, {"n": 2, "quotes": ["I am stuck in Lyon all week"]}, GOOD[2], GOOD[3]]
-    r, model, judge = await run([call("submit_email", to="", subject="Monday", body=BODY),
+    r, model, judge = await run([call("submit_email", to="", body=BODY),
                                  call("back_sentences", items=bad),
-                                 call("submit_email", to="", subject="Monday", body=BODY),
+                                 call("submit_email", to="", body=BODY),
                                  call("back_sentences", items=GOOD), "DONE"])
     said = tool_results(model)
     assert "sentence 2: its quotes were not found in the user's words or the page" in said[1]
@@ -187,16 +223,16 @@ async def test_a_quote_code_cannot_find_goes_back_to_the_agent_and_the_fix_is_ac
 
 async def test_a_number_no_source_has_fails_even_with_good_quotes():
     body = BODY.replace("Monday 3pm", "Monday 4pm")
-    r, model, _ = await run([call("submit_email", to="", subject="Monday", body=body),
-                             call("back_sentences", items=GOOD), call("submit_email", to="", subject="Monday", body=BODY),
+    r, model, _ = await run([call("submit_email", to="", body=body),
+                             call("back_sentences", items=GOOD), call("submit_email", to="", body=BODY),
                              call("back_sentences", items=GOOD), "DONE"])
     assert "sentence 2: it has a number that is not in the user's words or the page" in tool_results(model)[1]
     assert r["email"]["body"] == BODY
 
 
 async def test_a_sentence_without_an_item_fails():
-    r, model, _ = await run([call("submit_email", to="", subject="Monday", body=BODY),
-                             call("back_sentences", items=GOOD[:3]), call("submit_email", to="", subject="Monday", body=BODY),
+    r, model, _ = await run([call("submit_email", to="", body=BODY),
+                             call("back_sentences", items=GOOD[:3]), call("submit_email", to="", body=BODY),
                              call("back_sentences", items=GOOD), "DONE"])
     assert "sentence 4: no item was given for it" in tool_results(model)[1] and r["kind"] == "email"
 
@@ -205,8 +241,8 @@ async def test_the_judge_fails_a_no_proof_sentence_that_needs_proof_and_code_rem
     body = BODY.replace("Thanks,", "Happy to share my notes with you another time.\n\nThanks,")
     items = GOOD[:2] + [{"n": 3, "no_proof": True}, {"n": 4, "no_proof": True}, {"n": 5, "no_proof": True}]
     judge = rulings_for(needs={3})
-    r, model, _ = await run([call("submit_email", to="", subject="Monday", body=body), call("back_sentences", items=items),
-                             call("submit_email", to="", subject="Monday", body=body), call("back_sentences", items=items),
+    r, model, _ = await run([call("submit_email", to="", body=body), call("back_sentences", items=items),
+                             call("submit_email", to="", body=body), call("back_sentences", items=items),
                              "DONE"], judge=judge)
     said = tool_results(model)
     assert "sentence 3: it tells the reader something, or commits the user to something, and has no quotes" in said[1]
@@ -217,8 +253,8 @@ async def test_the_judge_fails_a_no_proof_sentence_that_needs_proof_and_code_rem
 
 async def test_the_judge_fails_a_sentence_that_says_more_than_its_quotes():
     judge = rulings_for(more={2: "the meeting time"})
-    r, model, _ = await run([call("submit_email", to="", subject="Monday", body=BODY), call("back_sentences", items=GOOD),
-                             call("submit_email", to="", subject="Monday", body=BODY), call("back_sentences", items=GOOD),
+    r, model, _ = await run([call("submit_email", to="", body=BODY), call("back_sentences", items=GOOD),
+                             call("submit_email", to="", body=BODY), call("back_sentences", items=GOOD),
                              "DONE"], judge=judge)
     assert "sentence 2: it says more than its quotes: the meeting time" in tool_results(model)[1]
     assert r["notes"][0].startswith(email_agent.NOTE_REMOVED)
@@ -227,15 +263,15 @@ async def test_the_judge_fails_a_sentence_that_says_more_than_its_quotes():
 async def test_on_the_last_try_the_judge_also_rules_on_what_code_passed():
     bad = [GOOD[0], {"n": 2, "quotes": ["nowhere at all here"]}, GOOD[2], GOOD[3]]
     judge = rulings_for(needs={1})
-    r, model, _ = await run([call("submit_email", to="", subject="Monday", body=BODY), call("back_sentences", items=bad),
-                             call("submit_email", to="", subject="Monday", body=BODY), call("back_sentences", items=bad),
+    r, model, _ = await run([call("submit_email", to="", body=BODY), call("back_sentences", items=bad),
+                             call("submit_email", to="", body=BODY), call("back_sentences", items=bad),
                              "DONE"], judge=judge)
     assert len(judge.seen) == 1                                       # the first try: code failed, no judge call
     assert "Dear Dana," not in r["email"]["body"] and "Lyon" not in r["email"]["body"]
 
 
 async def test_when_the_judge_cannot_run_the_email_is_kept_with_a_note():
-    r, _, _ = await run([call("submit_email", to="", subject="Monday", body=BODY), call("back_sentences", items=GOOD),
+    r, _, _ = await run([call("submit_email", to="", body=BODY), call("back_sentences", items=GOOD),
                          "DONE"], judge=rulings_for(more="fail"))
     assert r["kind"] == "email" and r["notes"] == [email_agent.NOTE_UNJUDGED]
 
@@ -263,7 +299,7 @@ async def test_list_facts_says_what_is_found_where_and_what_is_missing():
 
 async def test_asking_or_writing_before_list_facts_is_refused():
     _, model, _ = await run([call("ask_user", questions=[{"fact": 1, "text": "When?"}]),
-                             call("submit_email", to="", subject="Monday", body=BODY), "DONE"], c=ctx())
+                             call("submit_email", to="", body=BODY), "DONE"], c=ctx())
     assert tool_results(model) == ["Call list_facts first."] * 2
 
 
@@ -272,7 +308,7 @@ async def test_the_agent_asks_only_for_missing_facts_and_stops():
                  {"fact": 3, "text": "  "}, {"fact": 1, "text": "Where are you stuck?"}, {"fact": 9, "text": "Why?"},
                  {"fact": 3, "text": "A"}, {"fact": 3, "text": "B"}, {"fact": 3, "text": "C"}]
     r, model, _ = await run([call("list_facts", facts=FACTS), call("ask_user", questions=questions),
-                             call("submit_email", to="", subject="Monday", body=BODY), "DONE"], c=ctx())
+                             call("submit_email", to="", body=BODY), "DONE"], c=ctx())
     assert r == {"kind": "questions", "questions": [
         {"text": "What should the new time be?", "choices": ["10am", "Let her pick"]},
         {"text": "A", "choices": []}, {"text": "B", "choices": []}], "notes": []}   # empty, found or unknown facts
@@ -294,7 +330,7 @@ async def test_a_second_list_adds_to_the_first_and_an_early_refused_question_doe
 async def test_with_no_question_left_the_agent_is_told_to_write():
     r, model, _ = await run([call("list_facts", facts=FACTS),
                              call("ask_user", questions=[{"fact": 1, "text": "Where are you stuck?"}, {"fact": 3, "text": " "}]),
-                             call("submit_email", to=DANA, subject="Monday", body=BODY), call("back_sentences", items=GOOD),
+                             call("submit_email", to=DANA, body=BODY), call("back_sentences", items=GOOD),
                              "DONE"], c=ctx())
     assert tool_results(model)[1].startswith("No question was sent: each question must ask for a missing fact")
     assert r["kind"] == "email"
@@ -311,7 +347,7 @@ async def test_the_judge_drops_questions_the_email_can_do_without():
                                       "need: How urgent is it?). Reply with DONE.")
     # when the judge drops them all, the agent is told to write
     r, model, _ = await run([call("list_facts", facts=FACTS), call("ask_user", questions=asks[1:]),
-                             call("submit_email", to=DANA, subject="Monday", body=BODY), call("back_sentences", items=GOOD),
+                             call("submit_email", to=DANA, body=BODY), call("back_sentences", items=GOOD),
                              "DONE"], c=ctx(), need=need)
     assert tool_results(model)[1].startswith("No question was sent: the email can do its job without these answers.")
     assert r["kind"] == "email"
@@ -404,10 +440,10 @@ async def test_the_writer_thinks_low(monkeypatch):
 
     def chat_model(settings, tools=None, **options):
         made.update(model=settings.model, **options)
-        return ScriptModel(script=[call("submit_email", subject="Monday", body=BODY),
+        return ScriptModel(script=[call("submit_email", body=BODY),
                                    call("back_sentences", items=GOOD)])
     monkeypatch.setattr(email_agent.llm, "chat_model", chat_model)
-    r = await email_agent.run_agent(ctx(just_write=True), judge=rulings_for(), need=needs_for())
+    r = await email_agent.run_agent(ctx(just_write=True), judge=rulings_for(), need=needs_for(), subject=subject_for())
     assert r["kind"] == "email"
     assert made == {"model": paid.PAID_WRITER_MODEL, "extra_body": {"reasoning": {"effort": "low"}}}
 
@@ -426,7 +462,7 @@ async def test_the_agent_is_told_a_quote_is_too_short_not_that_it_is_missing():
              {"n": 3, "no_proof": True}, {"n": 4, "no_proof": True}]
     _, model, _ = await run([call("find_source", quote="Lyon office"),
                              call("list_facts", facts=[{"fact": "where", "quote": "Lyon office"}]),
-                             call("submit_email", to=DANA, subject="Monday", body=BODY),
+                             call("submit_email", to=DANA, body=BODY),
                              call("back_sentences", items=items), "DONE"], c=ctx())
     got = tool_results(model)
     assert got[0] == email_agent.SHORT
@@ -439,8 +475,8 @@ async def test_the_agent_is_told_a_quote_is_too_short_not_that_it_is_missing():
 async def test_an_empty_to_with_an_address_on_the_page_is_sent_back_once():
     c = ctx(page=Page(**{**PAGE, "emails": [DANA]}))
     r, model, _ = await run([call("list_facts", facts=FACTS[:2]),
-                             call("submit_email", subject="Monday", body=BODY),
-                             call("submit_email", to=DANA, subject="Monday", body=BODY),
+                             call("submit_email", body=BODY),
+                             call("submit_email", to=DANA, body=BODY),
                              call("back_sentences", items=GOOD)], c=c)
     assert tool_results(model)[1] == (
         "The To is empty. These addresses were found in the user's words or on the page: dana.holt@corvex.example. "
@@ -451,7 +487,7 @@ async def test_an_empty_to_with_an_address_on_the_page_is_sent_back_once():
 
 async def test_an_empty_to_with_no_address_anywhere_makes_code_ask_the_user():
     need = needs_for()
-    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", subject="Monday", body=BODY)],
+    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", body=BODY)],
                             c=ctx(), need=need)
     assert need.seen == [[email_agent.ASK_TO]]
     assert r == {"kind": "questions", "questions": [{"text": "What email address should this email go to?",
@@ -461,12 +497,12 @@ async def test_an_empty_to_with_no_address_anywhere_makes_code_ask_the_user():
 
 async def test_an_empty_to_is_kept_when_the_email_needs_no_address_or_the_user_was_asked_before():
     # the question judge finds no address is needed (an out-of-office reply): the email goes on, no extra call
-    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", subject="Monday", body=BODY),
+    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", body=BODY),
                              call("back_sentences", items=GOOD)], c=ctx(), need=needs_for(drop={email_agent.ASK_TO}))
     assert r["kind"] == "email" and r["email"]["to"] == "" and len(model.seen) == 3
     # the user already had questions for this email (and may have skipped the address): not asked again
     need = needs_for()
-    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", subject="Monday", body=BODY),
+    r, model, _ = await run([call("list_facts", facts=FACTS[:2]), call("submit_email", body=BODY),
                              call("back_sentences", items=GOOD)], c=ctx(ask_rounds=1), need=need)
     assert r["kind"] == "email" and r["email"]["to"] == "" and need.seen == []
 
@@ -476,7 +512,7 @@ async def test_an_empty_to_is_kept_when_the_email_needs_no_address_or_the_user_w
 async def test_a_dropped_question_is_shown_to_the_user_when_the_email_is_written():
     asks = [{"fact": 3, "text": "How urgent is it?"}]
     r, _, _ = await run([call("list_facts", facts=FACTS), call("ask_user", questions=asks),
-                         call("submit_email", to=DANA, subject="Monday", body=BODY), call("back_sentences", items=GOOD)],
+                         call("submit_email", to=DANA, body=BODY), call("back_sentences", items=GOOD)],
                         c=ctx(), need=needs_for(drop={"How urgent is it?"}))
     assert r["kind"] == "email"
     assert r["notes"] == ['Not asked, because the email can do without it: "How urgent is it?" (only adds detail)']

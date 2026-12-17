@@ -2,6 +2,10 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 17 Dec 2026
+
+- **The subject is written after the body** (paid mode, review finding 3). Before, the agent wrote the subject with the body, and nothing checked it. Now the agent hands in only the body (`submit_email(to, body)`); once the body has passed its checks, `server/research/subject.py` writes the subject from it with one call to the judge's model, and notes a number that is in neither the user's words nor the page. 9 new tests. Live on 58 saved emails: no made-up number or fact ($0.0040, `tests/history/subject-writer/`). Project log chapter 21m.
+
 ## 16 Dec 2026
 
 No app code changed. Tests only, all kept in `tests/history/`.

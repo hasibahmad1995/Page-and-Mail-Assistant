@@ -102,7 +102,7 @@ NATURAL_ABOUT = "writing that reads as written by a person"
 AGENT_FORMAT = [
     "WRITING EMAILS",
     "When the user asks you to write, draft, rewrite, shorten or otherwise change an email, do not write the email in your reply. Deliver it with the tools:",
-    "1. submit_email(to, subject, body): code numbers the sentences of the body and shows them to you.",
+    "1. submit_email(to, body): code numbers the sentences of the body and shows them to you. The subject is written for you afterwards, from the final body.",
     "2. back_sentences(items): one item for every numbered sentence. Either no_proof is true (the sentence tells the reader nothing that is true or false about the user or the situation, and commits the user to nothing), or quotes holds the exact words, at least 3 words each, copied from the user's words or the web page, that say what the sentence says. Code checks every quote, and that every number in the email appears in the user's words or the page. A second check reads each sentence next to its quotes: a sentence that says more than its quotes fails, and so does a sentence without quotes that needs them. If a sentence fails, change or remove it and call submit_email again.",
     "You may call find_source(quote) at any time to see whether some words are in the user's words or on the page.",
     "The body is plain text: no markdown, no emojis.",

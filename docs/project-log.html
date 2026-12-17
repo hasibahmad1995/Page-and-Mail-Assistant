@@ -1040,8 +1040,8 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><th>#</th><th>Where</th><th>Problem</th><th>Level</th><th>Status</th></tr>
 <tr><td>1</td><td><code>server/graph.py</code> (draft_agent)</td><td>With the Draft button, the "Not asked, because the email can do without it" note was lost. The chat path kept it.</td><td>Important</td><td class="ok">Fixed 15 Dec (below)</td></tr>
 <tr><td>2</td><td><code>server/graph.py</code> (draft_agent)</td><td>With the Draft button, a failed agent run ("I could not finish the email this time…") replaces the user's draft.</td><td>Important</td><td class="ok">Fixed 15 Dec (below)</td></tr>
-<tr><td>3</td><td><code>server/research/email_agent.py</code> (submit_email)</td><td>The subject is never checked. A made-up fact in it (for example a reference number) reaches the user.</td><td>Important; low risk after the 16 Dec check</td><td class="bad">Open</td></tr>
-<tr><td>4</td><td><code>src/send.js</code> (answersText)</td><td>Form answers are sent as "1. SQL" without their question. The judge cannot tell what "SQL" means and may remove a true sentence. The numbers 1, 2, 3 also weaken the number check.</td><td>Important</td><td class="bad">Open; tested 16 Dec: the question alone does not fix it (below)</td></tr>
+<tr><td>3</td><td><code>server/research/email_agent.py</code> (submit_email)</td><td>The subject is never checked. A made-up fact in it (for example a reference number) reaches the user.</td><td>Important; low risk after the 16 Dec check</td><td class="ok">Fixed 17 Dec: the subject is written from the final body (chapter 21m)</td></tr>
+<tr><td>4</td><td><code>src/send.js</code> (answersText)</td><td>Form answers are sent as "1. SQL" without their question. The judge cannot tell what "SQL" means and may remove a true sentence. The numbers 1, 2, 3 also weaken the number check.</td><td>Important</td><td>Parked 16 Dec, with a tested design (below)</td></tr>
 <tr><td>5</td><td><code>server/research/email_agent.py</code> (proof sources)</td><td>Text the user typed in the draft box does not count as the user's words. Asking to change a draft can remove the user's own sentences.</td><td>Important</td><td class="bad">Open</td></tr>
 <tr><td>6</td><td><code>src/send.js</code> (justWrite)</td><td>If "Just write it" fails, the question form does not come back.</td><td>Small</td><td class="bad">Open</td></tr>
 <tr><td>7</td><td><code>src/send.js</code> (sendText)</td><td>If sending the form answers fails, the rebuilt form is empty; the answers are lost.</td><td>Small</td><td class="bad">Open</td></tr>
@@ -1103,10 +1103,31 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <br><b>Cost of all finding 4 tests:</b> about $0.02 (A and B $0.0093 + checks $0.0008, C $0.0060, D $0.0046, E $0.0046, rewrites $0.0020).</div>
 <h3>Records cleaned up</h3>
 <ul>
-<li>The first commit included <code>docs/design-notes.html</code> and its PDF, although Hasib decided on 3 Nov that they stay on his laptop (chapter 4). They were taken out of the branch history (the branch was not pushed, so nothing left the laptop) and added to <code>.gitignore</code>. The files are still on the laptop. A copy of the branch before this change is kept as <code>backup-before-design-notes-fix</code>.</li>
+<li>The first commit included <code>docs/design-notes.html</code> and its PDF, although Hasib decided on 3 Nov that they stay on Hasib's laptop (chapter 4). They were taken out of the branch history (the branch was not pushed, so nothing left the laptop) and added to <code>.gitignore</code>. The files are still on the laptop. A copy of the branch before this change is kept as <code>backup-before-design-notes-fix</code>.</li>
 <li>Commits have no Claude co-author line. Hasib: <i>"Never do that"</i>. The repository's hook also refuses such commits.</li>
 </ul>
 
+<h2>21m. The subject is written after the body (17 Dec)</h2>
+<p><b>The problem (review finding 3).</b> The agent wrote the subject and the body in the same tool call, <code>submit_email(to, subject, body)</code>. Every body sentence was then proven, but nothing looked at the subject. A made-up fact in it, such as an order number the user never gave, would reach the user. The free check of 16 Dec (chapter 21l) found none in 148 subjects, so the risk was low.</p>
+<p><b>How the subject was chosen before.</b> Nothing in the agent's prompt said how to write one. Only the app's built-in guide has subject patterns, for two kinds of email (job application, PhD), and with web advice that guide is replaced. So for most emails the subject came from the model's own sense of the email.</p>
+<p><b>The idea.</b> I first proposed a number check on the subject, then putting the subject through the body's proof. Hasib asked whether a subject needs evidence at all, and proposed a chain instead: <i>"first the email is written, then from the context, we write the subject. So, if the mail is right, then the subject shouldn't be out of nowhere."</i></p>
+<p><b>What changed.</b></p>
+<ul>
+<li>The agent hands in only the body: <code>submit_email(to, body)</code>. Its prompt says the subject is written afterwards, from the final body.</li>
+<li>New <code>server/research/subject.py</code>: once the body is final (after any removals), one call to the judge's model (Claude Haiku, cheap, not the writer) writes the subject. It gets the final body, the web page, and the user's latest message. Rules: the subject states no fact the email does not state; only the position's name and a reference number may come from the page; the job application pattern; "Re: " plus the subject when answering an email on the page; the email's language. If the draft already had a subject, it is kept word for word unless the user asks to change it or it no longer fits.</li>
+<li>Safety net: a number in the subject that is in neither the user's words nor the page gets a note ("check it before you send"), by the same number rule as the body. A kept old subject is not checked: it was the user's.</li>
+<li>If the call fails: the old subject stays; with none, the subject is empty and the user is told to add one.</li>
+<li>No subject is written when the agent asks questions instead. Free mode is unchanged.</li>
+</ul>
+<p><b>Tests (no AI).</b> 3 new agent tests in <code>server/tests/test_email_agent.py</code>: the subject is written from the final body and its notes reach the user; after a removal it is written from the shortened body; none is written when the agent asks. 6 new tests in <code>server/tests/test_subject.py</code>: the judge's model, what the prompt holds (only the latest message), the number note, keeping an old subject, a failed call, an empty reply, no page. The 33 test tool calls that still gave a subject were cleaned up. Result: 268 server tests pass (1 more needs phi3 loaded in Ollama) and 30 panel tests.</p>
+<p><b>Live test (17 Dec).</b> The real subject writer on every saved step 1 email whose inputs are saved (9–11 Dec): 58 emails, one call each, $0.0040 after a 1-call setup check ($0.0001). Script and every subject: <code>tests/history/subject-writer/</code>. Each new subject was compared with the agent's own and checked for numbers and for words in neither the inputs nor the body; every flagged word was read by hand.</p>
+<table>
+<tr><th>Check</th><th>Result</th></tr>
+<tr><td>Numbers not in the user's words or the page</td><td class="ok">0 of 58</td></tr>
+<tr><td>Made-up facts, read by hand</td><td class="ok">0 of 58. Flagged words were plain words ("request", "repair", "moving") or the body's facts in other words ("and gift", "and money" for the 50 dollars the body names)</td></tr>
+<tr><td>Quality against the agent's own subjects</td><td>about the same. Sometimes more useful ("Moving Monday 3pm meeting to Thursday 10am" for "Rescheduling our Monday 3pm meeting"), sometimes shorter ("Request for essay extension" dropped "due 14 March")</td></tr>
+</table>
+<p><b>Limits.</b> No saved test had an existing draft, so keeping an old subject is tested only with a fake model. One run per email. Each email now costs one more small call (about $0.0001) and 1 to 2 seconds.</p>
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -1205,7 +1226,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>The email agent (chapter 21k): the question judge test, a re-run of the problem messages and the full step 1; then the 99-request test against the chain; the Edge test of the question form and its "Not asked" note; the step 0 judge mark (26–27 of 29 against 28).</li>
 <li>Reused web advice fits only 69% of the time (<code>pick_kind</code>, chapter 21h).</li>
 <li>Compare the old and new Humanize; the old one stays for the free side.</li>
-<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: 3 important and 5 small review findings, then merge into <code>main</code>, then CI (the tests run on every push).</li>
+<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: 1 important review finding (5, the draft box) and 5 small ones, then the Edge test, then merge into <code>main</code>, then CI (the tests run on every push).</li>
 </ul>
 
 <h2>24. Interview summary</h2>

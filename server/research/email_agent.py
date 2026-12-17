@@ -17,7 +17,7 @@ The tools (the model writes the request; code runs it):
                            drops the others. The judge (proof_judge.needed) then drops the questions the email can
                            do without. If none is left, the agent is told to write instead; otherwise it
                            stops, and the panel shows the questions as a form.
-  submit_email(to, subject, body)   the Email model checks them; code numbers the sentences and shows them.
+  submit_email(to, body)   the Email model checks them; code numbers the sentences and shows them.
                            An empty To, when asking is allowed, is checked once: an address in the user's words or
                            on the page goes back to the agent; with none anywhere, code asks the user for it, if
                            the question judge finds the email needs one.
@@ -27,6 +27,7 @@ The tools (the model writes the request; code runs it):
     proof fails, and so does one that says more than its quotes. The judge runs when code found nothing, or when this
     try is the last one; so a try that code already fails costs no judge call. Failures go back to the agent; after
     MAX_TRIES failed tries code removes the failing sentences, and the user is told.
+The subject is not the agent's: once the body is final, subject.write_subject writes it from the body (17 Dec 2026).
 """
 import json
 import logging
@@ -44,6 +45,7 @@ from ..email_parse import emails_in
 from ..paid import WRITER_THINKING, writer_settings
 from ..prompts import MAX_QUESTIONS, build_messages, can_ask
 from . import proof_judge
+from .subject import write_subject
 from .claims import found_in, numbers, page_text, remove_sentence, split_sentences, too_short, user_text
 
 log = logging.getLogger("research")
@@ -86,7 +88,6 @@ class Email(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     to: str = Field(default="", description="the recipient's address, from the web page or the user's words; "
                                             "empty only if it is in neither")
-    subject: str = Field(min_length=1)
     body: str = Field(min_length=1)
 
     @field_validator("to")
@@ -123,16 +124,18 @@ def _text(message) -> str:
     return (c or "").strip()
 
 
-async def run_agent(ctx, guide=None, natural=None, draft_button=False, model=None, judge=None, need=None) -> dict:
+async def run_agent(ctx, guide=None, natural=None, draft_button=False, model=None, judge=None, need=None,
+                    subject=None) -> dict:
     """One run of the agent. Returns one of:
       {"kind": "email", "email": {"to", "subject", "body", "rest"}, "notes": [what the user is told]}
       {"kind": "questions", "questions": [{"text", "choices"}]}
       {"kind": "answer", "text": the agent's reply in plain text}
-    model, judge (the proof) and need (the questions) can be replaced in tests."""
+    model, judge (the proof), need (the questions) and subject (the subject writer) can be replaced in tests."""
     words, page = user_text(ctx), page_text(ctx)
     known = numbers(words + "\n" + page)
     judge = judge or proof_judge.judge
     need = need or (lambda texts: proof_judge.needed(ctx, texts))
+    subject = subject or (lambda body: write_subject(ctx, body))
     asking = can_ask(ctx)
     st = {"draft": None, "sentences": [], "final": None, "failed": 0, "questions": None, "notes": [],
           "missing": None, "listed": 0, "to_checked": False,
@@ -198,7 +201,7 @@ async def run_agent(ctx, guide=None, natural=None, draft_button=False, model=Non
             ". Reply with DONE."
 
     @tool(args_schema=Email)
-    async def submit_email(subject: str, body: str, to: str = "") -> str:
+    async def submit_email(body: str, to: str = "") -> str:
         """Submit the email. Code numbers its sentences; then call back_sentences."""
         if st["questions"]:
             return "The questions were sent to the user. Reply with DONE."
@@ -223,7 +226,7 @@ async def run_agent(ctx, guide=None, natural=None, draft_button=False, model=Non
             if ctx.ask_rounds == 0 and 1 in (await need([ASK_TO]))[0]:
                 st["questions"] = [Question(fact=0, text=ASK_TO)]
                 return "No address was found, so code asked the user for it. Reply with DONE."
-        st["draft"] = {"to": to, "subject": subject, "body": body, "rest": ""}     # Email stripped them
+        st["draft"] = {"to": to, "subject": "", "body": body, "rest": ""}     # Email stripped them; subject: at the end
         st["sentences"] = split_sentences(body)
         numbered = "\n".join(f"{i}. {s}" for i, s in enumerate(st["sentences"], 1))
         return "The sentences:\n" + numbered + "\nNow call back_sentences with one item for every number."
@@ -325,7 +328,9 @@ async def run_agent(ctx, guide=None, natural=None, draft_button=False, model=Non
         return {"kind": "questions", "questions": [q.model_dump(include={"text", "choices"}) for q in st["questions"]],
                 "notes": st["notes"]}
     if st["final"]:
-        return {"kind": "email", "email": st["final"], "notes": st["notes"]}
+        # the subject is written from the final body only (Hasib, 17 Dec 2026), so it rests on checked facts
+        text, notes = await subject(st["final"]["body"])
+        return {"kind": "email", "email": {**st["final"], "subject": text}, "notes": st["notes"] + notes}
     if reply and reply.upper().rstrip(".") != "DONE":
         return {"kind": "answer", "text": reply}
     return {"kind": "answer", "text": NOTE_UNFINISHED}

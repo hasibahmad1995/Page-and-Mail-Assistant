@@ -30,6 +30,7 @@ Scripts from earlier versions, kept as evidence for the decisions in the project
 | `history/answer-or-email-v2-js/` | The JavaScript scripts that made the 29 Oct results (router run, summary, McNemar) | 29 Oct |
 | `history/email-agent-eval/` | The email agent's tests: research runs, judge tests, step 1 runs (project log appendix H). 19 MB, on this laptop only, not in git | 5–11 Dec |
 | `history/subject-check/` | Do the email agent's subjects hold numbers the user never gave? 148 saved subjects, no AI calls. Run with the folder of the step 1 records | 16 Dec |
+| `history/subject-writer/` | The new subject writer on 58 saved step 1 emails: new subject next to the agent's own, numbers and new words flagged (`subject_writer_test.py full`) | 17 Dec |
 | `history/judge-form-answers/` | Review finding 4: does the proof judge understand a form answer? Setups A to E (`bug4_test.py full AB`, `C`, `D`, `E`) and the AI rewrite test (`rewrite_test.py full`); every ruling in the `.jsonl` files | 16 Dec |
 | `history/files-and-injection/` | Instruction files followed, hidden text in CV and page ignored, named files used, chat beats instruction files (JavaScript version) | 29 Oct |
 | `history/python-move/` | Parity check for the move to Python: the last JavaScript version (commit eaa81d8) and the Python server on the same 30 scenarios, 505 texts, 250 word checks and 373 recorded replies. Run: `server\.venv\Scripts\python tests\history\python-move\parity.py` (needs Node.js and git) | 25 Nov |
