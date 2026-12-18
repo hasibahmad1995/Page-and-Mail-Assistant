@@ -2,6 +2,12 @@
 
 What was added or changed, by date. The full story with tests and numbers is in `docs/project-log.html`.
 
+## 18 Dec 2026
+
+- **Clear draft starts a fresh email:** it also closes an open question form and resets the question count, so the next request is a new email for sure. 2 new panel tests. Project log chapter 21p.
+- **Review finding 6** (a failed "Just write it" does not bring the form back): checked, not worth fixing; pressing Draft again recovers in one step.
+- Recorded Hasib's design ideas for later: a skipped question is never asked again, and a review form after the email is written.
+
 ## 17 Dec 2026
 
 - **Research recorded** (no code changed, project log chapter 21o): why each paid model was chosen; the app has two agents (search and email) that pass data one way through code; which web-research protections are code and which are only a prompt; prompt injection against published sources (spotlighting, the "lethal trifecta", OWASP LLM01). Found: the injection check never sees the research pages or the tips.

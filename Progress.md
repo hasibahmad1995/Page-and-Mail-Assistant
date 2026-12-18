@@ -97,7 +97,8 @@ Last updated: 17 Dec 2026.
 
 ## Not done (in order)
 
-0. **Finish the branch `paid-email-agent`:** fix the 5 small review findings.
+0. **Finish the branch `paid-email-agent`:** fix review findings 7 to 10 (finding 6 checked on 18 Dec: not worth
+   fixing, project log chapter 21p). Later: Hasib's review form after the email is written (chapter 21p).
    Finding 4 (form answers lose their question) is parked: tested design and build steps in project log
    chapter 21l, "Parked for later"; test scripts and results in `tests/history/judge-form-answers/`. Then merge into `main` and add CI (the tests run
    on every push). Delete the branch `backup-before-design-notes-fix` once the merge is done.

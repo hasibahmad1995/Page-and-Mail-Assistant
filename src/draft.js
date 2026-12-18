@@ -2,6 +2,7 @@
 import { $, state } from "./state.js";
 import { confirmClick, setDraftStatus, showError } from "./ui.js";
 import { post, requestContext } from "./server.js";
+import { renderChat } from "./chat.js";
 
 // "Move to draft box" under an email the model wrote in the chat; replacing a draft takes a second click.
 // The server takes the email out of the text and checks the recipient, as for any other draft.
@@ -237,14 +238,21 @@ export function undoDraft() {
   setDraftStatus(humanized ? "Back to the draft from before Humanize." : "Back to your previous draft.");
 }
 
+// Clear draft starts a fresh email: it also closes any open question form (it shows as plain text from then on) and
+// resets the question count, so the next request may ask again (Hasib, 18 Dec 2026). The chat itself stays.
 export function clearDraft() {
   if (state.busy || !state.convo) return;
-  const d = state.convo.draft;
-  if (!d.to && !d.subject && !d.body.trim()) return;
+  const c = state.convo;
+  const d = c.draft;
+  const open = c.messages.filter((m) => m.questions && !m.answered);
+  if (!d.to && !d.subject && !d.body.trim() && !open.length && !c.ask) return;
   if (!confirmClick($("clearDraftBtn"), "Clear draft")) return;
-  state.convo.draft = { to: "", subject: "", body: "" };
-  state.convo.undo = null;
-  state.convo.aiBody = "";
+  c.draft = { to: "", subject: "", body: "" };
+  c.undo = null;
+  c.aiBody = "";
+  c.ask = null;
+  open.forEach((m) => { m.answered = true; });
+  if (open.length) renderChat();
   showDraft();
   $("draftBox").open = true;
   setDraftStatus("Draft cleared.");

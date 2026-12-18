@@ -1043,7 +1043,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>3</td><td><code>server/research/email_agent.py</code> (submit_email)</td><td>The subject is never checked. A made-up fact in it (for example a reference number) reaches the user.</td><td>Important; low risk after the 16 Dec check</td><td class="ok">Fixed 17 Dec: the subject is written from the final body (chapter 21m)</td></tr>
 <tr><td>4</td><td><code>src/send.js</code> (answersText)</td><td>Form answers are sent as "1. SQL" without their question. The judge cannot tell what "SQL" means and may remove a true sentence. The numbers 1, 2, 3 also weaken the number check.</td><td>Important</td><td>Parked 16 Dec, with a tested design (below)</td></tr>
 <tr><td>5</td><td><code>server/research/email_agent.py</code> (proof sources)</td><td>Text the user typed in the draft box does not count as the user's words. Asking to change a draft can remove the user's own sentences.</td><td>Important</td><td class="ok">Fixed 17 Dec (chapter 21n)</td></tr>
-<tr><td>6</td><td><code>src/send.js</code> (justWrite)</td><td>If "Just write it" fails, the question form does not come back.</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>6</td><td><code>src/send.js</code> (justWrite)</td><td>If "Just write it" fails, the question form does not come back.</td><td>Small</td><td class="ok">Checked 18 Dec: not worth fixing (chapter 21p)</td></tr>
 <tr><td>7</td><td><code>src/send.js</code> (sendText)</td><td>If sending the form answers fails, the rebuilt form is empty; the answers are lost.</td><td>Small</td><td class="bad">Open</td></tr>
 <tr><td>8</td><td><code>src/chat.js</code></td><td>Two open forms can share radio button groups (the name is "ask" + the time in ms).</td><td>Small</td><td class="bad">Open</td></tr>
 <tr><td>9</td><td><code>server/research/email_agent.py</code> (remove_sentence)</td><td>Removing a failed sentence removes its first match, which can be an earlier, good copy. An email with every sentence removed still counts as final.</td><td>Small</td><td class="bad">Open</td></tr>
@@ -1191,6 +1191,23 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <p><b>Against OWASP.</b> Met: least privilege (above), a human sends every email, structured output, the recipient check, labelled untrusted content. Not met for the web research: (1) no injection filter on research pages or tips; (2) no check of the tips before they reach the writer; (3) no attack test of the research path (the attack tests so far were the open page 6/6 and the CV 5/6, chapter 19, and the guard 8/8, chapter 21g). Gap 1 was not a decision: the guard (3 Dec) was built for the request's own documents, after the research (2 Dec), and the research pages were not added. No record gives a reason.</p>
 <p><b>Open:</b> whether an injected tip could make the writer add a link or another address to the email. The recipient check guards the To field; links in the body are not checked. Not tested.</p>
 
+<h2>21p. Review finding 6, the question rounds, and Clear draft as "new email" (18 Dec)</h2>
+<p><b>Finding 6.</b> "Just write it" closes the question form first and then asks the server to write. If the writing fails (server off, AI service error, timeout, no page), the form stays closed. Hasib asked: <i>"When someone skips all the question, what would we need the form for?"</i> Checked: the only loss is the retry button. Pressing Draft runs the agent again from zero; it may ask the same questions once more, and the new form has its own "Just write it". After 2 rounds of questions asking is switched off, so the user never gets stuck. Cost: one extra press and one agent run, only when the server fails. <b>Decision: not worth fixing.</b></p>
+<p><b>How the question rounds work</b> (asked by Hasib, who found it confusing):</p>
+<ul>
+<li>Each press of Draft starts the agent from zero. It sees what the panel sends: the chat (with the old questions as text), the page, the saved info, the files and the draft box. The web research is saved on the server by kind of email and reused; the guard's verdicts are cached.</li>
+<li>The panel counts how often questions were shown for this email (<code>askRounds</code>). After 2 (<code>prompts.MAX_ROUNDS</code>) the agent may not ask, so asking can never loop. The count goes back to zero when an email is written.</li>
+<li>The prompt also says: never ask again what the user was asked in this chat and did not answer. That rule is only a prompt; the round limit is the code backup. It covers the whole chat, so a fact skipped for one email is not asked for the next.</li>
+<li>Whether a message is a new email or a change to the one in the box is the AI's guess from the user's words. "now one for Alex" could be read as a change to Dana's email. A wrong guess costs a click: the panel says the draft was replaced, and Undo brings it back.</li>
+</ul>
+<p><b>Change: Clear draft starts a fresh email.</b> Hasib asked how a new email can be known for sure. The answer: let the user say it. Clear draft already empties the box; now it also closes any open question form (it shows as plain text) and resets the question count, and it works when only a form is open. The chat itself stays. 2 new panel tests (38 pass). No AI cost.</p>
+<p><b>Hasib's design ideas, recorded for later (not built):</b></p>
+<ul>
+<li>A skipped question means "write the email": it is never asked again. Today this is a prompt rule plus the 2-round limit.</li>
+<li>Draft always restarts, but reuses what the session already has, plus anything the user edited, as extra context. Mostly true today (above).</li>
+<li>After the email is written, a review form: "Is everything right, or edit, add or remove something?", with a "Keep it as it is" button. Today changes are typed in the chat. New panel work; no change to the proof or safety logic.</li>
+</ul>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -1293,7 +1310,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>The email agent (chapter 21k): the question judge test, a re-run of the problem messages and the full step 1; then the 99-request test against the chain; the Edge test of the question form and its "Not asked" note; the step 0 judge mark (26–27 of 29 against 28).</li>
 <li>Reused web advice fits only 69% of the time (<code>pick_kind</code>, chapter 21h).</li>
 <li>Compare the old and new Humanize; the old one stays for the free side.</li>
-<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: the 5 small review findings, then the Edge test, then merge into <code>main</code>, then CI (the tests run on every push).</li>
+<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: review findings 7 to 10 (6 checked, not worth fixing), then the Edge test, then merge into <code>main</code>, then CI (the tests run on every push).</li>
 </ul>
 
 <h2>24. Interview summary</h2>
