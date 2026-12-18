@@ -29,7 +29,7 @@ ${sketch(['to', 'subject', 'body', 'humanize', 'gmail', 'mailapp', 'copy', 'clea
   ${kv('To, Subject, Body', 'typing copies them into this page\'s draft; Body also starts the checks (scheduleChecks)')}
   ${kv('Humanize', '→ humanizeDraft (send.js)')}
   ${kv('Gmail, mail app, Copy', '→ openGmail, openMailApp, copyDraft (draft.js)')}
-  ${kv('Clear draft', '→ clearDraft (draft.js)')}
+  ${kv('New email', '→ clearDraft (draft.js)')}
 </div>`);
 
 P.push(`<h1>The chat and the input</h1>

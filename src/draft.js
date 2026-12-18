@@ -238,7 +238,7 @@ export function undoDraft() {
   setDraftStatus(humanized ? "Back to the draft from before Humanize." : "Back to your previous draft.");
 }
 
-// Clear draft starts a fresh email: it also closes any open question form (it shows as plain text from then on) and
+// New email (the button was called Clear draft until 18 Dec 2026) starts a fresh email: it also closes any open question form (it shows as plain text from then on) and
 // resets the question count, so the next request may ask again (Hasib, 18 Dec 2026). The chat itself stays.
 export function clearDraft() {
   if (state.busy || !state.convo) return;
@@ -246,7 +246,7 @@ export function clearDraft() {
   const d = c.draft;
   const open = c.messages.filter((m) => m.questions && !m.answered);
   if (!d.to && !d.subject && !d.body.trim() && !open.length && !c.ask) return;
-  if (!confirmClick($("clearDraftBtn"), "Clear draft")) return;
+  if (!confirmClick($("clearDraftBtn"), "New email")) return;
   c.draft = { to: "", subject: "", body: "" };
   c.undo = null;
   c.aiBody = "";
@@ -255,7 +255,7 @@ export function clearDraft() {
   if (open.length) renderChat();
   showDraft();
   $("draftBox").open = true;
-  setDraftStatus("Draft cleared.");
+  setDraftStatus("Ready for a new email. The chat stays.");
 }
 
 /* ---------- sending the draft ---------- */

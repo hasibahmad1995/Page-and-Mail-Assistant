@@ -24,7 +24,7 @@ T.FILES = [
     ("session", "One chat per page", "The page"), ("ai-gets", "What the AI receives", "The page"),
     ("ask", "Asking a question", "The chat"), ("chat-email", "Asking for an email in the chat", "The chat"),
     ("draft-btn", "The Draft email button", "The email draft"), ("checks", "Checks under the draft", "The email draft"),
-    ("humanize", "Humanize", "The email draft"), ("undo", "Undo and Clear draft", "The email draft"),
+    ("humanize", "Humanize", "The email draft"), ("undo", "Undo and New email", "The email draft"),
     ("sending", "Gmail, mail app, Copy", "The email draft"),
     ("forget", "Clear chat, Forget, Clear memory", "Memory"), ("meter", "The memory bar", "Memory"),
     ("settings", "Settings", "Setup"), ("saved", "Saved info and files", "Setup"), ("errors", "When something fails", "Setup"),
@@ -61,7 +61,7 @@ const sketch = (on = []) => {
   ${e('emails', 'Emails found: anna@uni.fi')}
   <div class="sk-box${h('draft')}"><span class="sk-cap">▾ Email draft</span>
     ${e('to', 'To')}${on.includes('topick') ? e('topick', 'Found on the page: anna@uni.fi') : ''}${e('subject', 'Subject')}${e('body', 'Body', 'sk-tall')}${on.includes('checks') ? e('checks', '2 phrases often sound machine-written: …') : ''}${on.includes('undo') ? e('undo', 'Humanized. … [Undo]') : ''}
-    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'Clear draft')}</div>
+    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'New email')}</div>
   </div>
   ${e('chat', 'chat: your messages and the answers', 'sk-tall')}
   ${on.includes('notice') ? e('notice', 'notice: what went wrong, in plain words  ×') : ''}

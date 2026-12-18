@@ -93,7 +93,7 @@ const sketch = (on = []) => {
   ${e('emails', 'Emails found: anna@uni.fi')}
   <div class="sk-box${h('draft')}"><span class="sk-cap">▾ Email draft</span>
     ${e('to', 'To')}${on.includes('topick') ? e('topick', 'Found on the page: anna@uni.fi') : ''}${e('subject', 'Subject')}${e('body', 'Body', 'sk-tall')}${on.includes('checks') ? e('checks', '2 phrases often sound machine-written: …') : ''}${on.includes('undo') ? e('undo', 'Humanized. … [Undo]') : ''}
-    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'Clear draft')}</div>
+    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'New email')}</div>
   </div>
   ${e('chat', 'chat: your messages and the answers', 'sk-tall')}
   ${on.includes('notice') ? e('notice', 'notice: what went wrong, in plain words  ×') : ''}
@@ -138,7 +138,7 @@ ${sketch(['to', 'subject', 'body', 'humanize', 'gmail', 'mailapp', 'copy', 'clea
   ${kv('To, Subject, Body', 'typing copies them into this page\'s draft; Body also starts the checks (scheduleChecks)')}
   ${kv('Humanize', '→ humanizeDraft (send.js)')}
   ${kv('Gmail, mail app, Copy', '→ openGmail, openMailApp, copyDraft (draft.js)')}
-  ${kv('Clear draft', '→ clearDraft (draft.js)')}
+  ${kv('New email', '→ clearDraft (draft.js)')}
 </div>`);
 
 P.push(`<h1>The chat and the input</h1>

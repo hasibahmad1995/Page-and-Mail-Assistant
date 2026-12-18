@@ -92,6 +92,9 @@ Last updated: 17 Dec 2026.
 - Found on the way: the subject writer rewrote an old subject it should have kept (3 of 3). Keep is now a yes or
   no that code enforces, plus a rule: a request about tone or length keeps the subject, and when unsure it is kept
   (Hasib's decision). Live: 9 of 9 right, 0 of 3 kept for "make it a bit more friendly" before the rule.
+- The Clear draft button starts a fresh email (18 Dec): it also closes open question forms and resets the question
+  count. It is now called "New email", with a tooltip that says the chat stays. 42 panel tests pass. Project log
+  chapters 21p and 21s.
 - The design notes were taken out of git again (decided 3 Nov) and added to `.gitignore`.
 - Records: project log chapter 21l and 3 new rows in 22a, PDF rebuilt (88 pages); CHANGELOG entry for 15 Dec.
 

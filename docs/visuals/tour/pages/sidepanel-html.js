@@ -19,7 +19,7 @@ P.push(`<h1>The parts, top to bottom</h1>
 <div class="rows">
   <div class="kv r"><b>header</b><span>page title, status line, ↻, Saved info, Settings, Help; the "Emails found" line</span></div>
   <div class="kv r"><b>3 views</b><span><span class="m">settingsView</span>, <span class="m">savedView</span>, <span class="m">helpView</span></span></div>
-  <div class="kv r"><b>draftBox</b><span>To, Subject, Body, the notes under them, Humanize, Open in Gmail, Open in mail app, Copy, Clear draft</span></div>
+  <div class="kv r"><b>draftBox</b><span>To, Subject, Body, the notes under them, Humanize, Open in Gmail, Open in mail app, Copy, New email</span></div>
   <div class="kv r"><b>chat</b><span>the messages</span></div>
   <div class="kv r"><b>notice</b><span>the error or info line, with ×</span></div>
   <div class="kv r"><b>composer</b><span>text box, Send, Draft email, Clear chat, Clear memory, memory bar</span></div>
@@ -31,7 +31,7 @@ P.push(`<h1>Which code each part uses</h1>
   <div class="kv r"><b>sendBtn, draftBtn, humanizeBtn</b><span>send.js</span></div>
   <div class="kv r"><b>reloadBtn (↻)</b><span>page.js</span></div>
   <div class="kv r"><b>clearBtn, clearMemoryBtn</b><span>chat.js</span></div>
-  <div class="kv r"><b>undo, Gmail, mail app, Copy, Clear draft</b><span>draft.js</span></div>
+  <div class="kv r"><b>undo, Gmail, mail app, Copy, New email</b><span>draft.js</span></div>
   <div class="kv r"><b>saveBtn, profile</b><span>settings.js</span></div>
   <div class="kv r"><b>addFileBtn</b><span>files.js</span></div>
   <div class="kv r"><b>memMeter</b><span>memory.js</span></div>

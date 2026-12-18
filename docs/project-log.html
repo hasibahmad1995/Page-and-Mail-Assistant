@@ -1235,6 +1235,11 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <p><b>Change.</b> The form keeps the answers of a failed send (<code>retry</code> on the question message). It opens again with the same choices picked and the typed answers back, and its button says "Try again" instead of "Write email"; the answers can still be changed. Once a send works, the kept answers are dropped. On the server the step starts over with the answers; the web research and the guard's verdicts are reused, so nothing is done twice that was saved.</p>
 <p><b>Tests.</b> 3 new panel tests (a failed send keeps the answers and leaves no answer message; the rebuilt form has the choice picked, the typed answer back and "Try again"; a send that works drops them). 41 panel and 272 server tests pass. No AI cost.</p>
 
+<h2>21s. The Clear draft button is renamed "New email" (18 Dec)</h2>
+<p><b>Why.</b> Since chapter 21p the button does more than empty the box: it also closes open question forms and resets the question count. That is starting a new email. Hasib: <i>"Clear button should be "new email" button. I guess it's more intuitive than clear draft."</i> It came up while he asked what happens when a user keeps pressing Draft: Draft does not reset the count by itself; only a written email or this button does.</p>
+<p><b>Change.</b> The button says "New email", with the tooltip "Start a new email: empties the draft and closes open questions. The chat stays." The tooltip says the chat stays, so the user knows the AI still remembers the page and what was said. The status after it reads "Ready for a new email. The chat stays." (before: "Draft cleared."). The code names (<code>clearDraft</code>, <code>clearDraftBtn</code>) are kept, to keep the change small. The workflow page, the "How it works" pages and the code tour were updated and rebuilt; the code tour rebuild also picked up an older builder change ("Code Tour" became "Code tour" in page titles).</p>
+<p><b>Tests.</b> 1 new panel test: after the confirm click the button's label comes back as "New email". 42 panel tests pass. No AI cost.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>

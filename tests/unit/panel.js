@@ -98,14 +98,16 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   T.undoDraft();
   eq("ai text: Undo brings back the old draft and its ai text", [dz.draft.body, dz.aiBody], ["AI one. I typed this.", "AI one."]);
   T.clearDraft(); T.clearDraft();                                       // the second click confirms
-  eq("ai text: Clear draft empties it", [dz.draft.body, dz.aiBody], ["", ""]);
-  // Clear draft starts a fresh email: an open question form is closed and the question count reset (18 Dec 2026)
+  eq("ai text: New email (was Clear draft) empties it", [dz.draft.body, dz.aiBody], ["", ""]);
+  // New email (was Clear draft) starts a fresh email: an open question form is closed and the question count reset (18 Dec 2026)
   T.showQuestions(dz, [{ text: "Which days?", choices: [] }], {});
   T.showQuestions(dz, [{ text: "Which room?", choices: [] }], {});
   eq("clear draft: two rounds of questions counted", T.requestContext(dz).askRounds, 2);
   T.clearDraft(); T.clearDraft();
   eq("clear draft: the forms closed and the count reset, with an empty draft too",
     [dz.messages.filter((m) => m.questions && !m.answered).length, dz.ask, T.requestContext(dz).askRounds], [0, null, 0]);
+  // the button is called New email since 18 Dec 2026: after the confirm click its label comes back as New email
+  eq("new email: the button label after the confirm click", $("clearDraftBtn").textContent, "New email");
   T.state.settings = { ...T.state.settings, paid: false };
 
   // server answers

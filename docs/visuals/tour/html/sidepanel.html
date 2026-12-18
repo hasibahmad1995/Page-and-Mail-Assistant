@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Tour: src/sidepanel.js</title>
+<title>Code tour: src/sidepanel.js</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 :root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
@@ -64,6 +64,7 @@ const prob = (see, what, look) => `<h1>If it goes wrong</h1>
   <div class="kv r"><b>Look at</b><span>${look}</span></div>
 </div>`;
 
+
 const P = [];
 
 P.push(`<h1>src/sidepanel.js contains</h1>
@@ -84,7 +85,7 @@ P.push(`<h1>Words used here</h1>
 P.push(`<h1>bind(): connecting the parts</h1>
 <p class="r">bind() sets 37 listeners. The main ones:</p>
 <div class="rows" style="margin-top:10px">
-  <div class="kv r"><b>buttons</b><span>Send, Draft email, Humanize, Clear chat, Clear memory, Clear draft, Undo, Gmail, mail app, Copy, Save, add file, ↻</span></div>
+  <div class="kv r"><b>buttons</b><span>Send, Draft email, Humanize, Clear chat, Clear memory, New email, Undo, Gmail, mail app, Copy, Save, add file, ↻</span></div>
   <div class="kv r"><b>Enter key</b><span>in the text box: runs sendMessage. Shift+Enter makes a new line instead.</span></div>
   <div class="kv r"><b>typing in the draft</b><span>copies To, Subject and Body into the current chat's draft at every key</span></div>
   <div class="kv r"><b>Esc</b><span>back to the chat from Settings, Saved info or Help</span></div>

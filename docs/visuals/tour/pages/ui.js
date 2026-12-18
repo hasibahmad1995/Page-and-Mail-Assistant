@@ -16,13 +16,13 @@ P.push(`<h1>Notices</h1>
 <p class="r" style="margin-top:12px"><span class="m">showError(e)</span>: gets the plain text from friendlyError, shows it, and opens Settings when the error is about settings.</p>`);
 
 P.push(`<h1>setBusy(): one request at a time</h1>
-<p class="r"><span class="m">setBusy(true)</span> sets <span class="m">state.busy</span> and disables 6 buttons: Send, Draft email, Clear chat, Clear memory, Clear draft, Humanize.</p>
+<p class="r"><span class="m">setBusy(true)</span> sets <span class="m">state.busy</span> and disables 6 buttons: Send, Draft email, Clear chat, Clear memory, New email, Humanize.</p>
 <p class="r" style="margin-top:12px">Disabled buttons are grey and cannot be clicked.</p>
 <p class="r" style="margin-top:12px"><span class="m">setBusy(false)</span> turns them back on.</p>`);
 
 P.push(`<h1>Two ways to confirm</h1>
 <div class="rows" style="gap:16px">
-  <div class="def r"><b>confirmClick(btn, label)</b><span class="what">the first click changes the button's text to "Click again to confirm". A second click within 3 seconds confirms. After 3 seconds the label returns.<br><span class="soft">Used for Clear draft, Undo after edits, Remove file, Delete saved info, replacing a draft.</span></span></div>
+  <div class="def r"><b>confirmClick(btn, label)</b><span class="what">the first click changes the button's text to "Click again to confirm". A second click within 3 seconds confirms. After 3 seconds the label returns.<br><span class="soft">Used for New email, Undo after edits, Remove file, Delete saved info, replacing a draft.</span></span></div>
   <div class="def r"><b>askConfirm(title, text, okLabel)</b><span class="what">opens the confirm window. Gives back true if you press the OK button.<br><span class="soft">Used for Clear memory and Forget above.</span></span></div>
 </div>`);
 

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Tour: sidepanel.html</title>
+<title>Code tour: sidepanel.html</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 :root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
@@ -64,6 +64,7 @@ const prob = (see, what, look) => `<h1>If it goes wrong</h1>
   <div class="kv r"><b>Look at</b><span>${look}</span></div>
 </div>`;
 
+
 const P = [];
 
 P.push(`<h1>sidepanel.html contains</h1>
@@ -85,7 +86,7 @@ P.push(`<h1>The parts, top to bottom</h1>
 <div class="rows">
   <div class="kv r"><b>header</b><span>page title, status line, ↻, Saved info, Settings, Help; the "Emails found" line</span></div>
   <div class="kv r"><b>3 views</b><span><span class="m">settingsView</span>, <span class="m">savedView</span>, <span class="m">helpView</span></span></div>
-  <div class="kv r"><b>draftBox</b><span>To, Subject, Body, the notes under them, Humanize, Open in Gmail, Open in mail app, Copy, Clear draft</span></div>
+  <div class="kv r"><b>draftBox</b><span>To, Subject, Body, the notes under them, Humanize, Open in Gmail, Open in mail app, Copy, New email</span></div>
   <div class="kv r"><b>chat</b><span>the messages</span></div>
   <div class="kv r"><b>notice</b><span>the error or info line, with ×</span></div>
   <div class="kv r"><b>composer</b><span>text box, Send, Draft email, Clear chat, Clear memory, memory bar</span></div>
@@ -97,7 +98,7 @@ P.push(`<h1>Which code each part uses</h1>
   <div class="kv r"><b>sendBtn, draftBtn, humanizeBtn</b><span>send.js</span></div>
   <div class="kv r"><b>reloadBtn (↻)</b><span>page.js</span></div>
   <div class="kv r"><b>clearBtn, clearMemoryBtn</b><span>chat.js</span></div>
-  <div class="kv r"><b>undo, Gmail, mail app, Copy, Clear draft</b><span>draft.js</span></div>
+  <div class="kv r"><b>undo, Gmail, mail app, Copy, New email</b><span>draft.js</span></div>
   <div class="kv r"><b>saveBtn, profile</b><span>settings.js</span></div>
   <div class="kv r"><b>addFileBtn</b><span>files.js</span></div>
   <div class="kv r"><b>memMeter</b><span>memory.js</span></div>

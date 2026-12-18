@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Tour: src/draft.js</title>
+<title>Code tour: src/draft.js</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 :root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
@@ -64,6 +64,7 @@ const prob = (see, what, look) => `<h1>If it goes wrong</h1>
   <div class="kv r"><b>Look at</b><span>${look}</span></div>
 </div>`;
 
+
 const P = [];
 
 P.push(`<h1>src/draft.js contains</h1>
@@ -111,7 +112,7 @@ P.push(`<h1>Undo</h1>
 <p class="r">When a new draft replaces a non-empty one, the old one is stored in <span class="m">convo.undo</span> (<span class="m">replaceDraft</span>). Humanize stores its report there too.</p>
 <p class="r" style="margin-top:12px">Undo brings the old draft back.</p>
 <p class="r" style="margin-top:12px">If you edited the new draft by hand since then, Undo would lose those edits. So it needs a second click: the first click changes the label to "Click again to confirm" for 3 seconds.</p>
-<p class="r soft" style="margin-top:10px">Clear draft and Move to draft box use the same two-click rule (<span class="m">confirmClick</span> in ui.js).</p>`);
+<p class="r soft" style="margin-top:10px">New email and Move to draft box use the same two-click rule (<span class="m">confirmClick</span> in ui.js).</p>`);
 
 P.push(`<h1>Sending the email</h1>
 <div class="rows" style="gap:14px">

@@ -18,7 +18,7 @@ P.push(`<h1>Words used here</h1>
 P.push(`<h1>bind(): connecting the parts</h1>
 <p class="r">bind() sets 37 listeners. The main ones:</p>
 <div class="rows" style="margin-top:10px">
-  <div class="kv r"><b>buttons</b><span>Send, Draft email, Humanize, Clear chat, Clear memory, Clear draft, Undo, Gmail, mail app, Copy, Save, add file, ↻</span></div>
+  <div class="kv r"><b>buttons</b><span>Send, Draft email, Humanize, Clear chat, Clear memory, New email, Undo, Gmail, mail app, Copy, Save, add file, ↻</span></div>
   <div class="kv r"><b>Enter key</b><span>in the text box: runs sendMessage. Shift+Enter makes a new line instead.</span></div>
   <div class="kv r"><b>typing in the draft</b><span>copies To, Subject and Body into the current chat's draft at every key</span></div>
   <div class="kv r"><b>Esc</b><span>back to the chat from Settings, Saved info or Help</span></div>

@@ -238,7 +238,7 @@ const FLOWS = [
     { who: "user", title: "Clear chat", where: "src/chat.js: clearChat()", text: "Clears the screen only. The AI still remembers the chat, and a note says how many messages it remembers." },
     { who: "user", title: "Clear memory", where: "src/chat.js: clearMemory(), askConfirm()", text: "After you confirm, the AI forgets this page's chat. Your draft and saved info stay." },
     { who: "user", title: "Forget / Forget above", where: "src/chat.js: forgetPair(), forgetAbove()", text: "Forget removes one question and its answer, always together. Forget above removes everything older than a message. Both free memory for long chats." },
-    { who: "user", title: "Clear draft", where: "src/draft.js: clearDraft(), confirmClick()", text: "Empties the draft box. It needs a second click within 3 seconds, so it cannot happen by accident." },
+    { who: "user", title: "New email", where: "src/draft.js: clearDraft(), confirmClick()", text: "Starts a new email: empties the draft box, closes open question forms and resets the question count. The chat stays. It needs a second click within 3 seconds, so it cannot happen by accident." },
     { who: "store", title: "Saved info and files", where: "src/settings.js: saveProfile(); src/files.js: saveFiles()", text: "Saved info is saved by itself as you type. Files stay until you remove them. Neither is touched by the clear buttons." }
   ]}
 ];

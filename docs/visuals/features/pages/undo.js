@@ -1,8 +1,8 @@
 const P = [];
 
-P.push(start('Undo and Clear draft', ['undo', 'cleardraft'], `
+P.push(start('Undo and New email', ['undo', 'cleardraft'], `
   ${kv('Undo', 'appears when a draft replaced another one, or after Humanize')}
-  ${kv('Clear draft', 'empties To, Subject and Body')}`));
+  ${kv('New email', 'empties To, Subject and Body, closes open questions; the chat stays')}`));
 
 P.push(`<h1>What Undo keeps</h1>
 <p class="r">replaceDraft (draft.js:153) runs when a new draft comes from Draft email, from the chat, or from Move to draft box:</p>
@@ -29,14 +29,15 @@ ${chain(
   step('a second click within 3 s ' + right + ' returns true: the action runs', ''),
   step('no second click ' + right + ' the label comes back; nothing happens', '')
 )}
-<p class="r soft" style="margin-top:10px">Used by Clear draft, Undo after edits, Delete in Saved info, Remove for a file, Move to draft box over a draft.</p>`);
+<p class="r soft" style="margin-top:10px">Used by New email, Undo after edits, Delete in Saved info, Remove for a file, Move to draft box over a draft.</p>`);
 
-P.push(`<h1>Clear draft</h1>
+P.push(`<h1>New email</h1>
 ${chain(
-  step('<b>clearDraft()</b>: already empty? nothing', 'draft.js:176-179'),
-  step('confirmClick', 'draft.js:180'),
-  step('To, Subject, Body empty; undo emptied too', 'draft.js:181-182'),
-  step('"Draft cleared."', 'draft.js:185')
+  step('<b>clearDraft()</b>: nothing to clear (no draft, no open questions)? nothing', 'draft.js:243-248'),
+  step('confirmClick', 'draft.js:249'),
+  step('To, Subject, Body empty; undo emptied; question count back to 0', 'draft.js:250-253'),
+  step('open question forms closed (they stay as plain text)', 'draft.js:254-255'),
+  step('"Ready for a new email. The chat stays."', 'draft.js:258')
 )}
 <p class="r" style="margin-top:10px">This one has no Undo.</p>`);
 

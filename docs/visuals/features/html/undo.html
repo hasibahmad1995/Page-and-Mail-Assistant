@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How it works: Undo and Clear draft</title>
+<title>How it works: Undo and New email</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 :root{--bg:#fbfaf6;--ink:#1d1f22;--soft:#6b6f76;--mark:#ffe98a;--hand:"Kalam","Segoe Print","Comic Sans MS",cursive;--mono:"IBM Plex Mono",ui-monospace,Consolas,monospace}
@@ -93,7 +93,7 @@ const sketch = (on = []) => {
   ${e('emails', 'Emails found: anna@uni.fi')}
   <div class="sk-box${h('draft')}"><span class="sk-cap">▾ Email draft</span>
     ${e('to', 'To')}${on.includes('topick') ? e('topick', 'Found on the page: anna@uni.fi') : ''}${e('subject', 'Subject')}${e('body', 'Body', 'sk-tall')}${on.includes('checks') ? e('checks', '2 phrases often sound machine-written: …') : ''}${on.includes('undo') ? e('undo', 'Humanized. … [Undo]') : ''}
-    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'Clear draft')}</div>
+    <div class="sk-row">${e('humanize', 'Humanize')}${e('gmail', 'Open in Gmail')}${e('mailapp', 'Open in mail app')}${e('copy', 'Copy')}${e('cleardraft', 'New email')}</div>
   </div>
   ${e('chat', 'chat: your messages and the answers', 'sk-tall')}
   ${on.includes('notice') ? e('notice', 'notice: what went wrong, in plain words  ×') : ''}
@@ -109,9 +109,9 @@ const start = (title, on, rows) => `<h1>${title}</h1>${sketch(on)}<div class="ro
 
 const P = [];
 
-P.push(start('Undo and Clear draft', ['undo', 'cleardraft'], `
+P.push(start('Undo and New email', ['undo', 'cleardraft'], `
   ${kv('Undo', 'appears when a draft replaced another one, or after Humanize')}
-  ${kv('Clear draft', 'empties To, Subject and Body')}`));
+  ${kv('New email', 'empties To, Subject and Body, closes open questions; the chat stays')}`));
 
 P.push(`<h1>What Undo keeps</h1>
 <p class="r">replaceDraft (draft.js:153) runs when a new draft comes from Draft email, from the chat, or from Move to draft box:</p>
@@ -138,14 +138,15 @@ ${chain(
   step('a second click within 3 s ' + right + ' returns true: the action runs', ''),
   step('no second click ' + right + ' the label comes back; nothing happens', '')
 )}
-<p class="r soft" style="margin-top:10px">Used by Clear draft, Undo after edits, Delete in Saved info, Remove for a file, Move to draft box over a draft.</p>`);
+<p class="r soft" style="margin-top:10px">Used by New email, Undo after edits, Delete in Saved info, Remove for a file, Move to draft box over a draft.</p>`);
 
-P.push(`<h1>Clear draft</h1>
+P.push(`<h1>New email</h1>
 ${chain(
-  step('<b>clearDraft()</b>: already empty? nothing', 'draft.js:176-179'),
-  step('confirmClick', 'draft.js:180'),
-  step('To, Subject, Body empty; undo emptied too', 'draft.js:181-182'),
-  step('"Draft cleared."', 'draft.js:185')
+  step('<b>clearDraft()</b>: nothing to clear (no draft, no open questions)? nothing', 'draft.js:243-248'),
+  step('confirmClick', 'draft.js:249'),
+  step('To, Subject, Body empty; undo emptied; question count back to 0', 'draft.js:250-253'),
+  step('open question forms closed (they stay as plain text)', 'draft.js:254-255'),
+  step('"Ready for a new email. The chat stays."', 'draft.js:258')
 )}
 <p class="r" style="margin-top:10px">This one has no Undo.</p>`);
 

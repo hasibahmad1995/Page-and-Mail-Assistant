@@ -45,7 +45,7 @@ P.push(`<h1>Undo</h1>
 <p class="r">When a new draft replaces a non-empty one, the old one is stored in <span class="m">convo.undo</span> (<span class="m">replaceDraft</span>). Humanize stores its report there too.</p>
 <p class="r" style="margin-top:12px">Undo brings the old draft back.</p>
 <p class="r" style="margin-top:12px">If you edited the new draft by hand since then, Undo would lose those edits. So it needs a second click: the first click changes the label to "Click again to confirm" for 3 seconds.</p>
-<p class="r soft" style="margin-top:10px">Clear draft and Move to draft box use the same two-click rule (<span class="m">confirmClick</span> in ui.js).</p>`);
+<p class="r soft" style="margin-top:10px">New email and Move to draft box use the same two-click rule (<span class="m">confirmClick</span> in ui.js).</p>`);
 
 P.push(`<h1>Sending the email</h1>
 <div class="rows" style="gap:14px">

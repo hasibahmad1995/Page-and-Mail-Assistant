@@ -4,6 +4,7 @@ What was added or changed, by date. The full story with tests and numbers is in 
 
 ## 18 Dec 2026
 
+- **Clear draft is now called "New email"**, with a tooltip that says the chat stays. It names what the button does since the change below. 1 new panel test. Project log chapter 21s.
 - **Clear draft starts a fresh email:** it also closes an open question form and resets the question count, so the next request is a new email for sure. 2 new panel tests. Project log chapter 21p.
 - **Review finding 6** (a failed "Just write it" does not bring the form back): checked, not worth fixing; pressing Draft again recovers in one step.
 - **A failed send keeps the form's answers** (review finding 7): the form opens again with the answers filled in and a "Try again" button, instead of empty. 3 new panel tests. Project log chapter 21r.
