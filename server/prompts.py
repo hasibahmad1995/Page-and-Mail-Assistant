@@ -117,14 +117,18 @@ AGENT_FACTS = (
     "job, the company, the recipient or the topic: a duty, skill or topic named on it is never something the user "
     "did, has or said. The web advice is never a source of facts. Never write placeholders in square brackets.")
 MAX_ROUNDS = 2          # after 2 rounds of questions the email is written, so asking can never loop
-MAX_QUESTIONS = 3
+# Only a safety net against a broken run, never a design limit: the prompt gives no number, so the agent asks for
+# every missing fact the email needs, and the question judge drops the ones it can do without (Hasib, 18 Dec 2026:
+# "Agent should ask for any fact it needs from the user. If 6 needed, then 6 question asked."). It was 3, with
+# no test behind the number; the agent then merged facts into one question to stay under it.
+MAX_QUESTIONS = 10
 AGENT_ASK = (
     "Before you write: call list_facts with the facts the email's text needs. A fact is something the email states "
     "that is true or false about the user or the situation; anything that would only make the email better is not "
     "one. The recipient's address is needed too, to send the email. Look for each fact in the user's words (this chat, "
     "the saved info, the files) and on the web page, and give the exact words as its quote; leave the quote empty "
     "only when the fact is in neither. Then, if the email cannot do its job without a missing fact, call ask_user "
-    "with at most " + str(MAX_QUESTIONS) + " short questions in the language the user writes in, each asking for "
+    "with one short question for each missing fact, in the language the user writes in, each asking for "
     "one missing fact by its number. Give choices when the likely answers are few. Never ask for something the user "
     "was already asked in this chat and did not answer. If the email can do its job without a missing fact, leave "
     "it out instead of asking.")

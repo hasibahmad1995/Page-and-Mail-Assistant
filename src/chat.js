@@ -95,7 +95,7 @@ export function addMessage(role, text, offerDraft, index, ask) {
   el.className = "msg " + role;
   if (role === "assistant") {
     const open = Boolean(ask && Array.isArray(ask.questions) && !ask.answered);
-    el.appendChild(open ? questionForm(ask.questions, ask.note) : renderMarkdown(text));
+    el.appendChild(open ? questionForm(ask) : renderMarkdown(text));
     const actions = document.createElement("div");
     actions.className = "msgActions";
     if (open) {
@@ -153,8 +153,11 @@ export function addMessage(role, text, offerDraft, index, ask) {
 
 // The questions as a form: each question with its choices (radio buttons) and a text box ("Other" when there are
 // choices). Built from DOM nodes with textContent only: the questions are model output.
-// note: the questions the app decided not to ask, shown under them so the user can still give those facts
-function questionForm(questions, note) {
+// ask: the message with the questions; ask.note: the questions the app decided not to ask, shown under them so the
+// user can still give those facts; ask.retry: the answers of a send that failed, filled in again (review finding 7,
+// 18 Dec 2026: the form came back empty and the user had to type every answer again)
+function questionForm(ask) {
+  const { questions, note, retry } = ask;
   const form = document.createElement("form");
   form.className = "askForm";
   const intro = document.createElement("p");
@@ -183,6 +186,9 @@ function questionForm(questions, note) {
     // a typed answer and a choice exclude each other
     other.addEventListener("input", () => radios.forEach((r) => { r.checked = false; }));
     radios.forEach((r) => r.addEventListener("change", () => { other.value = ""; }));
+    const was = retry ? String(retry[i] || "") : "";
+    const picked = radios.find((r) => r.value && r.value === was);
+    if (picked) picked.checked = true; else other.value = was;
     box.appendChild(other);
     form.appendChild(box);
     return () => ((radios.find((r) => r.checked) || {}).value || other.value);
@@ -196,12 +202,12 @@ function questionForm(questions, note) {
   const send = document.createElement("button");
   send.type = "submit";
   send.className = "move";
-  send.textContent = "Write email";
-  send.title = "Send your answers; a skipped or empty question is left out";
+  send.textContent = retry ? "Try again" : "Write email";
+  send.title = retry ? "Sending failed: send these answers again" : "Send your answers; a skipped or empty question is left out";
   form.appendChild(send);
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    sendAnswers(readers.map((read) => read()));
+    sendAnswers(readers.map((read) => read()), ask);
   });
   return form;
 }

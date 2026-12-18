@@ -120,6 +120,30 @@ const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.string
   ctx.fetch = async () => ({ ok: true, status: 200, json: async () => ({ kind: "answer", text: "hi" }) });
   eq("reply passed on", await T.post("/chat", {}), { kind: "answer", text: "hi" });
 
+  // review finding 7 (18 Dec 2026): when sending the form's answers fails, the form opens again with the answers
+  // filled in and a "Try again" button; once a send works, they are dropped
+  T.state.settings = { ...T.state.settings, paid: true };
+  const fa = T.newConvo(); T.state.convo = fa; T.state.busy = false;
+  fa.messages.push({ role: "user", content: "Write a thank-you email" });
+  T.showQuestions(fa, [{ text: "Which skill?", choices: ["SQL", "Python"] }, { text: "When?", choices: [] }], {});
+  const form = fa.messages[1];
+  ctx.fetch = async () => { throw new TypeError("fetch failed"); };
+  await T.sendAnswers(["SQL", "May 3"], form);
+  eq("failed answers: the form is open again, with the answers kept, and no answer message left",
+    [form.answered, form.retry, fa.messages.length], [false, ["SQL", "May 3"], 2]);
+  const made = [];
+  const mkEl = ctx.document.createElement;
+  ctx.document.createElement = (t) => { const el = mkEl(t); made.push(el); return el; };
+  T.questionForm(form);
+  ctx.document.createElement = mkEl;
+  eq("failed answers: the choice is picked again, the typed answer is back, the button says Try again",
+    [made.filter((el) => el.checked === true).map((el) => el.value), made.filter((el) => el.type === "text").map((el) => el.value),
+     made.some((el) => el.textContent === "Try again")], [["SQL"], ["", "May 3"], true]);
+  ctx.fetch = async () => ({ ok: true, status: 200, json: async () => ({ kind: "answer", text: "Noted." }) });
+  await T.sendAnswers(["SQL", "May 3"], form);
+  eq("answers sent: the form closes and the kept answers are dropped", [form.answered, "retry" in form], [true, false]);
+  T.state.settings = { ...T.state.settings, paid: false };
+
   // the token count in the server's reply (camelCase, like every field from the server) feeds the memory bar
   const u = T.newConvo();
   T.recordUsage(u, { promptTokens: 900 }, "x".repeat(40));

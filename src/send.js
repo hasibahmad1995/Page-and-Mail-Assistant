@@ -25,10 +25,11 @@ export async function sendMessage() {
 // Paid mode: the answers from the question form, sent as the user's message. Only the answers are sent, numbered
 // like the questions: the questions are the assistant's words, and the user's message must hold only the user's
 // own words (the email agent may quote them as proof).
-export async function sendAnswers(answers) {
+// ask: the message with the questions, which keeps the answers if sending fails (they are filled in again)
+export async function sendAnswers(answers, ask) {
   if (state.busy) return;
   if (!state.page || !state.convo) { noPageNotice(); return; }
-  await sendText(answersText(answers), false);
+  await sendText(answersText(answers), false, ask && { ask, answers });
 }
 
 export function answersText(answers) {
@@ -36,7 +37,9 @@ export function answersText(answers) {
 }
 
 // fromInput: the text came from the chat box, so it goes back there if the request fails
-async function sendText(text, fromInput) {
+// form: { ask, answers } when the text is the answers from a question form: if the request fails, the form opens
+// again with the answers filled in and a "Try again" button
+async function sendText(text, fromInput, form) {
   const convo = state.convo;
   convo.messages.push({ role: "user", content: text });
   // paid mode: right after the assistant's questions, this message is the answer to them, and their form closes
@@ -51,6 +54,7 @@ async function sendText(text, fromInput) {
     slow.stop();
     typing.remove();
     clearNotice();
+    if (form) delete form.ask.retry;
     console.debug("[Page and Mail Assistant] reply:", r.kind, "sent by:", r.route);
     if (r.kind === "questions") {
       showQuestions(convo, r.questions, r);
@@ -80,6 +84,7 @@ async function sendText(text, fromInput) {
     typing.remove();
     convo.messages.pop();
     closed.forEach((m) => { m.answered = false; });
+    if (form && closed.includes(form.ask)) form.ask.retry = form.answers;
     if (state.convo === convo) {
       renderChat();
       if (fromInput) {

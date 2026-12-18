@@ -1044,7 +1044,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <tr><td>4</td><td><code>src/send.js</code> (answersText)</td><td>Form answers are sent as "1. SQL" without their question. The judge cannot tell what "SQL" means and may remove a true sentence. The numbers 1, 2, 3 also weaken the number check.</td><td>Important</td><td>Parked 16 Dec, with a tested design (below)</td></tr>
 <tr><td>5</td><td><code>server/research/email_agent.py</code> (proof sources)</td><td>Text the user typed in the draft box does not count as the user's words. Asking to change a draft can remove the user's own sentences.</td><td>Important</td><td class="ok">Fixed 17 Dec (chapter 21n)</td></tr>
 <tr><td>6</td><td><code>src/send.js</code> (justWrite)</td><td>If "Just write it" fails, the question form does not come back.</td><td>Small</td><td class="ok">Checked 18 Dec: not worth fixing (chapter 21p)</td></tr>
-<tr><td>7</td><td><code>src/send.js</code> (sendText)</td><td>If sending the form answers fails, the rebuilt form is empty; the answers are lost.</td><td>Small</td><td class="bad">Open</td></tr>
+<tr><td>7</td><td><code>src/send.js</code> (sendText)</td><td>If sending the form answers fails, the rebuilt form is empty; the answers are lost.</td><td>Small</td><td class="ok">Fixed 18 Dec (chapter 21r)</td></tr>
 <tr><td>8</td><td><code>src/chat.js</code></td><td>Two open forms can share radio button groups (the name is "ask" + the time in ms).</td><td>Small</td><td class="bad">Open</td></tr>
 <tr><td>9</td><td><code>server/research/email_agent.py</code> (remove_sentence)</td><td>Removing a failed sentence removes its first match, which can be an earlier, good copy. An email with every sentence removed still counts as final.</td><td>Small</td><td class="bad">Open</td></tr>
 <tr><td>10</td><td><code>server/research/claims.py</code> (page_text)</td><td>The proof checks a different cut of the page than the writer saw.</td><td>Small</td><td class="bad">Open</td></tr>
@@ -1208,6 +1208,33 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>After the email is written, a review form: "Is everything right, or edit, add or remove something?", with a "Keep it as it is" button. Today changes are typed in the chat. New panel work; no change to the proof or safety logic.</li>
 </ul>
 
+<h2>21q. The cap of 3 questions removed; the question judge is the real gate (18 Dec)</h2>
+<p><b>The problem.</b> The agent could ask at most 3 questions per round (the prompt said so, and code kept the first 3), with at most 2 rounds. No test or record gave a reason for 3. Hasib: <i>"This is absurd give limits. Agent should ask for any fact it needs from the user. If 6 needed, then 6 question asked. [...] If we have to set everything upfront, then where's agent's decision?"</i></p>
+<p><b>Two kinds of limit.</b> A limit that shapes the decision (at most 3) can cut real needs. A safety net far above normal use only stops a broken run, the same idea as "a prompt is not a lock" (chapter 21o). The round limit (2) stays as a safety net against asking forever.</p>
+<p><b>Change.</b> The prompt gives no number: "one short question for each missing fact". Code keeps at most 10, only as a safety net. The question judge still drops the questions the email can do without.</p>
+<div class="box"><b>How this test was done.</b> The real agent (GLM) and the real question judge (Haiku), no web advice, first round. 7 requests: 4 that need several facts from the user (hotel booking, garage service, lost item on a train, restaurant booking) and 3 that need none (move a meeting with all details given, ask if a job is open, thank a professor). The facts each request needs were written in the script before any run. 2 runs each, before and after the change. $0.029 in all, with the setup check (<code>tests/history/question-cap/</code>).</div>
+<table>
+<tr><th>Measure</th><th>Before (cap 3)</th><th>After (no number, net 10)</th></tr>
+<tr><td>Needed facts the agent asked about</td><td class="ok">28 of 28</td><td class="ok">28 of 28</td></tr>
+<tr><td>Needed facts that reached the user (after the judge)</td><td class="bad">20 of 28</td><td class="bad">20 of 28</td></tr>
+<tr><td>Questions on the requests that need none</td><td class="ok">0 in 6 runs</td><td class="ok">0 in 6 runs</td></tr>
+<tr><td>Questions the agent wrote per request (several-fact requests)</td><td>3 every time</td><td>3 every time</td></tr>
+</table>
+<p><b>What this showed.</b></p>
+<ul>
+<li><b>The cap was not what cut facts.</b> The agent wrote 3 questions in every run, before and after. It joins facts into one question ("check-in and check-out dates", "what did you lose and what does it look like"), so every needed fact was asked about, in both versions. The agent did not over-ask without the cap.</li>
+<li><b>The question judge cut 8 of 28 needed facts, the same 8 both times:</b> the car's make and model and the preferred date (garage, 4 times), the travel date (lost item, 2 times, although the page asks for the date), and the room type (hotel, 2 times; arguable). Its rule is "the email cannot do its job without it", and it reasons "the garage can ask back" or "the hotel can offer room types". So the email goes out, and the recipient must write back for the missing facts.</li>
+<li>The cap change is kept: it does no harm, and it follows Hasib's rule that the agent decides how many questions.</li>
+</ul>
+<p><b>Found on the way.</b> In 1 of 12 written emails (ask if a job is open, after the change), the proof check removed the email's main sentence: "I saw your ad for a Data Analyst role and wanted to ask whether the position is still open." The user's request was "ask if this job is still open", so the sentence had a source in spirit, but not word for word. Not studied yet.</p>
+<p><b>Open, Hasib's decision:</b> should the judge keep a question when the recipient would otherwise have to write back for the fact, or when the page itself asks for it?</p>
+
+<h2>21r. Review finding 7: a failed send keeps the form's answers, with "Try again" (18 Dec)</h2>
+<p><b>The problem.</b> When sending the question form's answers failed (the server not running, the internet down, the AI service failing or busy, a timeout), the form opened again, but empty. The user had to type every answer again. Text typed in the chat box was already put back after a failure; form answers were not.</p>
+<p><b>The usual practice</b> is to never throw away what the user typed until the server has it. The ways considered: (1) fill the answers back in after an error, (2) a "Try again" button that sends the same answers in one click, (3) save the answers in the browser while typing, so they survive closing the panel (more work, rarely needed here). Hasib chose "Try again", picking up where the user left off.</p>
+<p><b>Change.</b> The form keeps the answers of a failed send (<code>retry</code> on the question message). It opens again with the same choices picked and the typed answers back, and its button says "Try again" instead of "Write email"; the answers can still be changed. Once a send works, the kept answers are dropped. On the server the step starts over with the answers; the web research and the guard's verdicts are reused, so nothing is done twice that was saved.</p>
+<p><b>Tests.</b> 3 new panel tests (a failed send keeps the answers and leaves no answer message; the rebuilt form has the choice picked, the typed answer back and "Try again"; a send that works drops them). 41 panel and 272 server tests pass. No AI cost.</p>
+
 <h2>22. What did not work (and what we learned)</h2>
 <table>
 <tr><th>Tried</th><th>Why it failed</th><th>Lesson</th></tr>
@@ -1293,6 +1320,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 
 <h2>23. Still open</h2>
 <ul>
+<li>The question judge drops facts the recipient needs (8 of 28, chapter 21q); and once the proof check removed an email's main sentence (chapter 21q).</li>
 <li>Prompt injection in the web research (chapter 21o): no injection check on research pages or tips (only the prompt rule), no attack test of that path, and links in the email body are not checked.</li>
 <li>Email agent, review finding 4 (form answers lose their question): parked on 16 Dec with a tested design, rewrite each question and answer into one plain sentence; and the judge does not catch a sentence that says the opposite of its proof (chapter 21l, "Parked for later").</li>
 <li>Answer-or-email: the example-email-in-advice problem and phi3's weak judgement of comments (chapter 21, "Possible next fixes").</li>
@@ -1310,7 +1338,7 @@ Ways to get 0, 1, 2 or 3 heads in 9 flips: 1 + 9 + 36 + 84 = <b>130</b> of 2<sup
 <li>The email agent (chapter 21k): the question judge test, a re-run of the problem messages and the full step 1; then the 99-request test against the chain; the Edge test of the question form and its "Not asked" note; the step 0 judge mark (26–27 of 29 against 28).</li>
 <li>Reused web advice fits only 69% of the time (<code>pick_kind</code>, chapter 21h).</li>
 <li>Compare the old and new Humanize; the old one stays for the free side.</li>
-<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: review findings 7 to 10 (6 checked, not worth fixing), then the Edge test, then merge into <code>main</code>, then CI (the tests run on every push).</li>
+<li>The email agent is committed on the branch <code>paid-email-agent</code> (15 Dec, chapter 21l). Left: review findings 8 to 10 (6 checked, not worth fixing; 7 fixed), then the Edge test, then merge into <code>main</code>, then CI (the tests run on every push).</li>
 </ul>
 
 <h2>24. Interview summary</h2>

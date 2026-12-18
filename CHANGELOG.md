@@ -6,6 +6,8 @@ What was added or changed, by date. The full story with tests and numbers is in 
 
 - **Clear draft starts a fresh email:** it also closes an open question form and resets the question count, so the next request is a new email for sure. 2 new panel tests. Project log chapter 21p.
 - **Review finding 6** (a failed "Just write it" does not bring the form back): checked, not worth fixing; pressing Draft again recovers in one step.
+- **A failed send keeps the form's answers** (review finding 7): the form opens again with the answers filled in and a "Try again" button, instead of empty. 3 new panel tests. Project log chapter 21r.
+- **No fixed number of questions:** the agent asks one question for each missing fact; code keeps at most 10, only as a safety net (it was 3, with no test behind it). Live, 7 requests before and after ($0.029, `tests/history/question-cap/`): the agent asked about all 28 needed facts in both versions and asked nothing when nothing was needed; the question judge dropped 8 of the 28 (open). Project log chapter 21q.
 - Recorded Hasib's design ideas for later: a skipped question is never asked again, and a review form after the email is written.
 
 ## 17 Dec 2026

@@ -306,13 +306,13 @@ async def test_asking_or_writing_before_list_facts_is_refused():
 async def test_the_agent_asks_only_for_missing_facts_and_stops():
     questions = [{"fact": 3, "text": "What should the new time be?", "choices": ["10am", "Let her pick"]},
                  {"fact": 3, "text": "  "}, {"fact": 1, "text": "Where are you stuck?"}, {"fact": 9, "text": "Why?"},
-                 {"fact": 3, "text": "A"}, {"fact": 3, "text": "B"}, {"fact": 3, "text": "C"}]
+                 *[{"fact": 3, "text": x} for x in "ABCDEFGHIJK"]]
     r, model, _ = await run([call("list_facts", facts=FACTS), call("ask_user", questions=questions),
                              call("submit_email", to="", body=BODY), "DONE"], c=ctx())
     assert r == {"kind": "questions", "questions": [
         {"text": "What should the new time be?", "choices": ["10am", "Let her pick"]},
-        {"text": "A", "choices": []}, {"text": "B", "choices": []}], "notes": []}   # empty, found or unknown facts
-    # dropped, at most 3
+        *[{"text": x, "choices": []} for x in "ABCDEFGHI"]], "notes": []}   # empty, found or unknown facts
+    # dropped; at most MAX_QUESTIONS (10), a safety net only
     assert tool_results(model)[1:] == ["The questions were sent to the user. Reply with DONE."]
     assert len(model.seen) == 2                                  # code ends the run: no more model calls
 
